@@ -214,7 +214,7 @@ function mirrorOf(cells){let mn=1e9,mx=-1e9;for(const[,c]of cells){mn=Math.min(m
 const PC={};
 function famCells(fi,k){const key=fi+':'+k;return PC[key]||(PC[key]=polyCells(FAM[fi].p(k)))}
 function famPick(R,n){const f=n<3?[0,2,3]:[0,1,2,3,4,5];return f[Math.floor(R()*f.length)]}
-function bestK(fi,tgt){let cells=null,bd=1e9;for(const k of FAM[fi].ks){const cs=famCells(fi,k);const d=Math.abs(cs.length-tgt);if(cs.length>=4&&d<bd){bd=d;cells=cs}}return cells}
+function bestK(fi,tgt){let cells=null,bd=1e9;for(const k of FAM[fi].ks){const cs=famCells(fi,k);const d=cs.length<tgt?(tgt-cs.length)*1.6:cs.length-tgt;if(cs.length>=4&&d<bd){bd=d;cells=cs}}return cells}
 function rotN(cs,k){for(let i=0;i<k;i++)cs=rotCells(cs);return cs}
 const toCells=set=>normCells([...set].map(k=>k.split(',').map(Number))).cells;
 function carve(R,n,cells){const set=new Set(cells.map(([r,c])=>K(r,c))),mir=mirrorOf(cells),min=cells.length*.72;
@@ -229,8 +229,8 @@ function carve(R,n,cells){const set=new Set(cells.map(([r,c])=>K(r,c))),mir=mirr
     i++}
   return toCells(set)}
 /* several shapes on one board, barely touching or floating apart */
-function cluster(R,n,tgt){
-  const m=2+Math.floor(R()*Math.min(3,1+n/30)),touch=R()<.6,U=new Set();
+function cluster(R,n,tgt,o){o=o||{};
+  const m=o.m||2+Math.floor(R()*Math.min(3,1+n/30)),touch=o.touch!=null?o.touch:R()<.6,U=new Set();
   for(let i=0;i<m;i++){
     let cs=bestK(famPick(R,n),Math.max(4,tgt/m*(.7+R()*.6)));cs=normCells(rotN(cs,Math.floor(R()*6))).cells;
     if(!U.size){for(const[r,c]of cs)U.add(K(r,c));continue}
@@ -253,27 +253,96 @@ function blob(R,tgt){const S=20,set=new Set([K(0,10)]);let g=0;
     if(set.has(k))continue;const nn=nb(a,b).filter(([x,y])=>set.has(K(x,y))).length;if(nn<2&&R()<.55)continue;set.add(k);set.add(K(a,S-b))}
   return toCells(set)}
 const MODS=['Rush','Tiny gems','Chunky gems','Fixed angle'];
-function genLevel(n,seed){
-  const R=rng32(seed!=null?seed:n*9973+17),boss=n%10===9&&seed==null;
-  let tgt=14+92*(1-Math.exp(-n/60))+R()*10;if(boss)tgt*=1.25;tgt=Math.min(116,Math.round(tgt));
-  const stone=STONES[Math.floor(R()*STONES.length)],roll=R();let cells,name;
-  if(n<6||roll<.4){const fi=famPick(R,n);cells=carve(R,n,bestK(fi,tgt));name=stone+' '+FAM[fi].n.toLowerCase()}
-  else if(roll<.75||boss){cells=cluster(R,n,tgt);name=stone+' '+['cluster','constellation','parure','bouquet'][Math.floor(R()*4)]}
-  else{cells=blob(R,tgt);name='Rough '+stone.toLowerCase()}
-  const cs=new Set(cells.map(([r,c])=>K(r,c))),m2=mirrorOf(cells),studs=new Set();
-  const nst=n<8?0:Math.floor(R()*Math.min(6,1+n/22));
-  for(let i=0,tries=0;i<nst&&tries<60;tries++){const[r,c]=cells[Math.floor(R()*cells.length)];
-    if(!nb(r,c).every(([a,b])=>cs.has(K(a,b))&&!studs.has(K(a,b))))continue;
-    studs.add(K(r,c));if(m2)studs.add(K(...m2([r,c])));i++}
-  const mod=!boss&&n>=12&&R()<.3?MODS[Math.floor(R()*MODS.length)]:'';
-  return{cells,studs,boss,mod,name:(boss?'Crown ':'')+name}
-}
+/* polygons in lattice units around one lattice point; holes cut out */
+const sh=(P,dx,dy)=>P.map(([x,y])=>[x+dx,y+dy]),rot=(P,i)=>{const a=i*Math.PI/3,c=Math.cos(a),n=Math.sin(a);return P.map(([x,y])=>[x*c-y*n,x*n+y*c])};
+function polyRaw(Ps,Hs){const out=[],x0=12.5,y0=12*H3;Hs=Hs||[];
+  for(let r=-8;r<34;r++)for(let c=-14;c<64;c++){const[x,y]=cen(r,c),X=x-x0,Y=y-y0;if(Ps.some(P=>pip(X,Y,P))&&!Hs.some(P=>pip(X,Y,P)))out.push([r,c])}return out}
+const RC={};function rawSet(key,Ps,Hs){return RC[key]||(RC[key]=polyRaw(Ps,Hs))}
+const starP=k=>FAM[4].p(k),triP=k=>FAM[1].p(k),lozP=k=>FAM[2].p(k);
+/* ring: a cut with a hole through the middle */
+function ring(R,tgt){const opts=[];
+  for(const k of[2,3,4,5])for(const h of[1,2,3])if(h<=k-1)opts.push(['h'+k+'-'+h,[hexP(k)],[hexP(h)]]);
+  for(const k of[2,3])opts.push(['sx'+k,[starP(k)],[hexP(k-1)]]);
+  for(const k of[3,4,5])opts.push(['hs'+k,[hexP(k)],[starP(1)]]);
+  for(const k of[4,6])opts.push(['lz'+k,[lozP(k)],[hexP(1)]]);
+  let best=null,bd=1e9;
+  for(const[key,P,Hh]of opts){const cs=rawSet('r'+key,P,Hh);if(cs.length<10||!connected(new Set(cs.map(([r,c])=>K(r,c)))))continue;const d=Math.abs(cs.length-tgt)/tgt<.35?R():9+Math.abs(cs.length-tgt);if(d<bd){bd=d;best=cs}}
+  return normCells(rotN(normCells(best).cells,Math.floor(R()*6))).cells}
+/* twin: a cut and its mirror image, touching or apart */
+function twin(R,n,tgt){let A=bestK(famPick(R,n),Math.max(5,tgt/2));A=normCells(rotN(A,Math.floor(R()*6))).cells;
+  let w=0;for(const[,c]of A)w=Math.max(w,c);const B=normCells(A.map(([r,c])=>[r,w-c])).cells,apart=R()<.5;
+  const U=new Set(A.map(([r,c])=>K(r,c)));
+  for(let dc=w+8;dc>=2;dc-=2){let ok=true,adj=0;for(const[r,c]of B){const k=K(r,c+dc);if(U.has(k)){ok=false;break}for(const[x,y]of nb(r,c+dc))if(U.has(K(x,y)))adj++}
+    if(!ok)break;if(apart?(adj===0&&dc<=w+4):adj>0){for(const[r,c]of B)U.add(K(r,c+dc));return toCells(U)}}
+  for(const[r,c]of B)U.add(K(r,c+w+4));return toCells(U)}
+/* flower: a center with petals around it, 3- or 6-fold. Crowns use 3, dailies use 6 */
+const PETALS=[['h1',hexP(1),0],['h2',hexP(2),0],['l2',lozP(2),0],['l4',lozP(4),0],['t4',triP(4),1],['t6',triP(6),1],['s1',starP(1),0]];
+const CENTERS=[['n',null],['h1',hexP(1)],['h2',hexP(2)],['h3',hexP(3)],['s1',starP(1)],['s2',starP(2)]];
+function flowerCells(ci,pi,d,fold,hole){const key=[ci,pi,d,fold,hole].join('/');if(RC[key])return RC[key];
+  const[,C]=CENTERS[ci],[,Pt,tri]=PETALS[pi],Ps=C?[C]:[];
+  for(let i=0;i<6;i+=6/fold){if(tri){const v=rot([[1.5*d,d*H3]],i)[0];Ps.push(sh(rot(Pt,i),v[0],v[1]))}else{const v=rot([[d,0]],i)[0];Ps.push(sh(rot(Pt,i),v[0],v[1]))}}
+  return RC[key]=polyRaw(Ps,hole?[hexP(1)]:null)}
+function flower(R,tgt,fold,o){o=o||{};let best=null,bd=1e9;
+  for(let t=0;t<70;t++){const ci=Math.floor(R()*CENTERS.length),pi=Math.floor(R()*PETALS.length),tri=PETALS[pi][2],d=tri?1+Math.floor(R()*3):2+Math.floor(R()*5),hole=o.hole&&CENTERS[ci][0]!=='n'&&CENTERS[ci][0]!=='h1'&&CENTERS[ci][0]!=='s1'&&R()<.7;
+    if(fold===3&&!CENTERS[ci][1])continue;
+    const cs=flowerCells(ci,pi,d,fold,hole);if(cs.length<12)continue;
+    const set=new Set(cs.map(([r,c])=>K(r,c)));if(o.joined&&!connected(set))continue;
+    const sc=Math.abs(cs.length-tgt)/tgt;if(sc<bd){bd=sc;best=cs}if(bd<.06)break}
+  return best}
+/* tidy up the stage sequence: each level mixes board types with no type twice in a row */
+function stageTypes(L){const R=rng32(L*7919+3),pool=L===0?['ring','twin','cut','ring','twin','cut','cluster']:L===1?['cut','ring','twin','cluster','isles','cut','ring']:['cut','ring','twin','cluster','isles','blob','cut','ring'];
+  const out=[];for(let s=0;s<CH;s++){if(s%10===9){out.push('flower');continue}if(L===0&&s<3){out.push('cut');continue}
+    let t,g=0;do t=pool[Math.floor(R()*pool.length)];while(g++<20&&t===out[s-1]);out.push(t)}return out}
+const famOrder=L=>{const R=rng32(L*131+9),f=[0,2,3,1,5,4];for(let i=f.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[f[i],f[j]]=[f[j],f[i]]}return L===0?[0,2,3,...f.filter(x=>x!==0&&x!==2&&x!==3)]:f};
+const canon=cs=>{let best=null;for(let m=0;m<2;m++){let x=m?cs.map(([r,c])=>[r,-c]):cs;for(let k=0;k<6;k++){x=rotCells(x);const s=x.map(([r,c])=>r+','+c).sort().join(';');if(best===null||s<best)best=s}}return best};
+function stageTarget(n){const L=Math.floor(n/CH),s=n%CH,lo=16+68*(1-Math.exp(-L/4)),hi=lo+16+Math.min(L,5)*4;return Math.min(118,lo+(hi-lo)*s/(CH-1))}
+const GL={};
+function genLevel(n){if(GL[n])return GL[n];
+  const L=Math.floor(n/CH),s=n%CH,boss=s%10===9,seen=new Set();
+  for(let m=L*CH;m<n;m++)seen.add(GL[m]?GL[m].sig:genLevel(m).sig);
+  let g,fb=null;const alts=L===0?['cut','ring','twin','cluster']:['cut','ring','twin','cluster','isles','blob'];
+  for(let a=0;a<16;a++){const type=boss||a<3?stageTypes(L)[s]:alts[(a+s)%alts.length];
+    const R=rng32(n*9973+17+a*7919);let tgt=stageTarget(n)*(0.94+R()*.12);if(boss)tgt*=1.2;tgt=Math.round(Math.min(124,tgt));
+    const stone=STONES[Math.floor(R()*STONES.length)];let cells,name;
+    if(type==='cut'){const fo=famOrder(L),fi=fo[(s+a)%fo.length];cells=carve(R,n,normCells(rotN(bestK(fi,tgt),Math.floor(R()*6))).cells);name=stone+' '+FAM[fi].n.toLowerCase()}
+    else if(type==='ring'){cells=ring(R,tgt);name=stone+' halo'}
+    else if(type==='twin'){cells=twin(R,Math.max(n,3),tgt);name=stone+' twins'}
+    else if(type==='cluster'){cells=cluster(R,n,tgt,{touch:true});name=stone+' cluster'}
+    else if(type==='isles'){cells=cluster(R,n,tgt,{touch:false,m:3+Math.floor(R()*2)});name=stone+' isles'}
+    else if(type==='blob'){cells=blob(R,tgt);name='Rough '+stone.toLowerCase()}
+    else{cells=normCells(flower(R,tgt,3,{joined:true})||bestK(0,tgt)).cells;name=stone+' crown'}
+    const cs=new Set(cells.map(([r,c])=>K(r,c))),m2=mirrorOf(cells),studs=new Set();
+    const nst=n<8?0:Math.floor(R()*Math.min(6,1+n/22));
+    for(let i=0,tries=0;i<nst&&tries<60;tries++){const[r,c]=cells[Math.floor(R()*cells.length)];
+      if(!nb(r,c).every(([x,y])=>cs.has(K(x,y))&&!studs.has(K(x,y))))continue;
+      studs.add(K(r,c));if(m2)studs.add(K(...m2([r,c])));i++}
+    const mod=!boss&&n>=12&&R()<.3?MODS[Math.floor(R()*MODS.length)]:'';
+    g={cells,studs,boss,mod,type,name:(boss?'Crown ':'')+name,sig:canon(cells)};
+    if(seen.has(g.sig))continue;fb=fb||g;const q=cells.length/tgt;if(boss||(q>.75&&q<1.4))break;g=null}
+  return GL[n]=g||fb||g}
+/* daily gem: its own symmetric designs, never a stage board, difficulty set by the weekday (UTC) */
+const TIERS=[{n:'Easy',lo:36,hi:46,d:18,st:0},{n:'Medium',lo:56,hi:70,d:34,st:1},{n:'Hard',lo:76,hi:94,d:55,st:2},{n:'Expert',lo:98,hi:118,d:80,st:3}];
+const DOW_TIER=[3,0,1,2,0,1,2];/* Sun Expert, Mon Easy, Tue Medium, Wed Hard, Thu Easy, Fri Medium, Sat Hard */
+function dailyTier(key){const d=new Date(Date.UTC(Math.floor(key/1e4),Math.floor(key/100)%100-1,key%100));return DOW_TIER[d.getUTCDay()]}
+function genDaily(key){if(GL['d'+key])return GL['d'+key];
+  const ti=dailyTier(key),T=TIERS[ti],R=rng32(key*31+7),tgt=T.lo+(T.hi-T.lo)*R();
+  const style=R(),fold=style<.7?6:3,cs0=flower(R,tgt,fold,{hole:style>.35,joined:style<.55})||flower(R,tgt,6,{});
+  /* studs placed with the same 6- or 3-fold symmetry */
+  const set=new Set(cs0.map(([r,c])=>K(r,c))),studs=new Set(),x0=12.5,y0=12*H3,want=ti===0?0:ti===1?1:ti===2?1+Math.floor(R()*2):2+Math.floor(R()*2);
+  const spin=(r,c,i)=>{const[x,y]=cen(r,c),a=i*Math.PI/3,X=x-x0,Y=y-y0,u=X*Math.cos(a)-Y*Math.sin(a)+x0,v=X*Math.sin(a)+Y*Math.cos(a)+y0;return[Math.floor(v/H3+1e-6),Math.round(2*u-1)]};
+  for(let i=0,tries=0;i<want&&tries<80;tries++){const[r,c]=cs0[Math.floor(R()*cs0.length)],grp=[];
+    for(let j=0;j<6;j+=6/fold)grp.push(K(...spin(r,c,j)));
+    if(grp.every(k=>{const[a,b]=k.split(',').map(Number);return set.has(k)&&!studs.has(k)&&nb(a,b).every(([x,y])=>set.has(K(x,y))&&!studs.has(K(x,y)))})){grp.forEach(k=>studs.add(k));i++}}
+  const N=normCells(cs0),st2=new Set([...studs].map(k=>{const[a,b]=k.split(',').map(Number);return K(a-N.R,b-N.C)}));
+  const pickM=l=>l[Math.floor(R()*l.length)];
+  const mod=ti===0?(R()<.4?'Tiny gems':''):ti===1?pickM(MODS):ti===2?pickM(['Rush','Fixed angle','Chunky gems']):'Rush + '+pickM(['Fixed angle','Chunky gems']);
+  return GL['d'+key]={cells:N.cells,studs:st2,boss:false,mod,tier:T.n,ti,name:'Daily'}}
 
 /* felt mat color for each vault */
 [['#ffc58f','#ef7f93'],['#9fd8ff','#7b7cf0'],['#a8f0d1','#3fb6a8'],['#ffe08a','#ff9a62'],['#d9b8ff','#7d5bd6'],['#ffb8cb','#c86b98'],['#c4f5a8','#4caf7d'],['#9cc2ff','#4a5cb8'],['#ffd3ad','#d0676a'],['#d2ddeb','#7487a3']].forEach((k,i)=>{METALS[i].sky=k;METALS[i].accd=rgb(mix(hx(k[1]),[40,15,50],.3))});
 
 /* pieces */
-function pickSize(){if(board&&board.mod==='Tiny gems')return 1+Math.floor(Math.random()*3);if(board&&board.mod==='Chunky gems')return 4+Math.floor(Math.random()*3);
+function pickSize(){if(board&&board.mod.includes('Tiny gems'))return 1+Math.floor(Math.random()*3);if(board&&board.mod.includes('Chunky gems'))return 4+Math.floor(Math.random()*3);
   const r=Math.random(),w=lvl<3?[.1,.2,.3,.24,.16]:lvl<25?[.07,.15,.25,.24,.18,.11]:[.05,.12,.22,.25,.21,.15];let a=0;for(let i=0;i<w.length;i++){a+=w[i];if(r<a)return i+1}return 3}
 function partition(cells,sizes){
   const free=new Set(cells.map(([r,c])=>K(r,c))),out=[];let si=0;
@@ -467,8 +536,8 @@ function shadowPiece(p,ox,oy,s,a){ctx.beginPath();for(const[r,c]of p.cells)cellP
 function mkBoard(cells,studs,name,boss){const b={mod:'',cells,studs:studs||new Set(),name,boss:!!boss,fill:new Map(),total:cells.length,cellSet:new Set(cells.map(([r,c])=>K(r,c)))};for(const k of b.studs)b.fill.set(k,2);return b}
 function setup(i,t,dl){
   tut=t;lvl=i;daily=!!dl;TH=t?METALS[0]:daily?METALS[todayKey()%METALS.length]:theme(i);
-  if(t)board=mkBoard(polyCells(hexP(1)),null,'Practice');else{const g=daily?genLevel(40,todayKey()):genLevel(i);board=mkBoard(g.cells,g.studs,g.name,g.boss);board.mod=g.mod}
-  noRot=board.mod==='Fixed angle';
+  if(t)board=mkBoard(polyCells(hexP(1)),null,'Practice');else{const g=daily?genDaily(todayKey()):genLevel(i);board=mkBoard(g.cells,g.studs,g.name,g.boss);board.mod=g.mod;board.tier=g.tier;board.ti=g.ti}
+  noRot=board.mod.includes('Fixed angle');
   placed=[];belt=[];drag=null;parts=[];floats=[];combo=0;lastPlace=-9;spawnT=.5;cutT=0;lvlT=now;score=0;mode=null;frzEnd=-1;
   pw={swp:1,frz:1};usedN=0;continued=false;
   queue=t?partition(board.cells,[3,2,1]).map(pc=>mkPiece(pc,false)):[];hintStep=t?0:-1;
@@ -482,10 +551,10 @@ function decor(){
 const fillable=()=>board.total-board.studs.size;
 const pct=()=>Math.round((board.fill.size-board.studs.size)/fillable()*100);
 function hud(){$('lvl').textContent=tut?'Tutorial':daily?'Daily':'Level '+lvN(lvl)+' · Stage '+stN(lvl);$('scv').textContent=score;$('pgi').style.width=pct()+'%'}
-const dlv=()=>daily?40:lvl;
+const dlv=()=>daily?TIERS[board.ti||0].d:lvl;
 const early=()=>!daily&&lvl<8?1+(8-lvl)*.03:1;
-function interval(){return tut?3.2:Math.max(1.2,3.6-2.3*(1-Math.exp(-dlv()/35)))*(board.boss?.92:1)*(board.mod==='Rush'?.82:1)*early()}
-function speed(){return tut?28:(32+40*(1-Math.exp(-dlv()/30))+Math.min(16,(now-lvlT)/12*3))*(board.mod==='Rush'?1.25:1)/early()}
+function interval(){return tut?3.2:Math.max(1.2,3.6-2.3*(1-Math.exp(-dlv()/35)))*(board.boss?.92:1)*(board.mod.includes('Rush')?.82:1)*early()}
+function speed(){return tut?28:(32+40*(1-Math.exp(-dlv()/30))+Math.min(16,(now-lvlT)/12*3))*(board.mod.includes('Rush')?1.25:1)/early()}
 function frozen(){return now<frzEnd}
 const lvN=i=>Math.floor(i/CH)+1,stN=i=>i%CH+1;
 const fmtT=s=>{const m=Math.floor(s/60),r=s-m*60;return m+':'+(r<10?'0':'')+r.toFixed(1)};
@@ -590,7 +659,7 @@ function draw(){
 }
 function steam(c){ctx.save();ctx.lineCap='round';for(let i=0;i<3;i++){const ph=now*.9+i*2.1,base=c.x-c.r*.3+i*c.r*.3;ctx.beginPath();for(let k=0;k<=12;k++){const t=k/12,yy=c.y-c.r*.2-t*c.r*2.2,xx=base+Math.sin(ph+t*4)*c.r*.22*t;k?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.strokeStyle='rgba(255,245,230,'+(.12+.05*Math.sin(ph)).toFixed(3)+')';ctx.lineWidth=c.r*.16;ctx.stroke()}ctx.restore()}
 function intro(k){const a=k<.2?k/.2:k>.7?1-(k-.7)/.3:1,{s,bx,by}=L,b=bounds(board.cells),cx=bx+(b.mx+b.Mx)/2*s,cy=by+(b.my+b.My)/2*s,w=Math.min(W-80,220);
-  const main=daily?'Daily':board.boss?'Crown stage':'Stage '+stN(lvl),sub=board.mod||(board.boss?'Double points':daily?'One try':'Level '+lvN(lvl));
+  const main=daily?'Daily':board.boss?'Crown stage':'Stage '+stN(lvl),sub=daily?board.tier+(board.mod?' · '+board.mod:''):board.mod||(board.boss?'Double points':'Level '+lvN(lvl));
   ctx.save();ctx.globalAlpha=a;ctx.translate(cx,cy);const sc=.85+.15*Math.min(1,k/.2);ctx.scale(sc,sc);
   ctx.fillStyle='rgba(50,25,70,.16)';rr(ctx,-w/2,-38,w,92,32);ctx.fill();ctx.fillStyle='#fff';rr(ctx,-w/2,-46,w,90,32);ctx.fill();
   ctx.textAlign='center';ctx.fillStyle='#8d82a3';ctx.font='600 17px '+FONT;ctx.fillText(sub,0,-12);
@@ -711,7 +780,7 @@ async function dailyPage(banner){
     '<div class="res wood"><b id="rv"></b><small id="rk"></small></div>'+
     (d.best&&canShare()?'<button class="btn wood" data-a="dshare">Share my time</button>':'')+'<button class="btn big gold" data-a="dplay"><span id="dpb"></span><small id="dps"></small></button>'+
     '<div class="lb wood" id="lb"><div class="lr msg"><span>Loading…</span></div></div></div>','pg');
-  setVal('dd',date);setVal('rv',banner||(d.best?resTxt(d.best):'Ready?'));setVal('rk',d.best?'Your best today':'Fastest time wins');
+  const dg=genDaily(todayKey());setVal('dd',date);setVal('rv',banner||(d.best?resTxt(d.best):'Ready?'));setVal('rk',d.best?'Your best today':dg.tier+(dg.mod?' · '+dg.mod:''));
   const ok=canTry();setVal('dpb',ok?'Play':'Try again');setVal('dps',ok?'1 try today':'Watch an ad');
   const msg=t=>{const lb=$('lb');if(!lb)return;lb.innerHTML='<div class="lr msg"><span id="lbm"></span></div>';setVal('lbm',t)};
   try{const res=await loadBoard();const lb=$('lb');if(!lb)return;
