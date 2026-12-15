@@ -1,6 +1,6 @@
 # GemSet iOS build: builds the app on Codemagic's Macs and uploads it to TestFlight.
 # Before the first run, in Codemagic (Teams > Integrations / Code signing identities):
-#   1. Add your App Store Connect API key and name it exactly: GemSet ASC key
+#   1. Add your App Store Connect API key and name it exactly: HOP-AROUND
 #   2. Generate or upload an iOS Distribution certificate.
 # The bundle ID com.avastechservices.gemset must exist in your Apple Developer account,
 # and the app must be created in App Store Connect with that bundle ID.
@@ -10,7 +10,7 @@ workflows:
     max_build_duration: 60
     instance_type: mac_mini_m2
     integrations:
-      app_store_connect: GemSet ASC key
+      app_store_connect: HOP-AROUND
     environment:
       ios_signing:
         distribution_type: app_store
