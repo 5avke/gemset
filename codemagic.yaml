@@ -1,0 +1,42 @@
+# GemSet iOS build: builds the app on Codemagic's Macs and uploads it to TestFlight.
+# Before the first run, in Codemagic (Teams > Integrations / Code signing identities):
+#   1. Add your App Store Connect API key and name it exactly: GemSet ASC key
+#   2. Generate or upload an iOS Distribution certificate.
+# The bundle ID com.avastechservices.gemset must exist in your Apple Developer account,
+# and the app must be created in App Store Connect with that bundle ID.
+workflows:
+  gemset-ios:
+    name: GemSet iOS to TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: GemSet ASC key
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.avastechservices.gemset
+      node: 24
+      xcode: latest
+    scripts:
+      - name: Install packages
+        working_directory: app
+        script: npm ci
+      - name: Copy the game into the app and sync iOS
+        working_directory: app
+        script: npm run sync
+      - name: Set up code signing
+        script: xcode-project use-profiles --project app/ios/App/App.xcodeproj
+      - name: Set build number
+        working_directory: app/ios/App
+        script: |
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $BUILD_NUMBER;/g" App.xcodeproj/project.pbxproj
+      - name: Build the app
+        working_directory: app/ios/App
+        script: xcode-project build-ipa --project App.xcodeproj --scheme App
+    artifacts:
+      - app/ios/App/build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

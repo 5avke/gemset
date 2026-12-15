@@ -345,7 +345,7 @@ const sfx={
   win:()=>[784,988,1175,1568,1976].forEach((f,i)=>{ping(f,i*.085,.7,.09);ping(f*2,i*.085,.3,.03)}),
   jam:()=>{ping(110,0,.7,.16,'sawtooth');ping(82,.1,.8,.14,'square')}
 };
-const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+const buzz=n=>{try{const Hp=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Haptics;if(Hp){Hp.impact({style:Array.isArray(n)?'HEAVY':n>=25?'MEDIUM':'LIGHT'}).catch(()=>{});return}navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 
 /* ambient music: a slow warm chord loop with music-box notes over it */
 const CHORDS=[[130.81,164.81,196,246.94],[110,130.81,164.81,196],[87.31,130.81,174.61,220],[98,123.47,146.83,196]];
@@ -673,7 +673,8 @@ function showAd(kind,done){
   const tick=()=>{const k=Math.min(1,(performance.now()-t0)/D),b=$('adok'),i=$('adb');if(!b){clearInterval(adIv);return}i.style.width=(k*100)+'%';
     if(k<1)b.textContent=Math.ceil((1-k)*D/1000)+'';else{b.disabled=false;b.textContent=reward?'Play':'Continue';clearInterval(adIv)}};
   tick();adIv=setInterval(tick,100)}
-function todayKey(o){const d=new Date();d.setDate(d.getDate()-(o||0));return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
+/* the daily board switches at midnight UTC, the same moment for everyone */
+function todayKey(o){const d=new Date(Date.now()-(o||0)*864e5);return d.getUTCFullYear()*10000+(d.getUTCMonth()+1)*100+d.getUTCDate()}
 const wantsInterstitial=n=>n>=5&&n%3===0;
 
 /* daily gem: one try a day, the run is submitted however it ends, and a shared leaderboard ranks the fastest */
@@ -684,8 +685,11 @@ function dRun(){const t=todayKey();if(!prog.dRun||prog.dRun.day!==t)prog.dRun={d
 function dStreak(){const d=prog.dRun;if(!d)return 0;return d.day===todayKey(1)&&d.best?(d.streak||1):0}
 const canTry=()=>{const d=dRun();return!d.active&&d.tries<1+d.extra};
 const better=(a,b)=>{if(!a)return b;if(!b)return a;if(a.done!==b.done)return a.done?a:b;if(a.done)return a.ms<=b.ms?a:b;return a.pct!==b.pct?(a.pct>b.pct?a:b):(a.score>=b.score?a:b)};
+const canShare=()=>!!((window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())||(navigator.share&&!window.claude));
+function shareDaily(){const d=dRun();if(!d.best)return;const t='GemSet daily '+new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',timeZone:'UTC'})+': '+resTxt(d.best)+'. Can you beat it?',url='https://5avke.github.io/gemset/',S=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Share;
+  if(S)S.share({title:'GemSet',text:t,url}).catch(()=>{});else if(navigator.share)navigator.share({title:'GemSet',text:t,url}).catch(()=>{})}
 const resTxt=r=>r?(r.done?fmtT(r.ms/1000):r.pct+'% set'):'—';
-function finishDaily(r){const d=dRun();if(!d.active)return;d.active=false;d.cur=null;const prev=d.best;d.best=better(d.best,r);if(!prev)d.streak=(d.streak||0)+1;prog.xp+=Math.round(r.score*(r.done?1:.5));prog.best=Math.max(prog.best,r.score);save();submitBest()}
+function finishDaily(r){const d=dRun();if(!d.active)return;d.active=false;d.cur=null;const prev=d.best;d.best=better(d.best,r);if(!prev)d.streak=(d.streak||0)+1;try{window.dispatchEvent(new CustomEvent('gemset:daily'))}catch(e){}prog.xp+=Math.round(r.score*(r.done?1:.5));prog.best=Math.max(prog.best,r.score);save();submitBest()}
 async function submitBest(){const d=dRun();if(!d.best)return;try{const[db]=await caps();if(!db)return;const u=await userP;const id=uid||(u&&await u.id());if(!id)return;uid=id;
   await db.doc('lb/'+id).set({day:d.day,done:!!d.best.done,ms:d.best.ms|0,pct:d.best.pct|0,score:d.best.score|0,at:Date.now()})}catch(e){}}
 async function loadBoard(){const[db,u]=await caps();if(!db)return null;if(u&&!uid){try{uid=await u.id()}catch(e){}}
@@ -697,10 +701,10 @@ async function loadBoard(){const[db,u]=await caps();if(!db)return null;if(u&&!ui
 function startDaily(){const d=dRun();if(!canTry()){dailyPage();return}d.tries++;d.active=true;d.cur={pct:0,score:0,ms:0};save();begin(0,false,true)}
 function abandonDaily(){if(!daily||!dRun().active)return;finishDaily({done:false,ms:Math.round((now-lvlT)*1000),pct:pct(),score})}
 async function dailyPage(banner){
-  decor();st='title';$('hud').hidden=true;setHintText('');const d=dRun(),date=new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  decor();st='title';$('hud').hidden=true;setHintText('');const d=dRun(),date=new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',timeZone:'UTC'});
   show('<div class="page"><div class="ph"><button class="rb wood" data-a="home" aria-label="Back">'+ICONS.back+'</button><h2>Daily</h2><span id="dd"></span></div>'+
     '<div class="res wood"><b id="rv"></b><small id="rk"></small></div>'+
-    '<button class="btn big gold" data-a="dplay"><span id="dpb"></span><small id="dps"></small></button>'+
+    (d.best&&canShare()?'<button class="btn wood" data-a="dshare">Share my time</button>':'')+'<button class="btn big gold" data-a="dplay"><span id="dpb"></span><small id="dps"></small></button>'+
     '<div class="lb wood" id="lb"><div class="lr msg"><span>Loading…</span></div></div></div>','pg');
   setVal('dd',date);setVal('rv',banner||(d.best?resTxt(d.best):'Ready?'));setVal('rk',d.best?'Your best today':'Fastest time wins');
   const ok=canTry();setVal('dpb',ok?'Play':'Try again');setVal('dps',ok?'1 try today':'Watch an ad');
@@ -783,6 +787,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disa
   else if(a==='vault')vault(+b.dataset.n);
   else if(a==='lv')begin(+b.dataset.n,false);
   else if(a==='daily')dailyPage();
+  else if(a==='dshare')shareDaily();
   else if(a==='dplay'){if(canTry())startDaily();else showAd('daily',ok=>{if(ok){dRun().extra++;save();startDaily()}else dailyPage()})}
   else if(a==='dquit'){const p=pct();abandonDaily();dailyPage(p+'%')}
   else if(a==='next'){const n=lvl+1;if(wantsInterstitial(n))showAd('interstitial',()=>begin(n,false));else begin(n,false)}

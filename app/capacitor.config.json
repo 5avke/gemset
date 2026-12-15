@@ -1,0 +1,10 @@
+{
+  "appId": "com.avastechservices.gemset",
+  "appName": "GemSet",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#ef7f93",
+    "scrollEnabled": false
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "gemset",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GemSet iOS app (Capacitor)",
+  "scripts": {
+    "prepare:www": "node prepare.js",
+    "sync": "node prepare.js && npx cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^9.0.1",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@capacitor/share": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  }
+}
