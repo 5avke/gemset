@@ -213,7 +213,7 @@ function connected(set){const ks=[...set];if(!ks.length)return true;const seen=n
 function mirrorOf(cells){let mn=1e9,mx=-1e9;for(const[,c]of cells){mn=Math.min(mn,c);mx=Math.max(mx,c)}const s=mn+mx;if(s%2)return null;const set=new Set(cells.map(([r,c])=>K(r,c)));for(const[r,c]of cells)if(!set.has(K(r,s-c)))return null;return([r,c])=>[r,s-c]}
 const PC={};
 function famCells(fi,k){const key=fi+':'+k;return PC[key]||(PC[key]=polyCells(FAM[fi].p(k)))}
-function famPick(R,n){const f=n<3?[0,2,3]:[0,1,2,3,4,5];return f[Math.floor(R()*f.length)]}
+function famPick(R,n){const f=n<3?[0,2,3]:[0,1,2,3,5];return f[Math.floor(R()*f.length)]}
 function bestK(fi,tgt){let cells=null,bd=1e9;for(const k of FAM[fi].ks){const cs=famCells(fi,k);const d=cs.length<tgt?(tgt-cs.length)*1.6:cs.length-tgt;if(cs.length>=4&&d<bd){bd=d;cells=cs}}return cells}
 function rotN(cs,k){for(let i=0;i<k;i++)cs=rotCells(cs);return cs}
 const toCells=set=>normCells([...set].map(k=>k.split(',').map(Number))).cells;
@@ -255,15 +255,15 @@ function blob(R,tgt){const S=20,set=new Set([K(0,10)]);let g=0;
 const MODS=['Rush','Tiny gems','Chunky gems','Fixed angle'];
 /* polygons in lattice units around one lattice point; holes cut out */
 const sh=(P,dx,dy)=>P.map(([x,y])=>[x+dx,y+dy]),rot=(P,i)=>{const a=i*Math.PI/3,c=Math.cos(a),n=Math.sin(a);return P.map(([x,y])=>[x*c-y*n,x*n+y*c])};
-function polyRaw(Ps,Hs){const out=[],x0=12.5,y0=12*H3;Hs=Hs||[];
-  for(let r=-8;r<34;r++)for(let c=-14;c<64;c++){const[x,y]=cen(r,c),X=x-x0,Y=y-y0;if(Ps.some(P=>pip(X,Y,P))&&!Hs.some(P=>pip(X,Y,P)))out.push([r,c])}return out}
+function polyRaw(Ps,Hs){const out=[],x0=12.5,y0=12*H3;Hs=Hs||[];let X0=1e9,X1=-1e9,Y0=1e9,Y1=-1e9;for(const P of Ps)for(const[x,y]of P){X0=Math.min(X0,x);X1=Math.max(X1,x);Y0=Math.min(Y0,y);Y1=Math.max(Y1,y)}
+  const ra=Math.floor((Y0+y0)/H3)-1,rb=Math.ceil((Y1+y0)/H3)+1,ca=Math.floor(2*(X0+x0))-3,cb=Math.ceil(2*(X1+x0))+2;
+  for(let r=ra;r<=rb;r++)for(let c=ca;c<=cb;c++){const[x,y]=cen(r,c),X=x-x0,Y=y-y0;if(Ps.some(P=>pip(X,Y,P))&&!Hs.some(P=>pip(X,Y,P)))out.push([r,c])}return out}
 const RC={};function rawSet(key,Ps,Hs){return RC[key]||(RC[key]=polyRaw(Ps,Hs))}
 const starP=k=>FAM[4].p(k),triP=k=>FAM[1].p(k),lozP=k=>FAM[2].p(k);
 /* ring: a cut with a hole through the middle */
 function ring(R,tgt){const opts=[];
   for(const k of[2,3,4,5])for(const h of[1,2,3])if(h<=k-1)opts.push(['h'+k+'-'+h,[hexP(k)],[hexP(h)]]);
-  for(const k of[2,3])opts.push(['sx'+k,[starP(k)],[hexP(k-1)]]);
-  for(const k of[3,4,5])opts.push(['hs'+k,[hexP(k)],[starP(1)]]);
+  for(const k of[3,4])opts.push(['ht'+k,[hexP(k)],[sh(triP(4),0,0)]]);
   for(const k of[4,6])opts.push(['lz'+k,[lozP(k)],[hexP(1)]]);
   let best=null,bd=1e9;
   for(const[key,P,Hh]of opts){const cs=rawSet('r'+key,P,Hh);if(cs.length<10||!connected(new Set(cs.map(([r,c])=>K(r,c)))))continue;const d=Math.abs(cs.length-tgt)/tgt<.35?R():9+Math.abs(cs.length-tgt);if(d<bd){bd=d;best=cs}}
@@ -276,8 +276,8 @@ function twin(R,n,tgt){let A=bestK(famPick(R,n),Math.max(5,tgt/2));A=normCells(r
     if(!ok)break;if(apart?(adj===0&&dc<=w+4):adj>0){for(const[r,c]of B)U.add(K(r,c+dc));return toCells(U)}}
   for(const[r,c]of B)U.add(K(r,c+w+4));return toCells(U)}
 /* flower: a center with petals around it, 3- or 6-fold. Crowns use 3, dailies use 6 */
-const PETALS=[['h1',hexP(1),0],['h2',hexP(2),0],['l2',lozP(2),0],['l4',lozP(4),0],['t4',triP(4),1],['t6',triP(6),1],['s1',starP(1),0]];
-const CENTERS=[['n',null],['h1',hexP(1)],['h2',hexP(2)],['h3',hexP(3)],['s1',starP(1)],['s2',starP(2)]];
+const PETALS=[['h1',hexP(1),0],['h2',hexP(2),0],['l2',lozP(2),0],['l4',lozP(4),0],['l3',lozP(3),0]];
+const CENTERS=[['n',null],['h1',hexP(1)],['h2',hexP(2)],['h3',hexP(3)]];
 function flowerCells(ci,pi,d,fold,hole){const key=[ci,pi,d,fold,hole].join('/');if(RC[key])return RC[key];
   const[,C]=CENTERS[ci],[,Pt,tri]=PETALS[pi],Ps=C?[C]:[];
   for(let i=0;i<6;i+=6/fold){if(tri){const v=rot([[1.5*d,d*H3]],i)[0];Ps.push(sh(rot(Pt,i),v[0],v[1]))}else{const v=rot([[d,0]],i)[0];Ps.push(sh(rot(Pt,i),v[0],v[1]))}}
@@ -289,18 +289,33 @@ function flower(R,tgt,fold,o){o=o||{};let best=null,bd=1e9;
     const set=new Set(cs.map(([r,c])=>K(r,c)));if(o.joined&&!connected(set))continue;
     const sc=Math.abs(cs.length-tgt)/tgt;if(sc<bd){bd=sc;best=cs}if(bd<.06)break}
   return best}
+/* long winding shapes: bands of 1-3 rows that bend 60 or 120 degrees */
+const U6=i=>rot([[1,0]],((i%6)+6)%6)[0];
+function band(A,i,L,w){const u=U6(i),v=U6(i+1);return[A,[A[0]+L*u[0],A[1]+L*u[1]],[A[0]+L*u[0]+w*v[0],A[1]+L*u[1]+w*v[1]],[A[0]+w*v[0],A[1]+w*v[1]]]}
+function center(Ps){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const P of Ps)for(const[x,y]of P){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+  const k=Math.round((y0+y1)/2/(2*H3)),dx=-Math.round((x0+x1)/2),dy=-2*k*H3;return Ps.map(P=>sh(P,dx,dy))}
+function aspectOk(cs,m){let r0=1e9,r1=-1e9,c0=1e9,c1=-1e9;for(const[r,c]of cs){r0=Math.min(r0,r);r1=Math.max(r1,r);c0=Math.min(c0,c);c1=Math.max(c1,c)}const w=(c1-c0)/2+1,h=(r1-r0+1)*H3;return Math.max(w/h,h/w)<=m}
+function fillOk(cs,q){let r0=1e9,r1=-1e9,c0=1e9,c1=-1e9;for(const[r,c]of cs){r0=Math.min(r0,r);r1=Math.max(r1,r);c0=Math.min(c0,c);c1=Math.max(c1,c)}return cs.length/((r1-r0+1)*(c1-c0+1))>=q}
+function snake(R,tgt,o){o=o||{};let best=null,bd=1e9;
+  for(let t=0;t<60;t++){const w=o.w||(tgt>75?3:2),segs=o.segs||3+Math.floor(R()*3),len=Math.max(2,Math.round(tgt/(2*w)/segs*(0.9+R()*.3)));
+    let A=[0,0],i=Math.floor(R()*6);const Ps=[];
+    for(let k=0;k<segs;k++){const L=Math.max(2,len+Math.floor(R()*3)-1);Ps.push(band(A,i,L,w));const u=U6(i);A=[A[0]+L*u[0],A[1]+L*u[1]];
+      const turn=o.zig?(k%2?-1:1)*(R()<.7?1:2):(R()<.5?-1:1)*(R()<.75?1:2);if(turn<0){const v=U6(i+1);A=[A[0]+w*v[0],A[1]+w*v[1]]}i+=turn}
+    const cs=polyRaw(center(Ps));if(cs.length<10)continue;const set=new Set(cs.map(([r,c])=>K(r,c)));if(!connected(set)||!aspectOk(cs,o.asp||2.2)||!fillOk(cs,o.fill||.3))continue;
+    const d=Math.abs(cs.length-tgt)/tgt+(R()*.05);if(d<bd){bd=d;best=cs}if(bd<.08)break}
+  return best&&normCells(best).cells}
 /* tidy up the stage sequence: each level mixes board types with no type twice in a row */
-function stageTypes(L){const R=rng32(L*7919+3),pool=L===0?['ring','twin','cut','ring','twin','cut','cluster']:L===1?['cut','ring','twin','cluster','isles','cut','ring']:['cut','ring','twin','cluster','isles','blob','cut','ring'];
+function stageTypes(L){const R=rng32(L*7919+3),pool=L===0?['ring','twin','cut','snake','twin','cut','snake']:L===1?['cut','ring','twin','cluster','isles','snake','zigzag']:['cut','ring','twin','cluster','isles','blob','snake','zigzag'];
   const out=[];for(let s=0;s<CH;s++){if(s%10===9){out.push('flower');continue}if(L===0&&s<3){out.push('cut');continue}
     let t,g=0;do t=pool[Math.floor(R()*pool.length)];while(g++<20&&t===out[s-1]);out.push(t)}return out}
-const famOrder=L=>{const R=rng32(L*131+9),f=[0,2,3,1,5,4];for(let i=f.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[f[i],f[j]]=[f[j],f[i]]}return L===0?[0,2,3,...f.filter(x=>x!==0&&x!==2&&x!==3)]:f};
+const famOrder=L=>{const R=rng32(L*131+9),f=[0,2,3,1,5];for(let i=f.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[f[i],f[j]]=[f[j],f[i]]}return L===0?[0,2,3,...f.filter(x=>x!==0&&x!==2&&x!==3)]:f};
 const canon=cs=>{let best=null;for(let m=0;m<2;m++){let x=m?cs.map(([r,c])=>[r,-c]):cs;for(let k=0;k<6;k++){x=rotCells(x);const s=x.map(([r,c])=>r+','+c).sort().join(';');if(best===null||s<best)best=s}}return best};
 function stageTarget(n){const L=Math.floor(n/CH),s=n%CH,lo=16+68*(1-Math.exp(-L/4)),hi=lo+16+Math.min(L,5)*4;return Math.min(118,lo+(hi-lo)*s/(CH-1))}
 const GL={};
 function genLevel(n){if(GL[n])return GL[n];
   const L=Math.floor(n/CH),s=n%CH,boss=s%10===9,seen=new Set();
   for(let m=L*CH;m<n;m++)seen.add(GL[m]?GL[m].sig:genLevel(m).sig);
-  let g,fb=null;const alts=L===0?['cut','ring','twin','cluster']:['cut','ring','twin','cluster','isles','blob'];
+  let g,fb=null;const alts=L===0?['cut','ring','twin','snake']:['cut','snake','ring','twin','zigzag','cluster','isles','blob'];
   for(let a=0;a<16;a++){const type=boss||a<3?stageTypes(L)[s]:alts[(a+s)%alts.length];
     const R=rng32(n*9973+17+a*7919);let tgt=stageTarget(n)*(0.94+R()*.12);if(boss)tgt*=1.2;tgt=Math.round(Math.min(124,tgt));
     const stone=STONES[Math.floor(R()*STONES.length)];let cells,name;
@@ -310,6 +325,7 @@ function genLevel(n){if(GL[n])return GL[n];
     else if(type==='cluster'){cells=cluster(R,n,tgt,{touch:true});name=stone+' cluster'}
     else if(type==='isles'){cells=cluster(R,n,tgt,{touch:false,m:3+Math.floor(R()*2)});name=stone+' isles'}
     else if(type==='blob'){cells=blob(R,tgt);name='Rough '+stone.toLowerCase()}
+    else if(type==='snake'||type==='zigzag'){cells=snake(R,tgt,{zig:type==='zigzag'})||bestK(2,tgt);name=stone+' '+(type==='snake'?'ribbon':'zigzag')}
     else{cells=normCells(flower(R,tgt,3,{joined:true})||bestK(0,tgt)).cells;name=stone+' crown'}
     const cs=new Set(cells.map(([r,c])=>K(r,c))),m2=mirrorOf(cells),studs=new Set();
     const nst=n<8?0:Math.floor(R()*Math.min(6,1+n/22));
@@ -326,13 +342,25 @@ const DOW_TIER=[3,0,1,2,0,1,2];/* Sun Expert, Mon Easy, Tue Medium, Wed Hard, Th
 function dailyTier(key){const d=new Date(Date.UTC(Math.floor(key/1e4),Math.floor(key/100)%100-1,key%100));return DOW_TIER[d.getUTCDay()]}
 function genDaily(key){if(GL['d'+key])return GL['d'+key];
   const ti=dailyTier(key),T=TIERS[ti],R=rng32(key*31+7),tgt=T.lo+(T.hi-T.lo)*R();
-  const style=R(),fold=style<.7?6:3,cs0=flower(R,tgt,fold,{hole:style>.35,joined:style<.55})||flower(R,tgt,6,{});
-  /* studs placed with the same 6- or 3-fold symmetry */
-  const set=new Set(cs0.map(([r,c])=>K(r,c))),studs=new Set(),x0=12.5,y0=12*H3,want=ti===0?0:ti===1?1:ti===2?1+Math.floor(R()*2):2+Math.floor(R()*2);
-  const spin=(r,c,i)=>{const[x,y]=cen(r,c),a=i*Math.PI/3,X=x-x0,Y=y-y0,u=X*Math.cos(a)-Y*Math.sin(a)+x0,v=X*Math.sin(a)+Y*Math.cos(a)+y0;return[Math.floor(v/H3+1e-6),Math.round(2*u-1)]};
-  for(let i=0,tries=0;i<want&&tries<80;tries++){const[r,c]=cs0[Math.floor(R()*cs0.length)],grp=[];
-    for(let j=0;j<6;j+=6/fold)grp.push(K(...spin(r,c,j)));
-    if(grp.every(k=>{const[a,b]=k.split(',').map(Number);return set.has(k)&&!studs.has(k)&&nb(a,b).every(([x,y])=>set.has(K(x,y))&&!studs.has(K(x,y)))})){grp.forEach(k=>studs.add(k));i++}}
+  const style=Math.floor(R()*4);let cs0=null;
+  if(style===0){/* barcode: parallel long bars floating apart */
+    const nB=3+Math.floor(R()*2),w=2,i=Math.floor(R()*3),Ps=[];let off=0;
+    for(let k=0;k<nB;k++){const L=Math.max(3,Math.round(tgt/nB/(2*w)*(0.7+R()*.6))),v=U6(i+1),sl=Math.floor(R()*3)-1,u=U6(i);Ps.push(band([off*v[0]+sl*u[0],off*v[1]+sl*u[1]],i,L,w));off+=w+1}
+    cs0=polyRaw(center(Ps))}
+  else if(style===1){/* mirrored zigzags */
+    const A=snake(R,tgt/2,{zig:true,asp:1.6,fill:.34});if(A){let w=0;for(const[,c]of A)w=Math.max(w,c);const U=new Set(A.map(([r,c])=>K(r,c))),gap=R()<.5?2:4;for(const[r,c]of A)U.add(K(r,2*w+gap-c));cs0=[...U].map(k=>k.split(',').map(Number))}}
+  else if(style===2){/* river: one long winding band with side pools */
+    const A=snake(R,tgt*.8,{w:2,segs:3+Math.floor(R()*2),asp:2.4});if(A){const U=new Set(A.map(([r,c])=>K(r,c)));const pools=1+Math.floor(R()*2);
+      for(let k=0;k<pools;k++){const P=bestK([0,2,3][Math.floor(R()*3)],Math.max(6,tgt*.1));let r0=1e9,r1=-1e9,c0=1e9,c1=-1e9;for(const kk of U){const[r,c]=kk.split(',').map(Number);r0=Math.min(r0,r);r1=Math.max(r1,r);c0=Math.min(c0,c);c1=Math.max(c1,c)}
+        for(let t=0;t<200;t++){let dr=Math.floor(r0-3+R()*(r1-r0+6)),dc=Math.floor(c0-6+R()*(c1-c0+12));if(((dr+dc)%2+2)%2)dc++;let ok=true,near=0;for(const[r,c]of P){if(U.has(K(r+dr,c+dc))){ok=false;break}for(const[x,y]of nb(r+dr,c+dc))if(U.has(K(x,y)))near++}if(ok&&near===0){for(const[r,c]of P)U.add(K(r+dr,c+dc));break}}}
+      cs0=[...U].map(k=>k.split(',').map(Number))}}
+  else{/* crossing ribbons: two long bands crossing in an X or a T */
+    const w=tgt>75?3:2,L=Math.max(4,Math.round(tgt/(4*w)*1.1)),i=Math.floor(R()*6),j=i+(R()<.5?1:2),u=U6(i),u2=U6(j);
+    const Ps=[band([-Math.round(L/2)*u[0],-Math.round(L/2)*u[1]],i,L,w),band([-(R()<.5?Math.round(L/2):0)*u2[0],-(R()<.5?Math.round(L/2):0)*u2[1]],j,L,w)];cs0=polyRaw(center(Ps))}
+  if(!cs0||cs0.length<20||!fillOk(cs0,.26)||!aspectOk(cs0,2.2))cs0=snake(R,tgt,{segs:4})||bestK(2,tgt);
+  const set=new Set(cs0.map(([r,c])=>K(r,c))),studs=new Set(),want=ti===0?0:ti===1?2:ti===2?3+Math.floor(R()*2):5+Math.floor(R()*3);
+  for(let i=0,tries=0;i<want&&tries<120;tries++){const[r,c]=cs0[Math.floor(R()*cs0.length)],k=K(r,c);
+    if(!studs.has(k)&&nb(r,c).every(([x,y])=>set.has(K(x,y))&&!studs.has(K(x,y)))){studs.add(k);i++}}
   const N=normCells(cs0),st2=new Set([...studs].map(k=>{const[a,b]=k.split(',').map(Number);return K(a-N.R,b-N.C)}));
   const pickM=l=>l[Math.floor(R()*l.length)];
   const mod=ti===0?(R()<.4?'Tiny gems':''):ti===1?pickM(MODS):ti===2?pickM(['Rush','Fixed angle','Chunky gems']):'Rush + '+pickM(['Fixed angle','Chunky gems']);
