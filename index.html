@@ -483,8 +483,9 @@ const fillable=()=>board.total-board.studs.size;
 const pct=()=>Math.round((board.fill.size-board.studs.size)/fillable()*100);
 function hud(){$('lvl').textContent=tut?'Tutorial':daily?'Daily':'Level '+lvN(lvl)+' · Stage '+stN(lvl);$('scv').textContent=score;$('pgi').style.width=pct()+'%'}
 const dlv=()=>daily?40:lvl;
-function interval(){return tut?3.2:Math.max(1.2,3.6-2.3*(1-Math.exp(-dlv()/35)))*(board.boss?.92:1)*(board.mod==='Rush'?.82:1)}
-function speed(){return tut?28:(32+40*(1-Math.exp(-dlv()/30))+Math.min(16,(now-lvlT)/12*3))*(board.mod==='Rush'?1.25:1)}
+const early=()=>!daily&&lvl<8?1+(8-lvl)*.03:1;
+function interval(){return tut?3.2:Math.max(1.2,3.6-2.3*(1-Math.exp(-dlv()/35)))*(board.boss?.92:1)*(board.mod==='Rush'?.82:1)*early()}
+function speed(){return tut?28:(32+40*(1-Math.exp(-dlv()/30))+Math.min(16,(now-lvlT)/12*3))*(board.mod==='Rush'?1.25:1)/early()}
 function frozen(){return now<frzEnd}
 const lvN=i=>Math.floor(i/CH)+1,stN=i=>i%CH+1;
 const fmtT=s=>{const m=Math.floor(s/60),r=s-m*60;return m+':'+(r<10?'0':'')+r.toFixed(1)};
@@ -689,10 +690,14 @@ const canShare=()=>!!((window.Capacitor&&window.Capacitor.isNativePlatform&&wind
 function shareDaily(){const d=dRun();if(!d.best)return;const t='GemSet daily '+new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',timeZone:'UTC'})+': '+resTxt(d.best)+'. Can you beat it?',url='https://5avke.github.io/gemset/',S=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Share;
   if(S)S.share({title:'GemSet',text:t,url}).catch(()=>{});else if(navigator.share)navigator.share({title:'GemSet',text:t,url}).catch(()=>{})}
 const resTxt=r=>r?(r.done?fmtT(r.ms/1000):r.pct+'% set'):'—';
-function finishDaily(r){const d=dRun();if(!d.active)return;d.active=false;d.cur=null;const prev=d.best;d.best=better(d.best,r);if(!prev)d.streak=(d.streak||0)+1;try{window.dispatchEvent(new CustomEvent('gemset:daily'))}catch(e){}prog.xp+=Math.round(r.score*(r.done?1:.5));prog.best=Math.max(prog.best,r.score);save();submitBest()}
+function finishDaily(r){const d=dRun();if(!d.active)return;d.active=false;d.cur=null;const prev=d.best;d.best=better(d.best,r);if(!prev)d.streak=(d.streak||0)+1;if(r.done){const G=nativeG();if(G)G.gcSubmit({id:'gemset.daily',score:Math.round(r.ms/10)}).catch(()=>{})}try{window.dispatchEvent(new CustomEvent('gemset:daily'))}catch(e){}prog.xp+=Math.round(r.score*(r.done?1:.5));prog.best=Math.max(prog.best,r.score);save();submitBest()}
 async function submitBest(){const d=dRun();if(!d.best)return;try{const[db]=await caps();if(!db)return;const u=await userP;const id=uid||(u&&await u.id());if(!id)return;uid=id;
   await db.doc('lb/'+id).set({day:d.day,done:!!d.best.done,ms:d.best.ms|0,pct:d.best.pct|0,score:d.best.score|0,at:Date.now()})}catch(e){}}
-async function loadBoard(){const[db,u]=await caps();if(!db)return null;if(u&&!uid){try{uid=await u.id()}catch(e){}}
+let _gn;function nativeG(){if(_gn!==undefined)return _gn;const C=window.Capacitor;_gn=C&&C.isNativePlatform&&C.isNativePlatform()?(C.registerPlugin?C.registerPlugin('GemSetNative'):(C.Plugins&&C.Plugins.GemSetNative)||null):null;return _gn}
+async function loadBoard(){const G=nativeG();if(G){try{const si=await G.gcSignIn();if(!si||!si.ok)return null;const r=await G.gcDaily({id:'gemset.daily'});if(!r||!r.ok)return null;
+    const rows=(r.entries||[]).map(e=>({id:e.me?'me':'p'+e.rank,done:true,ms:e.score*10,pct:100}));const names={};(r.entries||[]).forEach(e=>{names[e.me?'me':'p'+e.rank]={name:e.name}});uid=(r.entries||[]).some(e=>e.me)?'me':uid;
+    return{rows,names,rank:r.myRank||0,total:r.total||rows.length}}catch(e){return null}}
+  const[db,u]=await caps();if(!db)return null;if(u&&!uid){try{uid=await u.id()}catch(e){}}
   const snap=await Promise.race([db.collection('lb').where('day','==',todayKey()).limit(300).get(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),10000))]);
   const rows=snap.docs.map(s=>({id:s.id,...s.data()})).filter(r=>r.day===todayKey());
   rows.sort((a,b)=>a.done!==b.done?(a.done?-1:1):a.done?a.ms-b.ms:(b.pct-a.pct||b.score-a.score));
@@ -710,11 +715,11 @@ async function dailyPage(banner){
   const ok=canTry();setVal('dpb',ok?'Play':'Try again');setVal('dps',ok?'1 try today':'Watch an ad');
   const msg=t=>{const lb=$('lb');if(!lb)return;lb.innerHTML='<div class="lr msg"><span id="lbm"></span></div>';setVal('lbm',t)};
   try{const res=await loadBoard();const lb=$('lb');if(!lb)return;
-    if(!res){msg('Leaderboard coming soon');return}
+    if(!res){msg(nativeG()?'Sign in to Game Center to see the leaderboard':'Leaderboard is in the iPhone app');return}
     const{rows,names}=res;if(!rows.length){msg('No runs yet. Be first!');return}
     lb.innerHTML='';const meI=rows.findIndex(r=>r.id===uid);
     rows.slice(0,25).forEach((r,i)=>{const row=document.createElement('div');row.className='lr'+(r.id===uid?' me':'')+(i===0?' top1':'');const a=document.createElement('span'),b=document.createElement('span'),c=document.createElement('em');a.textContent=i+1;b.textContent=r.id===uid?'You':((names[r.id]&&names[r.id].name)||'Player');c.textContent=resTxt(r);row.append(a,b,c);lb.append(row)});
-    if(meI>=0)setVal('rk','#'+(meI+1)+' of '+rows.length)}
+    const myR=res.rank||(meI>=0?meI+1:0);if(myR)setVal('rk','#'+myR+' of '+(res.total||rows.length))}
   catch(e){msg('Couldn’t load. Try again soon.')}
 }
 /* screens */
@@ -767,6 +772,7 @@ function complete(){st='done';setHintText('');
     show('<div class="card wood"><h2>Nice!</h2><div class="tips">'+tip('brk','Smash a belt gem')+tip('swp','Get a gem that fits')+tip('frz','Stop the belt')+'</div><button class="btn gold" data-a="go">Play</button></div>');return}
   if(daily){dailyPage(fmtT(cutT-lvlT));sfx.win();return}
   const stars=continued?1:usedN===0?3:usedN===1?2:1,lvUp=(lvl+1)%CH===0;
+  if(stars===3&&lvl>=7&&!prog.askedReview){const G=nativeG();if(G){prog.askedReview=true;setTimeout(()=>G.requestReview().catch(()=>{}),1500)}}
   prog.stars[lvl]=Math.max(prog.stars[lvl]||0,stars);prog.unl=Math.max(prog.unl,lvl+1);prog.xp+=score;prog.best=Math.max(prog.best,score);save();
   show('<div class="card wood"><h2>'+(lvUp?'Level done!':'Stage clear!')+'</h2><div class="stars">'+[0,1,2].map(j=>STAR(j<stars)).join('')+'</div><div class="score">'+GEMI+'<span id="cs"></span></div><button class="btn gold" data-a="next">Next</button><div class="row"><button class="rb wood" data-a="again" aria-label="Replay">'+ICONS.replay+'</button><button class="rb wood" data-a="home" aria-label="Home">'+ICONS.home+'</button></div></div>');
   setVal('cs',score);sfx.win()}
@@ -816,6 +822,8 @@ function start(d){
   /* a daily run left open last time counts as submitted */
   const dr=prog.dRun;if(dr&&dr.active){dr.active=false;const c=dr.cur||{pct:0,score:0,ms:0};dr.best=better(dr.best,{done:false,ms:c.ms,pct:c.pct,score:c.score});save();if(dr.day===todayKey())submitBest()}
   caps();home();requestAnimationFrame(frame);
+  /* store screenshots only: #shot-play fills part of a stage, #shot-clear finishes one */
+  const sh=location.hash;if(sh==='#shot-play'||sh==='#shot-clear'){tutDone=true;begin(16,false);const ps=partition(board.cells.filter(([r,c])=>!board.fill.has(K(r,c))),null);const n=sh==='#shot-clear'?ps.length:Math.ceil(ps.length*.55);for(let i=0;i<n;i++){const p=mkPiece(ps[i],false);place(p,p.home)}}
 }
 window.claude?.hot?.snapshot?.(()=>({prog,tutDone,muted}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

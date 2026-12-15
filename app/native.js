@@ -34,6 +34,8 @@
       if (t && t.status === 'notDetermined') await A.requestTrackingAuthorization();
     } catch (e) {}
     try { await A.initialize({ initializeForTesting: ADS.TEST }); ready = true; load('interstitial'); load('rewarded'); } catch (e) {}
+    /* Game Center sign-in, so daily times reach the leaderboard (Apple recommends doing this at launch) */
+    try { var G = C.registerPlugin ? C.registerPlugin('GemSetNative') : P.GemSetNative; if (G) await G.gcSignIn(); } catch (e) {}
   }
 
   window.GemSetAds = {
