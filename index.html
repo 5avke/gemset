@@ -65,7 +65,9 @@ button.wood:active:not(:disabled),button.gold:active:not(:disabled){transform:tr
 
 /* overlays */
 #ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 14px) max(18px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 22px) max(18px,env(safe-area-inset-left,0px));background:rgba(50,25,70,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);overflow-y:auto;touch-action:pan-y}
-#ov.home{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;flex-direction:column;justify-content:space-between;align-items:stretch}
+#ov.home{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;flex-direction:column;justify-content:center;align-items:stretch;gap:10px}
+#ov.home .top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:max(18px,env(safe-area-inset-left,0px));right:max(18px,env(safe-area-inset-right,0px))}
+.hero{height:clamp(190px,32vh,300px)}
 #ov.pg{align-items:stretch;justify-content:flex-start;background:linear-gradient(180deg,var(--acc0),var(--acc));-webkit-backdrop-filter:none;backdrop-filter:none}
 .card{width:min(100%,330px);margin:auto;padding:28px 22px 24px;border-radius:34px;text-align:center}
 .card.wood{background:#fff;color:var(--dark);text-shadow:none;box-shadow:0 24px 60px rgba(50,25,70,.3);-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -374,7 +376,7 @@ function layout(){
   L={sT,sB,beltH,beltY,beltL:36,beltR:W-36};
   const pwB=H-beltY+32;pwEl.style.bottom=pwB+'px';hintEl.style.bottom=(pwB+72)+'px';
   let top=st==='title'?sT+H*.2:sT+(daily?146:110),bot=st==='title'?H*.56:beltY-176;
-  if(st==='title'&&!ov.hidden){const a=ov.querySelector('.tt'),b=ov.querySelector('.bt');if(a&&b){top=a.getBoundingClientRect().bottom+34;bot=b.getBoundingClientRect().top-34}}
+  if(st==='title'&&!ov.hidden){const a=ov.querySelector('.tt'),b=ov.querySelector('.bt');if(a&&b){top=a.getBoundingClientRect().bottom+14;bot=b.getBoundingClientRect().top-14}}
   L.zone=[top-24,bot+24];
   if(board){const b=bounds(board.cells),aw=W-64,ah=Math.max(100,bot-top);const s=Math.min(aw/(b.Mx-b.mx),ah/(b.My-b.my),st==='title'?66:84);
     L.s=s;L.bx=W/2-(b.mx+b.Mx)/2*s;L.by=top+(ah-(b.My-b.my)*s)/2-b.my*s}
@@ -736,7 +738,7 @@ function fillRank(){setVal('rkn',rankName(rankOf(prog.xp)));setVal('rkx',totalSt
 function home(){
   decor();$('hud').hidden=true;setHintText('');resetArm=false;const sk=dRun().streak||0;
   show('<div class="top"><div class="pill wood">'+STAR(1)+'<span id="ts"></span></div><button class="rb wood" data-a="settings" aria-label="Settings">'+ICONS.gear+'</button></div>'+
-    '<div class="tt"><h1>GemSet</h1></div>'+
+    '<div class="tt"><h1>GemSet</h1></div><div class="hero"></div>'+
     '<div class="bt"><button class="btn big gold" data-a="play"><span>Play</span><small id="pbs"></small></button><div class="tiles">'+
     '<button class="tile wood" data-a="daily">'+ICONS.cal+'Daily'+(sk?'<i id="dst"></i>':'')+'</button>'+
     '<button class="tile wood" data-a="vaults">'+ICONS.grid+'Levels</button></div></div>','home');
