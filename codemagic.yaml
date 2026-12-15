@@ -1,7 +1,7 @@
 # GemSet iOS build: builds the app on Codemagic's Macs and uploads it to TestFlight.
 # Before the first run, in Codemagic (Teams > Integrations / Code signing identities):
 #   1. Add your App Store Connect API key and name it exactly: HOP-AROUND
-#   2. Generate or upload an iOS Distribution certificate.
+#   2. The 'signing' variable group (CERTIFICATE_PRIVATE_KEY) must be available to this app.
 # The bundle ID com.avastechservices.gemset must exist in your Apple Developer account,
 # and the app must be created in App Store Connect with that bundle ID.
 workflows:
@@ -12,9 +12,10 @@ workflows:
     integrations:
       app_store_connect: HOP-AROUND
     environment:
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.avastechservices.gemset
+      groups:
+        - signing                            # same group hop-around uses: CERTIFICATE_PRIVATE_KEY
+      vars:
+        BUNDLE_ID: "com.avastechservices.gemset"
       node: 24
       xcode: latest
     scripts:
@@ -24,8 +25,14 @@ workflows:
       - name: Copy the game into the app and sync iOS
         working_directory: app
         script: npm run sync
-      - name: Set up code signing
-        script: xcode-project use-profiles --project app/ios/App/App.xcodeproj
+      - name: Code signing (creates the profile the first time)
+        script: |
+          set -e
+          if [ -z "$CERTIFICATE_PRIVATE_KEY" ]; then echo "ERROR: CERTIFICATE_PRIVATE_KEY is empty - add the 'signing' variable group to this app"; exit 1; fi
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --platform IOS --type IOS_APP_STORE --certificate-key=@env:CERTIFICATE_PRIVATE_KEY --create --verbose
+          keychain add-certificates
+          xcode-project use-profiles --project app/ios/App/App.xcodeproj
       - name: Set build number
         working_directory: app/ios/App
         script: |
