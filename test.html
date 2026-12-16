@@ -456,9 +456,9 @@ const sfx={
 const buzz=n=>{try{const Hp=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Haptics;if(Hp){Hp.impact({style:Array.isArray(n)?'HEAVY':n>=25?'MEDIUM':'LIGHT'}).catch(()=>{});return}navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 
 /* ambient music: a slow warm chord loop with music-box notes over it */
-/* GemSet theme: a calm lo-fi loop (music.m4a, 88 bpm, 43.6 s) streamed from a buffer so it loops seamlessly */
+/* GemSet theme: a calm lo-fi loop (music.mp4, 88 bpm, 43.6 s) streamed from a buffer so it loops seamlessly */
 const music={src:null,buf:null,ld:0,pos:0,t0:0,
-  load(){if(this.ld||!ac)return;this.ld=1;const c=ac;fetch('music.m4a').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>c.decodeAudioData(a,ok,no))).then(b=>{this.buf=b;this.start()}).catch(()=>{this.ld=0})},
+  load(){if(this.ld||!ac)return;this.ld=1;const c=ac;fetch('music.mp4').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>c.decodeAudioData(a,ok,no))).then(b=>{this.buf=b;this.start()}).catch(()=>{this.ld=0})},
   start(){if(!ac||this.src||!musicOn||document.hidden||ac.state!=='running')return;if(!this.buf){this.load();return}
     const s=ac.createBufferSource(),now=ac.currentTime;s.buffer=this.buf;s.loop=true;s.connect(musBus);
     musBus.gain.cancelScheduledValues(now);musBus.gain.setValueAtTime(0,now);musBus.gain.setTargetAtTime(.16,now,.8);
