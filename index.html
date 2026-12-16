@@ -518,7 +518,10 @@ function paintBoard(){
   const inset=(r,c,k)=>{const p=tri(r,c),[gx,gy]=cen(r,c);b.beginPath();p.forEach(([x,y],i)=>{const X=bx+(gx+(x-gx)*k)*s,Y=by+(gy+(y-gy)*k)*s;i?b.lineTo(X,Y):b.moveTo(X,Y)});b.closePath()};
   b.lineCap='round';b.lineJoin='round';
   /* frosted plate with a soft rounded silhouette */
-  b.save();b.shadowColor='rgba(50,25,70,.25)';b.shadowBlur=36;b.shadowOffsetY=16;edPath();b.lineWidth=s*.5;b.strokeStyle='rgba(255,255,255,.34)';b.stroke();union();b.fillStyle='rgba(255,255,255,.34)';b.fill();b.restore();
+  /* soft halo only outside the setting; inside stays a clean, even frost */
+  b.save();b.beginPath();b.rect(-10,-10,W+20,H+20);for(const[r,c]of board.cells)cellPath(b,r,c,bx,by,s);b.clip('evenodd');
+  b.shadowColor='rgba(50,25,70,.25)';b.shadowBlur=36;b.shadowOffsetY=16;edPath();b.lineWidth=s*.9;b.strokeStyle='rgba(255,255,255,.34)';b.stroke();b.restore();
+  union();b.fillStyle='rgba(255,255,255,.3)';b.fill();
   /* each empty slot is a softly inset tile */
   for(const[r,c]of board.cells){inset(r,c,.86);b.fillStyle=isUp(r,c)?'rgba(255,255,255,.34)':'rgba(255,255,255,.24)';b.fill()}
   /* blocked slots */
