@@ -28,6 +28,7 @@
     try {
       var info = await A.requestConsentInfo();
       if (info && info.status === 'REQUIRED' && info.isConsentFormAvailable) await A.showConsentForm();
+      try { info = await A.requestConsentInfo(); window.GemSetPrivacy = info && info.privacyOptionsRequirementStatus === 'REQUIRED'; } catch (e) {}
     } catch (e) {}
     try {
       var t = await A.trackingAuthorizationStatus();
@@ -37,6 +38,9 @@
     /* Game Center sign-in, so daily times reach the leaderboard (Apple recommends doing this at launch) */
     try { var G = C.registerPlugin ? C.registerPlugin('GemSetNative') : P.GemSetNative; if (G) await G.gcSignIn(); } catch (e) {}
   }
+
+  /* lets players change their ad-consent choice later (required in the EU/UK) */
+  window.GemSetPrivacyForm = function () { if (A && A.showPrivacyOptionsForm) return A.showPrivacyOptionsForm().catch(function () {}); };
 
   window.GemSetAds = {
     /* resolves true when the player should get the reward (or may continue after an ad break) */

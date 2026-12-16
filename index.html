@@ -860,7 +860,7 @@ function vault(k){const base=k*CH;
   show('<div class="page"><div class="ph"><button class="rb wood" data-a="vaults" aria-label="Back">'+ICONS.back+'</button><h2 id="vn"></h2><span></span></div><div class="g4">'+tiles+'</div></div>','pg');
   setVal('vn','Level '+(k+1))}
 function settings(from){retTo=from;resetArm=false;
-  show('<div class="card wood"><h2>Settings</h2><button class="btn wood" data-a="mus" id="mb"></button><button class="btn wood" data-a="snd" id="sb"></button><button class="btn wood" data-a="learn">How to play</button>'+(from==='home'?'<button class="btn wood" data-a="reset" id="rb">Reset</button>':'')+'<button class="btn gold" data-a="sback">Done</button></div>');
+  show('<div class="card wood"><h2>Settings</h2><button class="btn wood" data-a="mus" id="mb"></button><button class="btn wood" data-a="snd" id="sb"></button><button class="btn wood" data-a="learn">How to play</button>'+(window.GemSetPrivacy?'<button class="btn wood" data-a="privacy">Privacy choices</button>':'')+(from==='home'?'<button class="btn wood" data-a="reset" id="rb">Reset</button>':'')+'<button class="btn gold" data-a="sback">Done</button></div>');
   setVal('sb',muted?'Sound: Off':'Sound: On');setVal('mb',musicOn?'Music: On':'Music: Off')}
 function begin(i,t,dl){hide();st='play';setup(i,t,dl);$('hud').hidden=false;prog.plays++;
   if(t)setHint(0);else if(dl){setHintText('One try. Go!');clearTimeout(hintTimer);hintTimer=setTimeout(()=>{if(st==='play'&&!mode&&!hintEl.classList.contains('warn'))setHintText('')},2500)}else setHintText('')}
@@ -883,6 +883,7 @@ function pause(){if(st!=='play')return;st='paused';
 ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;au();sfx.ui();const a=b.dataset.a;
   if(a==='play')begin(tutDone?prog.unl:0,!tutDone);
   else if(a==='learn')begin(0,true);
+  else if(a==='privacy'){if(window.GemSetPrivacyForm)window.GemSetPrivacyForm()}
   else if(a==='go')begin(prog.unl,false);
   else if(a==='home')home();
   else if(a==='vaults')vaults(Math.floor(prog.unl/(CH*METALS.length)));
