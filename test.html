@@ -155,6 +155,7 @@ h2{font-size:38px;font-weight:800;margin:0 0 12px;line-height:1}
 @media(max-height:700px){.nd{display:none}.tile{height:68px}}
 .card h2+.stars{margin:30px 0 16px}.card .stars+.score{margin:0;height:40px}.card .score+.btn{margin-top:20px}
 #ov.home{justify-content:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 84px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}#ov.home .hero{flex:1 1 0;height:auto;min-height:150px}
+#pw .wood,#hint,#hud .wood{-webkit-backdrop-filter:none;backdrop-filter:none}
 </style>
 </head>
 <body>
@@ -440,7 +441,13 @@ let prog={best:0,unl:0,xp:0,stars:{},plays:0,brk:1,brkP:0,dRun:null};
 let board=null,placed=[],belt=[],queue=[],drag=null,parts=[],floats=[],spawnT=0,beltOff=0,combo=0,lastPlace=-9,now=0,cutT=0,hintStep=-1,shake=0,lvlT=0,cutBonus=0;
 let daily=false,noRot=false,pw={swp:1,frz:1},usedN=0,continued=false,mode=null,frzEnd=-1,hintTimer=0,TH=METALS[0],adCb=null,adIv=0,vTier=0,retTo='home',resetArm=false,twT=0,motes=[];
 const GAP=8,FRZ=6,BRK_CELLS=30,BRK_MAX=3;
-const bg=document.createElement('canvas'),bc=document.createElement('canvas');
+const bg=document.createElement('canvas'),bc=document.createElement('canvas'),pcv=document.createElement('canvas'),pcx=pcv.getContext('2d');
+let CX=ctx,bkArr=null,bkN=0;
+/* settled gems live on their own layer, so a full board costs one image per frame */
+function bakeReset(){pcv.width=cv.width;pcv.height=cv.height;bkArr=placed;bkN=0;for(const pp of placed)pp.bk=0}
+function bake(){if(pcv.width!==cv.width||pcv.height!==cv.height||bkArr!==placed&&!(placed.length>=bkN&&placed.slice(0,bkN).every(q=>q.bk)))bakeReset();bkArr=placed;
+  if(!board)return;const{s,bx,by}=L;let any=0;for(const pp of placed)if(!pp.bk&&now-pp.t>=.22){if(!any){pcx.setTransform(dpr,0,0,dpr,0,0);CX=pcx;any=1}for(const[r,c]of pp.cells)drawCell(r,c,bx,by,s,pp.g);outline(pp.cells,bx,by,s,null,pp.g);pp.bk=1}
+  CX=ctx;bkN=placed.length}
 let SPR={};
 
 /* sound effects: synthesized glass chimes */
@@ -507,7 +514,7 @@ function layout(){
   L.bs=Math.min((L.s||40)*.72,34);
   SPR={};for(const p of belt)p.bs=pieceBs(p);const rs=document.documentElement.style;rs.setProperty('--acc',TH.sky[1]);rs.setProperty('--acc0',TH.sky[0]);rs.setProperty('--accd',TH.accd);
   motes=Array.from({length:Math.round(W*H/9000)},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*6,vy:-2-Math.random()*5,r:.6+Math.random()*1.6,ph:Math.random()*7}));
-  paintBg();paintBoard();
+  paintBg();paintBoard();bakeReset();
 }
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function hexA(h,a){const v=hx(h);return'rgba('+v.join(',')+','+a+')'}
@@ -588,9 +595,9 @@ function sprite(g,up){const S=SPS(),key=g.i+'|'+up+'|'+S;let c=SPR[key];if(c)ret
   x.beginPath();for(const A of P){x.moveTo(G[0],G[1]);x.lineTo(A[0],A[1])}x.strokeStyle='rgba(255,255,255,.3)';x.lineWidth=Math.max(.8,S*.02);x.lineCap='round';x.stroke();
   const T=P.map(A=>[G[0]+(A[0]-G[0])*.36,G[1]+(A[1]-G[1])*.36]);x.beginPath();x.moveTo(T[0][0],T[0][1]);x.lineTo(T[1][0],T[1][1]);x.lineTo(T[2][0],T[2][1]);x.closePath();x.fillStyle='rgba(255,255,255,.22)';x.fill();
   SPR[key]=c;return c}
-function drawCell(r,c,ox,oy,s,g){const S=SPS(),k=s/S,p=3;ctx.drawImage(sprite(g,isUp(r,c)),ox+c/2*s-p*k,oy+r*H3*s-p*k,(S+2*p)*k,(S*H3+2*p)*k)}
-function outline(cells,ox,oy,s,glow,g){const ed=edgesOf(cells);ctx.beginPath();for(const[P,Q]of ed){ctx.moveTo(ox+P[0]*s,oy+P[1]*s);ctx.lineTo(ox+Q[0]*s,oy+Q[1]*s)}ctx.lineCap='round';ctx.lineJoin='round';
-  ctx.strokeStyle=glow||(g?g.dk:'rgba(50,25,70,.35)');ctx.lineWidth=glow?Math.max(3,s*.07):Math.max(1.6,s*.045);ctx.stroke()}
+function drawCell(r,c,ox,oy,s,g){const S=SPS(),k=s/S,p=3;CX.drawImage(sprite(g,isUp(r,c)),ox+c/2*s-p*k,oy+r*H3*s-p*k,(S+2*p)*k,(S*H3+2*p)*k)}
+function outline(cells,ox,oy,s,glow,g){const ed=edgesOf(cells),X=CX;X.beginPath();for(const[P,Q]of ed){X.moveTo(ox+P[0]*s,oy+P[1]*s);X.lineTo(ox+Q[0]*s,oy+Q[1]*s)}X.lineCap='round';X.lineJoin='round';
+  X.strokeStyle=glow||(g?g.dk:'rgba(50,25,70,.35)');X.lineWidth=glow?Math.max(3,s*.07):Math.max(1.6,s*.045);X.stroke()}
 function drawPiece(p,ox,oy,s,glow){for(const[r,c]of p.cells)drawCell(r,c,ox,oy,s,p.g);outline(p.cells,ox,oy,s,glow,p.g)}
 function shadowPiece(p,ox,oy,s,a){ctx.beginPath();for(const[r,c]of p.cells)cellPath(ctx,r,c,ox,oy,s);ctx.fillStyle='rgba(50,25,70,'+(a*.55).toFixed(3)+')';ctx.fill()}
 /* setup */
@@ -674,7 +681,7 @@ function beltHit(x,y){if(y<L.beltY-24||y>L.beltY+L.beltH+24)return null;for(let 
 /* belt */
 function spawnPiece(){const p=nextPiece();if(!p)return false;p.bs=pieceBs(p);p.x=L.beltR+4;belt.push(p);return true}
 function beltStep(dt){
-  if(daily)$('timer').textContent=fmtT(now-lvlT);
+  if(daily){const tt=fmtT(now-lvlT),te=$('timer');if(te.textContent!==tt)te.textContent=tt}
   if(frozen())return;
   if(frzEnd>0){frzEnd=-1;sfx.thaw();pwUI()}
   const v=speed()*(DEMO?2.2:1);beltOff+=v*dt;
@@ -699,7 +706,8 @@ function draw(){
   ctx.drawImage(bc,0,0,W,H);
   if(L.cup)steam(L.cup);
   if(board){const{s,bx,by}=L;
-    for(const pp of placed){const k=Math.min(1,(now-pp.t)/.22),sc=1+.14*(1-k)*(1-k);
+    bake();ctx.drawImage(pcv,0,0,W,H);
+    for(const pp of placed){if(pp.bk)continue;const k=Math.min(1,(now-pp.t)/.22),sc=1+.14*(1-k)*(1-k);
       if(sc>1.001){const[cx,cy]=centerOf(pp.cells);ctx.save();ctx.translate(cx,cy);ctx.scale(sc,sc);ctx.translate(-cx,-cy)}
       for(const[r,c]of pp.cells)drawCell(r,c,bx,by,s,pp.g);outline(pp.cells,bx,by,s,null,pp.g);if(sc>1.001)ctx.restore()}
     if(drag&&drag.ghost){const[AR,AC]=drag.ghost;ctx.save();ctx.globalAlpha=.38;for(const[r,c]of drag.p.cells)drawCell(r+AR,c+AC,bx,by,s,drag.p.g);ctx.restore();ctx.beginPath();for(const[r,c]of drag.p.cells)cellPath(ctx,r+AR,c+AC,bx,by,s);ctx.strokeStyle='rgba(255,246,220,.9)';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([])}
