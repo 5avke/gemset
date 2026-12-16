@@ -434,31 +434,35 @@ let SPR={};
 /* sound effects: synthesized glass chimes */
 let ac=null,sfxBus=null,musBus=null;
 /* a context made at launch is only kept if the device let it play; otherwise the first tap makes a fresh one, which every phone accepts */
-function au(boot){if(ac&&!boot&&ac.state!=='running'&&!ac.__live){try{ac.close()}catch(e){}try{music.stop()}catch(e){}ac=null}if(ac&&ac.state==='closed')ac=null;if(!ac){try{try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}ac=new(window.AudioContext||window.webkitAudioContext)();const me=ac;ac.onstatechange=()=>{if(me===ac&&ac.state==='running'){me.__live=1;music.start()}};if(ac.state==='running')ac.__live=1;sfxBus=ac.createGain();sfxBus.connect(ac.destination);musBus=ac.createGain();musBus.gain.value=0;musBus.connect(ac.destination)}catch(e){}}if(ac&&ac.state!=='running')ac.resume().catch(()=>{});music.start()}
+function au(boot){if(ac&&!boot&&ac.state!=='running'&&!ac.__live){try{ac.close()}catch(e){}try{music.stop()}catch(e){}ac=null}if(ac&&ac.state==='closed')ac=null;if(!ac){try{try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}ac=new(window.AudioContext||window.webkitAudioContext)();const me=ac;ac.onstatechange=()=>{if(me===ac&&ac.state==='running'){me.__live=1;music.start()}};if(ac.state==='running')ac.__live=1;sfxBus=ac.createGain();const sl=ac.createBiquadFilter();sl.type='lowpass';sl.frequency.value=4200;sfxBus.connect(sl);sl.connect(ac.destination);musBus=ac.createGain();musBus.gain.value=0;musBus.connect(ac.destination)}catch(e){}}if(ac&&ac.state!=='running')ac.resume().catch(()=>{});music.start()}
 /* iOS leaves audio 'interrupted' after the app is backgrounded; wake it, and rebuild it if it won't wake */
 function auWake(){if(!ac)return;const c=ac;c.resume().catch(()=>{}).then(()=>{if(c===ac&&ac.state!=='running'){try{music.stop()}catch(e){}try{ac.close()}catch(e){}ac=null}else if(c===ac)music.start()})}
 function tone(bus,f,t,d,v,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;const t0=ac.currentTime+(t||0);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.006);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(bus);o.start(t0);o.stop(t0+d+.03)}
 function ping(f,t,d,v,type){if(!ac||muted)return;tone(sfxBus,f,t,d,v,type)}
+/* soft glassy sound set, all sine tones in C major pentatonic so they sit inside the music */
+function glide(f1,f2,d,v,t){if(!ac||muted)return;const o=ac.createOscillator(),g=ac.createGain(),t0=ac.currentTime+(t||0);o.type='sine';o.frequency.setValueAtTime(f1,t0);o.frequency.exponentialRampToValueAtTime(f2,t0+d*.8);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(sfxBus);o.start(t0);o.stop(t0+d+.03)}
+function bell(f,t,d,v){ping(f,t,d,v);ping(f*2,t,d*.45,v*.18)}
+const PENT=[1046.5,1174.66,1318.51,1567.98,1760,2093];
 const sfx={
-  pick:()=>ping(700,0,.09,.05,'triangle'),
-  rot:()=>{ping(1500,0,.05,.04,'triangle');ping(1900,.03,.05,.03,'triangle')},
-  place:k=>{const f=988*Math.pow(2,Math.min(k,7)*2/12);ping(f,0,.5,.12);ping(f*2.76,0,.22,.04);ping(f*1.5,.05,.4,.06)},
-  no:()=>ping(160,0,.16,.06,'square'),
-  brk:()=>{for(let i=0;i<7;i++)ping(1600+Math.random()*2600,i*.022,.2,.05,'triangle');ping(120,0,.3,.12,'square')},
-  swp:()=>{ping(660,0,.12,.07,'triangle');ping(990,.07,.16,.07,'triangle');ping(1320,.14,.25,.06)},
-  frz:()=>{[2637,3136,3520,4186].forEach((f,i)=>ping(f,i*.05,.6,.04));ping(220,0,.5,.05,'triangle')},
-  thaw:()=>ping(520,0,.2,.05,'triangle'),
-  gain:()=>{ping(1319,0,.3,.07);ping(1760,.08,.45,.07);ping(2637,.16,.4,.04)},
-  ui:()=>ping(1100,0,.05,.03,'triangle'),
-  win:()=>[784,988,1175,1568,1976].forEach((f,i)=>{ping(f,i*.085,.7,.09);ping(f*2,i*.085,.3,.03)}),
-  jam:()=>{ping(110,0,.7,.16,'sawtooth');ping(82,.1,.8,.14,'square')}
+  pick:()=>glide(587,698,.12,.028),
+  rot:()=>ping(880,0,.07,.014),
+  place:k=>{const f=PENT[Math.min(k,PENT.length-1)];bell(f,0,.7,.05);bell(f*.75,.06,.6,.022)},
+  no:()=>glide(392,330,.2,.03),
+  brk:()=>{glide(330,196,.3,.05);[1568,1318,1046].forEach((f,i)=>ping(f,.04+i*.05,.35,.016))},
+  swp:()=>{bell(784,0,.3,.035);bell(1046.5,.09,.4,.035)},
+  frz:()=>{[1568,2093,2637].forEach((f,i)=>ping(f,i*.07,.9,.014));glide(523,392,.6,.02)},
+  thaw:()=>glide(392,523,.22,.025),
+  gain:()=>{bell(1046.5,0,.45,.04);bell(1318.5,.09,.5,.04);bell(1568,.18,.6,.035)},
+  ui:()=>ping(784,0,.09,.018),
+  win:()=>[523.25,659.25,784,1046.5,1318.5].forEach((f,i)=>bell(f,i*.11,.9,.05)),
+  jam:()=>{glide(392,294,.45,.05);glide(294,196,.6,.045)}
 };
 const buzz=n=>{try{const Hp=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Haptics;if(Hp){Hp.impact({style:Array.isArray(n)?'HEAVY':n>=25?'MEDIUM':'LIGHT'}).catch(()=>{});return}navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 
 /* ambient music: a slow warm chord loop with music-box notes over it */
 /* GemSet theme: a calm lo-fi loop (music.mp4, 88 bpm, 43.6 s) streamed from a buffer so it loops seamlessly */
 const music={src:null,buf:null,ld:0,pos:0,t0:0,
-  load(){if(this.ld||!ac)return;this.ld=1;const c=ac;fetch('music.mp4').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>c.decodeAudioData(a,ok,no))).then(b=>{this.buf=b;this.start()}).catch(()=>{this.ld=0})},
+  load(){if(this.ld||!ac)return;this.ld=1;const c=ac;fetch('music.mp4').then(r=>{if(r.status>=400)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>c.decodeAudioData(a,ok,no))).then(b=>{this.buf=b;this.start()}).catch(()=>{this.ld=0})},
   start(){if(!ac||this.src||!musicOn||document.hidden||ac.state!=='running')return;if(!this.buf){this.load();return}
     const s=ac.createBufferSource(),now=ac.currentTime;s.buffer=this.buf;s.loop=true;s.connect(musBus);
     musBus.gain.cancelScheduledValues(now);musBus.gain.setValueAtTime(0,now);musBus.gain.setTargetAtTime(.16,now,.8);
