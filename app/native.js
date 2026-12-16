@@ -7,7 +7,7 @@
 
   /* ---- GemSet's AdMob units. TEST:true shows Google test ads; set false for the App Store build ---- */
   var ADS = {
-    TEST: true,
+    TEST: false,
     interstitial: 'ca-app-pub-6772624712160148/4738033652', /* Between stages */
     rewarded: 'ca-app-pub-6772624712160148/3424951981'      /* Keep going */
   };
