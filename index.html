@@ -433,7 +433,8 @@ let SPR={};
 
 /* sound effects: synthesized glass chimes */
 let ac=null,sfxBus=null,musBus=null;
-function au(){if(ac&&ac.state==='closed')ac=null;if(!ac){try{try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}ac=new(window.AudioContext||window.webkitAudioContext)();const me=ac;ac.onstatechange=()=>{if(me===ac&&ac.state==='running')music.start()};sfxBus=ac.createGain();sfxBus.connect(ac.destination);musBus=ac.createGain();musBus.gain.value=0;musBus.connect(ac.destination)}catch(e){}}if(ac&&ac.state!=='running')ac.resume().catch(()=>{});music.start()}
+/* a context made at launch is only kept if the device let it play; otherwise the first tap makes a fresh one, which every phone accepts */
+function au(boot){if(ac&&!boot&&ac.state!=='running'&&!ac.__live){try{ac.close()}catch(e){}try{music.stop()}catch(e){}ac=null}if(ac&&ac.state==='closed')ac=null;if(!ac){try{try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}ac=new(window.AudioContext||window.webkitAudioContext)();const me=ac;ac.onstatechange=()=>{if(me===ac&&ac.state==='running'){me.__live=1;music.start()}};if(ac.state==='running')ac.__live=1;sfxBus=ac.createGain();sfxBus.connect(ac.destination);musBus=ac.createGain();musBus.gain.value=0;musBus.connect(ac.destination)}catch(e){}}if(ac&&ac.state!=='running')ac.resume().catch(()=>{});music.start()}
 /* iOS leaves audio 'interrupted' after the app is backgrounded; wake it, and rebuild it if it won't wake */
 function auWake(){if(!ac)return;const c=ac;c.resume().catch(()=>{}).then(()=>{if(c===ac&&ac.state!=='running'){try{music.stop()}catch(e){}try{ac.close()}catch(e){}ac=null}else if(c===ac)music.start()})}
 function tone(bus,f,t,d,v,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;const t0=ac.currentTime+(t||0);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.006);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(bus);o.start(t0);o.stop(t0+d+.03)}
@@ -1005,7 +1006,7 @@ function start(d){
   if(prog.brk==null)prog.brk=1;if(prog.brkP==null)prog.brkP=0;
   /* a daily run left open last time counts as submitted */
   const dr=prog.dRun;if(dr&&dr.active){dr.active=false;const c=dr.cur||{pct:0,score:0,ms:0};dr.best=better(dr.best,{done:false,ms:c.ms,pct:c.pct,score:c.score});save();if(dr.day===todayKey())submitBest()}
-  caps();home();if(!DEMO){requestAnimationFrame(frame);au()}
+  caps();home();if(!DEMO){requestAnimationFrame(frame);au(true);for(const ev of['touchend','click','keydown'])document.addEventListener(ev,()=>{if(!ac||ac.state!=='running')au()},true)}
   try{document.fonts&&document.fonts.ready.then(()=>layout());document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',()=>layout())}catch(e){}
   /* store screenshots only: #shot-play fills part of a stage, #shot-clear finishes one */
   if(DEMO){tutDone=true;muted=true;window.demo={clearHint:()=>setHintText(''),unfreeze:()=>{frzEnd=now},dm,next:demoNext,step:()=>frame(0),st:()=>st,danger,setMode,dailyPage,startDaily,home,bad:()=>belt.some(q=>q.bad),fill:()=>board?board.fill.size/board.total:0,swp:()=>pw.swp}}
