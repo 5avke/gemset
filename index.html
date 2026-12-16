@@ -650,8 +650,8 @@ function beltStep(dt){
   for(let i=0;i<belt.length;i++){const p=belt[i],q=belt[i-1];const min=q?q.x+q.wU*q.bs+GAP:L.beltL+4;p.x=p.x>min?Math.max(min,p.x-v*dt):min}
   spawnT-=dt;let warn=false;
   if(spawnT<=0){const lp=belt[belt.length-1],room=!lp||lp.x+lp.wU*lp.bs<L.beltR-GAP;
-    if(room){spawnT=spawnPiece()?(DEMO?.75:interval()):.4;if(hintEl.classList.contains('warn'))restoreHint()}
-    else if(!tut){warn=spawnT<-.3;if(warn&&!mode)setHintText('Belt full!',true);if(spawnT<-2.6)gameOver()}}
+    if(room){spawnT=spawnPiece()?(DEMO?dm.spawn:interval()):.4;if(hintEl.classList.contains('warn'))restoreHint()}
+    else if(!tut){warn=spawnT<-.3;if(warn&&!mode&&(!DEMO||dm.hold))setHintText('Belt full!',true);if(spawnT<-2.6&&!DEMO)gameOver()}}
   pwEl.querySelector('[data-p=brk]').classList.toggle('pulse',warn&&prog.brk>0);
 }
 function danger(){let w=0;for(const p of belt)w+=p.wU*p.bs+GAP;return Math.min(1,w/(L.beltR-L.beltL))}
@@ -726,23 +726,32 @@ function hand(){
 }
 
 /* store video only (#demo=12,25,9): the game plays itself through a few stages */
-const DEMO=/^#demo/.test(location.hash);let dm={t:.8,i:0,fx:0,list:[],frz:false,brk:false},dmMove=null;
-function demoPiece(){const res=new Set();for(const q of belt)if(q.home)for(const[r,c]of q.cells)res.add(K(r+q.home[0],c+q.home[1]));
+const DEMO=/^#demo/.test(location.hash);let dm={t:.8,i:0,list:[],spin:false,hold:false,spawn:.75,bad:false,act:'brk'},dmMove=null;
+const dKey=cs=>normCells(cs).cells.map(c=>c.join()).sort().join(';');
+function demoPiece(){
+  if(dm.bad){dm.bad=false;let cs=null;for(let g=0;g<80;g++){const c=randPoly(5+Math.floor(Math.random()*3));cs=c;if(!fits(c))break}if(cs){const p=mkPiece(cs,true);p.home=null;p.bad=true;return p}}
+  const res=new Set();for(const q of belt){const h=q.dH||q.home;if(h&&!q.bad)for(const[r,c]of(q.dC||q.cells))res.add(K(r+h[0],c+h[1]))}
   const empty=emptyCells().filter(([r,c])=>!res.has(K(r,c)));if(!empty.length)return null;
-  const ps=partition(empty,null);ps.sort((a,b)=>b.length-a.length);return mkPiece(ps[Math.floor(Math.random()*Math.min(2,ps.length))],false)}
+  const ps=partition(empty,null);ps.sort((a,b)=>b.length-a.length);const p=mkPiece(ps[Math.floor(Math.random()*Math.min(2,ps.length))],false);
+  p.dH=p.home;p.dC=p.cells;p.dK=dKey(p.cells);
+  if(dm.spin&&Math.random()<.5){const k=1+Math.floor(Math.random()*2);for(let i=0;i<k;i++)p.cells=rotCells(p.cells);geo(p);p.home=null;p.bs=pieceBs(p)}
+  return p}
+function demoSolve(p){let cs=p.cells;for(let k=0;k<6;k++){const q={cells:cs};for(const[er,ec]of emptyCells())for(const[pr,pc]of cs){const AR=er-pr,AC=ec-pc;if(((AR+AC)%2+2)%2)continue;if(validAt(q,AR,AC))return{k,a:[AR,AC]}}cs=rotCells(cs)}return null}
 function demoTick(dt){
+  if(dmMove&&!drag)dmMove=null;
   if(dmMove){const m=dmMove,k=Math.min(1,(now-m.t0)/m.d),e=k<.5?2*k*k:1-(-2*k+2)**2/2;drag.fx=m.x0+(m.x1-m.x0)*e;drag.fy=m.y0+(m.y1-m.y0)*e-Math.sin(Math.PI*k)*40;
-    if(k>.6)drag.ghost=m.a;if(k>=1){const p=drag.p;drag=null;dmMove=null;if(validAt(p,...m.a))place(p,m.a);dm.t=.1+Math.random()*.12}return}
-  dm.t-=dt;if(dm.t>0)return;
+    if(k>.6)drag.ghost=m.a;if(k>=1){const p=drag.p;drag=null;dmMove=null;if(validAt(p,...m.a))place(p,m.a);dm.t=.12+Math.random()*.12}return}
+  dm.t-=dt;if(dm.t>0||dm.hold)return;
   const vis=belt.filter(q=>q.x<=L.beltR-q.wU*q.bs);if(!vis.length){dm.t=.15;return}
-  if(!dm.frz&&placed.length>=3&&dm.i===2&&pw.frz){dm.frz=true;setMode('frz');dm.t=.7;return}
-  const bad=vis.find(q=>!q.home||!validAt(q,...q.home));
-  if(bad&&prog.brk>0){const[ox,oy]=beltOrigin(bad);if(mode!=='brk'){setMode('brk');dm.t=.45;return}smashAt(ox+bad.cx*bad.bs,oy+bad.cy*bad.bs);dm.t=.4;return}
-  const p=vis[0];if(!p.home||!validAt(p,...p.home)){dm.t=.2;return}
-  const[ox,oy]=beltOrigin(p),{s,bx,by}=L,a=p.home;
-  drag={p,id:-1,sx:0,sy:0,fx:ox+p.cx*p.bs,fy:oy+p.cy*p.bs,t0:now,ts:now,moved:true,touch:false,ghost:null};sfx.pick();
-  dmMove={t0:now,d:.42,x0:drag.fx,y0:drag.fy,x1:bx+a[1]*s/2+p.cx*s,y1:by+a[0]*H3*s+p.cy*s,a}}
-function demoNext(){if(dm.i>=dm.list.length)return;begin(dm.list[dm.i++],false);prog.brk=Math.max(prog.brk,2);dm.frz=false;dm.t=.9;pwUI()}
+  const p=vis.find(q=>q.bad)||vis[0];const[ox,oy]=beltOrigin(p),px=ox+p.cx*p.bs,py=oy+p.cy*p.bs;
+  if(p.bad){if(dm.act==='swp'&&pw.swp){if(mode!=='swp'){setMode('swp');dm.t=.55;return}swapAt(px,py);dm.nS=(dm.nS||0)+1;dm.t=.6;return}
+    if(prog.brk>0){if(mode!=='brk'){setMode('brk');dm.t=.55;return}smashAt(px,py);dm.nB=(dm.nB||0)+1;dm.t=.5;return}}
+  if(p.dK){if(dKey(p.cells)!==p.dK){rotP(p)&&sfx.rot();dm.t=.3;return}p.home=p.dH}
+  if(!p.home||!validAt(p,...p.home)){const sol=demoSolve(p);if(!sol){dm.t=.2;return}if(sol.k){rotP(p)&&sfx.rot();dm.t=.38;return}p.home=sol.a}
+  const{s,bx,by}=L,a=p.home;
+  drag={p,id:-1,sx:0,sy:0,fx:px,fy:py,t0:now,ts:now,moved:true,touch:false,ghost:null};sfx.pick();
+  dmMove={t0:now,d:.42,x0:px,y0:py,x1:bx+a[1]*s/2+p.cx*s,y1:by+a[0]*H3*s+p.cy*s,a}}
+function demoNext(n){begin(n,false);prog.brk=Math.max(prog.brk,2);dm.t=.9;pwUI()}
 function demoDot(){if(!DEMO||!drag)return;ctx.save();ctx.beginPath();ctx.arc(drag.fx,drag.fy+18,17,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.55)';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.stroke();ctx.restore()}
 /* loop */
 let last=performance.now();
@@ -947,7 +956,7 @@ function start(d){
   const dr=prog.dRun;if(dr&&dr.active){dr.active=false;const c=dr.cur||{pct:0,score:0,ms:0};dr.best=better(dr.best,{done:false,ms:c.ms,pct:c.pct,score:c.score});save();if(dr.day===todayKey())submitBest()}
   caps();home();if(!DEMO)requestAnimationFrame(frame);
   /* store screenshots only: #shot-play fills part of a stage, #shot-clear finishes one */
-  if(DEMO){tutDone=true;muted=true;dm.list=(location.hash.split('=')[1]||'3,11,9').split(',').map(Number);window.demoNext=demoNext;window.demoStep=()=>frame(0);window.demoSt=()=>st;demoNext()}
+  if(DEMO){tutDone=true;muted=true;window.demo={clearHint:()=>setHintText(''),unfreeze:()=>{frzEnd=now},dm,next:demoNext,step:()=>frame(0),st:()=>st,danger,setMode,dailyPage,startDaily,home,bad:()=>belt.some(q=>q.bad),fill:()=>board?board.fill.size/board.total:0,swp:()=>pw.swp}}
   const sh=location.hash;if(sh==='#shot-play'||sh==='#shot-clear'){tutDone=true;begin(16,false);const ps=partition(board.cells.filter(([r,c])=>!board.fill.has(K(r,c))),null);const n=sh==='#shot-clear'?ps.length:Math.ceil(ps.length*.55);for(let i=0;i<n;i++){const p=mkPiece(ps[i],false);place(p,p.home)}}
 }
 window.claude?.hot?.snapshot?.(()=>({prog,tutDone,muted}));
