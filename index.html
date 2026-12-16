@@ -433,7 +433,7 @@ let SPR={};
 
 /* sound effects: synthesized glass chimes */
 let ac=null,sfxBus=null,musBus=null;
-function au(){if(ac&&ac.state==='closed')ac=null;if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();sfxBus=ac.createGain();sfxBus.connect(ac.destination);musBus=ac.createGain();musBus.gain.value=0;musBus.connect(ac.destination)}catch(e){}}if(ac&&ac.state!=='running')ac.resume().catch(()=>{});music.start()}
+function au(){if(ac&&ac.state==='closed')ac=null;if(!ac){try{try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}ac=new(window.AudioContext||window.webkitAudioContext)();const me=ac;ac.onstatechange=()=>{if(me===ac&&ac.state==='running')music.start()};sfxBus=ac.createGain();sfxBus.connect(ac.destination);musBus=ac.createGain();musBus.gain.value=0;musBus.connect(ac.destination)}catch(e){}}if(ac&&ac.state!=='running')ac.resume().catch(()=>{});music.start()}
 /* iOS leaves audio 'interrupted' after the app is backgrounded; wake it, and rebuild it if it won't wake */
 function auWake(){if(!ac)return;const c=ac;c.resume().catch(()=>{}).then(()=>{if(c===ac&&ac.state!=='running'){try{music.stop()}catch(e){}try{ac.close()}catch(e){}ac=null}else if(c===ac)music.start()})}
 function tone(bus,f,t,d,v,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;const t0=ac.currentTime+(t||0);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.006);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(bus);o.start(t0);o.stop(t0+d+.03)}
@@ -455,15 +455,23 @@ const sfx={
 const buzz=n=>{try{const Hp=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Haptics;if(Hp){Hp.impact({style:Array.isArray(n)?'HEAVY':n>=25?'MEDIUM':'LIGHT'}).catch(()=>{});return}navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 
 /* ambient music: a slow warm chord loop with music-box notes over it */
-const CHORDS=[[130.81,164.81,196,246.94],[110,130.81,164.81,196],[87.31,130.81,174.61,220],[98,123.47,146.83,196]];
-const MEL=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.5];
+/* GemSet theme: a light, bouncy loop at 120 bpm (I–V–vi–IV in C), marimba arps over a soft bass */
+const SONG=[
+  {bass:130.81,pad:[261.63,329.63,392],arp:[523.25,659.25,783.99,1046.5]},
+  {bass:98,pad:[246.94,293.66,392],arp:[493.88,587.33,783.99,987.77]},
+  {bass:110,pad:[220,261.63,329.63],arp:[523.25,659.25,880,1046.5]},
+  {bass:87.31,pad:[261.63,349.23,440],arp:[523.25,698.46,880,1046.5]}];
+const ARP=[[0,2,1,2,3,2,1,2],[0,1,2,3,2,1,2,0],[3,2,1,0,1,2,3,-1],[0,2,3,2,1,-1,2,1]];
+function mari(f,t,v){tone(musBus,f,t,.42,v);tone(musBus,f*4,t,.07,v*.22)}
 const music={iv:0,step:0,
-  start(){if(!ac||this.iv||!musicOn||document.hidden)return;musBus.gain.cancelScheduledValues(ac.currentTime);musBus.gain.setTargetAtTime(.55,ac.currentTime,1.2);this.step=0;this.iv=setInterval(()=>this.tick(),250);this.tick()},
+  start(){if(!ac||this.iv||!musicOn||document.hidden||ac.state!=='running')return;musBus.gain.cancelScheduledValues(ac.currentTime);musBus.gain.setTargetAtTime(.6,ac.currentTime,.35);this.step=0;this.iv=setInterval(()=>this.tick(),250);this.tick()},
   stop(){if(!this.iv)return;clearInterval(this.iv);this.iv=0;if(ac)musBus.gain.setTargetAtTime(0,ac.currentTime,.4)},
-  tick(){const s=this.step++;
-    if(s%32===0){const ch=CHORDS[(s/32)%4];const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.connect(musBus);
-      for(const f of ch)for(const dt of[-3,3]){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;o.detune.value=dt;const t0=ac.currentTime;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.022,t0+2.2);g.gain.linearRampToValueAtTime(.016,t0+6);g.gain.linearRampToValueAtTime(0,t0+9.5);o.connect(g);g.connect(lp);o.start(t0);o.stop(t0+9.6)}}
-    if(s%2===0&&Math.random()<.32){const f=MEL[Math.floor(Math.random()*MEL.length)];tone(musBus,f,0,1.8,.035);tone(musBus,f*3.01,0,.5,.006);tone(musBus,f,.375,1.4,.012)}}};
+  tick(){if(!ac||ac.state!=='running')return;const s=this.step++,b=s%16,ch=SONG[Math.floor(s/16)%4],bar=Math.floor(s/8);
+    if(b%8===0)tone(musBus,ch.bass,0,.8,.05,'triangle');
+    if(b%8===3||b%8===6)tone(musBus,ch.bass*1.5,0,.35,.022,'triangle');
+    if(b===0||b===8||b===14)for(const f of ch.pad)tone(musBus,f,0,b===14?.3:.9,.012,'triangle');
+    if(s>=8){const n=ARP[bar%4][s%8];if(n>=0)mari(ch.arp[n],0,s%2?.022:.032)}
+    if(b%4===2)tone(musBus,5200,0,.03,.004,'square')}};
 
 /* ranks */
 const RANKS=['Apprentice','Polisher','Cutter','Setter','Jeweler','Master jeweler','Gemsmith','Crown jeweler','Legend'],ROMAN=['I','II','III','IV','V'];
@@ -997,7 +1005,7 @@ function start(d){
   if(prog.brk==null)prog.brk=1;if(prog.brkP==null)prog.brkP=0;
   /* a daily run left open last time counts as submitted */
   const dr=prog.dRun;if(dr&&dr.active){dr.active=false;const c=dr.cur||{pct:0,score:0,ms:0};dr.best=better(dr.best,{done:false,ms:c.ms,pct:c.pct,score:c.score});save();if(dr.day===todayKey())submitBest()}
-  caps();home();if(!DEMO)requestAnimationFrame(frame);
+  caps();home();if(!DEMO){requestAnimationFrame(frame);au()}
   try{document.fonts&&document.fonts.ready.then(()=>layout());document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',()=>layout())}catch(e){}
   /* store screenshots only: #shot-play fills part of a stage, #shot-clear finishes one */
   if(DEMO){tutDone=true;muted=true;window.demo={clearHint:()=>setHintText(''),unfreeze:()=>{frzEnd=now},dm,next:demoNext,step:()=>frame(0),st:()=>st,danger,setMode,dailyPage,startDaily,home,bad:()=>belt.some(q=>q.bad),fill:()=>board?board.fill.size/board.total:0,swp:()=>pw.swp}}
