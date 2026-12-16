@@ -428,7 +428,9 @@ let SPR={};
 
 /* sound effects: synthesized glass chimes */
 let ac=null,sfxBus=null,musBus=null;
-function au(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();sfxBus=ac.createGain();sfxBus.connect(ac.destination);musBus=ac.createGain();musBus.gain.value=0;musBus.connect(ac.destination)}catch(e){}}if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});music.start()}
+function au(){if(ac&&ac.state==='closed')ac=null;if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();sfxBus=ac.createGain();sfxBus.connect(ac.destination);musBus=ac.createGain();musBus.gain.value=0;musBus.connect(ac.destination)}catch(e){}}if(ac&&ac.state!=='running')ac.resume().catch(()=>{});music.start()}
+/* iOS leaves audio 'interrupted' after the app is backgrounded; wake it, and rebuild it if it won't wake */
+function auWake(){if(!ac)return;const c=ac;c.resume().catch(()=>{}).then(()=>{if(c===ac&&ac.state!=='running'){try{music.stop()}catch(e){}try{ac.close()}catch(e){}ac=null}else if(c===ac)music.start()})}
 function tone(bus,f,t,d,v,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;const t0=ac.currentTime+(t||0);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.006);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(bus);o.start(t0);o.stop(t0+d+.03)}
 function ping(f,t,d,v,type){if(!ac||muted)return;tone(sfxBus,f,t,d,v,type)}
 const sfx={
@@ -973,7 +975,8 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disa
   else if(a==='reset'){if(!resetArm){resetArm=true;b.textContent='Tap again to reset';return}prog={best:0,unl:0,xp:0,stars:{},plays:0,brk:1,brkP:0,dRun:null};tutDone=false;save();home()}
 });
 $('pz').addEventListener('click',()=>{au();pause()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();music.stop()}else if(ac)music.start()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();music.stop()}else auWake()});
+addEventListener('pageshow',auWake);addEventListener('focus',auWake);
 addEventListener('pagehide',()=>{if(daily&&dRun().active&&st!=='done'){abandonDaily()}});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(layout,80)});
 
