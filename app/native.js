@@ -5,11 +5,11 @@
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
   var P = C.Plugins;
 
-  /* ---- swap these for your own AdMob ad unit IDs, then set TEST to false ---- */
+  /* ---- GemSet's AdMob units. TEST:true shows Google test ads; set false for the App Store build ---- */
   var ADS = {
     TEST: true,
-    interstitial: 'ca-app-pub-3940256099942544/4411468910', /* Google test interstitial */
-    rewarded: 'ca-app-pub-3940256099942544/1712485313'      /* Google test rewarded */
+    interstitial: 'ca-app-pub-6772624712160148/4738033652', /* Between stages */
+    rewarded: 'ca-app-pub-6772624712160148/3424951981'      /* Keep going */
   };
 
   var A = P.AdMob, ready = false, loaded = { interstitial: false, rewarded: false };

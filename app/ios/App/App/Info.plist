@@ -47,7 +47,7 @@
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<string>ca-app-pub-6772624712160148~8781220446</string>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>This lets GemSet show ads that are more relevant to you. The game works the same either way.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
