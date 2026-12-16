@@ -143,6 +143,16 @@ h2{font-size:38px;font-weight:800;margin:0 0 12px;line-height:1}
 #lvl{text-shadow:0 2px 0 rgba(40,20,60,.3),0 0 12px rgba(40,20,60,.28)!important}
 #prog{height:10px!important;background:rgba(40,20,60,.16)!important;box-shadow:inset 0 1px 2px rgba(40,20,60,.15)}
 #prog i{box-shadow:0 0 0 1px rgba(255,255,255,.6),0 1px 4px rgba(40,20,60,.18)!important}
+.hc{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;padding:12px 18px 14px 12px;border-radius:24px;text-align:left}
+.hc u{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.9);color:var(--accd);text-decoration:none;box-shadow:0 3px 0 rgba(50,25,70,.1)}
+.hc u .ico{width:24px;height:24px}
+.hc p{margin:0 0 7px;display:flex;justify-content:space-between;gap:8px;font-size:17px;font-weight:800;line-height:1.1}
+.hc p span{font-size:14px;font-weight:700;opacity:.9;white-space:nowrap}
+.hc .bar{height:10px;border-radius:5px;margin:0;background:rgba(40,20,60,.16)}
+.hc .bar i{background:#fff;border-radius:5px}
+.nd{text-align:center;font-size:14px;font-weight:700;color:#fff;opacity:.92;text-shadow:0 1px 0 rgba(50,25,70,.18);margin-top:-4px}
+@media(max-height:780px){.hero{height:clamp(150px,25vh,230px)}.hc{padding:9px 16px 11px 10px}.hc u{width:38px;height:38px}}
+@media(max-height:700px){.nd{display:none}.tile{height:68px}}
 </style>
 </head>
 <body>
@@ -929,9 +939,15 @@ function home(){
     '<div class="tt"><h1>GemSet</h1></div><div class="hero"></div>'+
     '<div class="bt"><button class="btn big gold" data-a="play"><span>Play</span><small id="pbs"></small></button><div class="tiles">'+
     '<button class="tile wood" data-a="daily">'+ICONS.cal+'Daily'+(sk?'<i id="dst"></i>':'')+'</button>'+
-    '<button class="tile wood" data-a="vaults">'+ICONS.grid+'Levels</button></div></div>','home');
+    '<button class="tile wood" data-a="vaults">'+ICONS.grid+'Levels</button></div>'+
+    '<div class="hc wood"><u>'+ICONS.crown+'</u><div><p><b id="rkn"></b><span id="rkx"></span></p><div class="bar"><i id="rkb"></i></div></div></div>'+
+    '<div class="nd" id="dcd"></div></div>','home');
   setVal('ts',totalStars());setVal('pbs',tutDone?'Level '+lvN(prog.unl)+' · Stage '+stN(prog.unl):'Tutorial');setVal('dst',sk+(sk>1?' days':' day'));
+  setVal('rkn',rankName(rankOf(prog.xp)));const a=300*(rankOf(prog.xp)-1)**2,b=300*rankOf(prog.xp)**2;setVal('rkx',(prog.xp-a)+' / '+(b-a)+' XP');$('rkb').style.width=(rankProg(prog.xp)*100)+'%';dcd();
   layout()}
+/* countdown to the next daily gem (resets at 00:00 UTC) */
+function dcd(){const e=$('dcd');if(!e)return;const m=Math.ceil((864e5-Date.now()%864e5)/6e4),h=Math.floor(m/60);e.textContent='New daily gem in '+(h?h+'h ':'')+String(m%60).padStart(h?2:1,'0')+'m'}
+setInterval(dcd,2e4);
 function vaults(){const cur=lvN(prog.unl),n=Math.max(10,cur+2);
   const cards=Array.from({length:n},(_,j)=>{const base=j*CH,m=theme(base),lock=base>prog.unl;let s=0;for(let i=0;i<CH;i++)s+=prog.stars[base+i]||0;
     return'<button class="lc wood'+(j+1===cur?' cur':'')+'" data-a="vault" data-n="'+j+'"'+(lock?' disabled':'')+'><span class="sw" style="background:linear-gradient(160deg,'+m.sky[0]+','+m.sky[1]+')">'+(lock?ICONS.lock:(j+1))+'</span><small>'+STAR(1)+s+' / '+CH*3+'</small></button>'}).join('');
