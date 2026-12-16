@@ -807,8 +807,8 @@ function tpTick(){if(st!=='title'||!board||!L.s)return;if(!TP){if(now>tpNext)tpP
   const T=TP,[fx,fy,fs]=tpFloat(T.p),[hx,hy]=tpHome(T.p),e=k=>k<.5?2*k*k:1-(-2*k+2)**2/2;
   if(T.st==='out'||T.st==='back'){const k=Math.min(1,(now-T.t0)/(T.st==='out'?.5:.3)),q=e(k);T.x=T.sx+(fx-T.sx)*q;T.y=T.sy+(fy-T.sy)*q-Math.sin(Math.PI*k)*(T.st==='out'?40:10);T.s=T.ss+(fs-T.ss)*q;if(k>=1)T.st='float'}
   else if(T.st==='float'){T.x=fx;T.y=fy;T.s=fs}
-  else if(T.st==='in'){const k=Math.min(1,(now-T.t0)/.22),q=e(k);T.x=T.sx+(hx-T.sx)*q;T.y=T.sy+(hy-T.sy)*q;T.s=T.ss+(L.s-T.ss)*q;if(k>=1)tpSet()}}
-function tpSet(){const T=TP,abs=T.p.cells.map(([r,c])=>[r+T.p.home[0],c+T.p.home[1]]);for(const[r,c]of abs)board.fill.set(K(r,c),1);placed.push({cells:abs,g:T.p.g,t:now});
+  else if(T.st==='in'){const k=Math.min(1,(now-T.t0)/.3),q=1-(1-k)**3;T.x=T.sx+(hx-T.sx)*q;T.y=T.sy+(hy-T.sy)*q;T.s=T.ss+(L.s-T.ss)*q;if(k>=1)tpSet()}}
+function tpSet(){const T=TP,abs=T.p.cells.map(([r,c])=>[r+T.p.home[0],c+T.p.home[1]]);for(const[r,c]of abs)board.fill.set(K(r,c),1);placed.push({cells:abs,g:T.p.g,t:now-.3});
   const{s,bx,by}=L;for(const[r,c]of abs){const[x,y]=cen(r,c);burst(bx+x*s,by+y*s,'#ffffff',4);burst(bx+x*s,by+y*s,T.p.g.base,6)}
   sfx.place(2);setTimeout(()=>{if(st==='title')sfx.win()},120);buzz([12,30,12]);cutT=now;TP=null;tpNext=now+3.2}
 function tpDraw(){if(st!=='title'||!TP)return;const T=TP,{s,bx,by}=L;
