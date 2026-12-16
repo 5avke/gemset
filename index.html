@@ -68,7 +68,7 @@ button.wood:active:not(:disabled),button.gold:active:not(:disabled){transform:tr
 #ov.home{pointer-events:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;flex-direction:column;justify-content:center;align-items:stretch;gap:10px}
 #ov.home .top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:max(18px,env(safe-area-inset-left,0px));right:max(18px,env(safe-area-inset-right,0px))}
 .hero{height:clamp(190px,32vh,300px)}
-#ov.home>*:not(.hero){pointer-events:auto}
+#ov.home>*:not(.hero):not(.tt){pointer-events:auto}
 #ov.pg{align-items:stretch;justify-content:flex-start;background:linear-gradient(180deg,var(--acc0),var(--acc));-webkit-backdrop-filter:none;backdrop-filter:none}
 .card{width:min(100%,330px);margin:auto;padding:28px 22px 24px;border-radius:34px;text-align:center}
 .card.wood{background:#fff;color:var(--dark);text-shadow:none;box-shadow:0 24px 60px rgba(50,25,70,.3);-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -476,7 +476,7 @@ function layout(){
   L={sT,sB,beltH,beltY,beltL:36,beltR:W-36};
   const pwB=H-beltY+32;pwEl.style.bottom=pwB+'px';hintEl.style.bottom=(pwB+98)+'px';
   let top=st==='title'?sT+H*.2:sT+(daily?146:110),bot=st==='title'?H*.56:beltY-176;
-  if(st==='title'&&!ov.hidden){const a=ov.querySelector('.tt'),b=ov.querySelector('.bt');if(a&&b){top=a.getBoundingClientRect().bottom+14;bot=b.getBoundingClientRect().top-14}}
+  if(st==='title'&&!ov.hidden){const a=ov.querySelector('.tt'),b=ov.querySelector('.bt');if(a&&b){top=a.getBoundingClientRect().bottom+40;bot=b.getBoundingClientRect().top-30}}
   L.zone=[top-24,bot+24];
   if(board){const b=bounds(board.cells),aw=W-64,ah=Math.max(100,bot-top);const s=Math.min(aw/(b.Mx-b.mx),ah/(b.My-b.my),st==='title'?66:84);
     L.s=s;L.bx=W/2-(b.mx+b.Mx)/2*s;L.by=top+(ah-(b.My-b.my)*s)/2-b.my*s}
@@ -761,6 +761,8 @@ function tpPick(){const c=placed.map((pp,i)=>[pp,i]).filter(([pp,i])=>pp.cells.l
   c.sort((a,b)=>centerOf(b[0].cells)[0]-centerOf(a[0].cells)[0]);const[pp,i]=c[Math.floor(Math.random()*Math.min(3,c.length))];tpLast=i;
   placed=placed.filter(q=>q!==pp);for(const[r,cc]of pp.cells)board.fill.delete(K(r,cc));
   const n=normCells(pp.cells),p={cells:n.cells,home:[n.R,n.C],g:pp.g,id:0,x:0};geo(p);const[hx,hy]=tpHome(p);TP={p,pp,st:'out',t0:now,x:hx,y:hy,s:L.s,sx:hx,sy:hy,ss:L.s}}
+function tpClamp(T){const w=(T.p.mx+T.p.wU)*T.s,h=T.p.hU*T.s;T.x=Math.max(8-T.p.mx*T.s,Math.min(W-w-8,T.x));T.y=Math.max(8,Math.min(H-h-8,T.y));
+  const b=ov.querySelector('.bt'),t=ov.querySelector('.top');if(b){const r=b.getBoundingClientRect();if(T.y+h>r.top-6)T.y=r.top-h-6}if(t){const r=t.getBoundingClientRect();if(T.y<r.bottom+6)T.y=r.bottom+6}}
 function tpHome(p){return[L.bx+p.home[1]*L.s/2,L.by+p.home[0]*H3*L.s]}
 function tpFloat(p){const fs=L.s*.82,b=bounds(board.cells),right=L.bx+b.Mx*L.s,w=p.wU*fs;const x=Math.min(W-(p.mx+p.wU)*fs-16,right-w*.15)-p.mx*0,y=tpHome(p)[1]-L.s*.95+Math.sin(now*2.3)*5;return[x,y,fs]}
 function tpTick(){if(st!=='title'||!board||!L.s)return;if(!TP){if(now>tpNext)tpPick();return}
@@ -812,7 +814,7 @@ cv.addEventListener('pointermove',e=>{if(TP&&TP.st==='drag'&&e.pointerId===TP.id
   if(!drag||e.pointerId!==drag.id)return;drag.fx=e.clientX;drag.fy=e.clientY;
   if(!drag.moved&&Math.hypot(drag.fx-drag.sx,drag.fy-drag.sy)>10){drag.moved=true;drag.ts=now}
   if(drag.moved)drag.ghost=findGhost(drag.p,...dragOrigin(L.s))});
-function release(e,cancel){if(TP&&TP.st==='drag'&&e.pointerId===TP.id){const T=TP,[hx,hy]=tpHome(T.p),near=Math.hypot(T.x-hx,T.y-hy)<L.s*1.1;T.sx=T.x;T.sy=T.y;T.ss=T.s;T.t0=now;T.st=(near||!T.mv)?'in':'back';return}
+function release(e,cancel){if(TP&&TP.st==='drag'&&e.pointerId===TP.id){const T=TP,[hx,hy]=tpHome(T.p),near=Math.hypot(T.x-hx,T.y-hy)<L.s*1.1;T.sx=T.x;T.sy=T.y;T.ss=T.s;T.t0=now;if(near||!T.mv){T.st='in'}else{T.st='free';tpClamp(T)}return}
   if(!drag||e.pointerId!==drag.id)return;const d=drag,p=d.p;drag=null;if(cancel||st!=='play')return;
   if(!d.moved){if(now-d.t0<.4&&rotP(p)){sfx.rot();if(tut&&hintStep===1)setHint(2)}return}
   if(d.ghost)place(p,d.ghost);else sfx.no()}
