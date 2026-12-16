@@ -456,23 +456,15 @@ const sfx={
 const buzz=n=>{try{const Hp=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Haptics;if(Hp){Hp.impact({style:Array.isArray(n)?'HEAVY':n>=25?'MEDIUM':'LIGHT'}).catch(()=>{});return}navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 
 /* ambient music: a slow warm chord loop with music-box notes over it */
-/* GemSet theme: a light, bouncy loop at 120 bpm (I–V–vi–IV in C), marimba arps over a soft bass */
-const SONG=[
-  {bass:130.81,pad:[261.63,329.63,392],arp:[523.25,659.25,783.99,1046.5]},
-  {bass:98,pad:[246.94,293.66,392],arp:[493.88,587.33,783.99,987.77]},
-  {bass:110,pad:[220,261.63,329.63],arp:[523.25,659.25,880,1046.5]},
-  {bass:87.31,pad:[261.63,349.23,440],arp:[523.25,698.46,880,1046.5]}];
-const ARP=[[0,2,1,2,3,2,1,2],[0,1,2,3,2,1,2,0],[3,2,1,0,1,2,3,-1],[0,2,3,2,1,-1,2,1]];
-function mari(f,t,v){tone(musBus,f,t,.42,v);tone(musBus,f*4,t,.07,v*.22)}
-const music={iv:0,step:0,
-  start(){if(!ac||this.iv||!musicOn||document.hidden||ac.state!=='running')return;musBus.gain.cancelScheduledValues(ac.currentTime);musBus.gain.setTargetAtTime(.6,ac.currentTime,.35);this.step=0;this.iv=setInterval(()=>this.tick(),250);this.tick()},
-  stop(){if(!this.iv)return;clearInterval(this.iv);this.iv=0;if(ac)musBus.gain.setTargetAtTime(0,ac.currentTime,.4)},
-  tick(){if(!ac||ac.state!=='running')return;const s=this.step++,b=s%16,ch=SONG[Math.floor(s/16)%4],bar=Math.floor(s/8);
-    if(b%8===0)tone(musBus,ch.bass,0,.8,.05,'triangle');
-    if(b%8===3||b%8===6)tone(musBus,ch.bass*1.5,0,.35,.022,'triangle');
-    if(b===0||b===8||b===14)for(const f of ch.pad)tone(musBus,f,0,b===14?.3:.9,.012,'triangle');
-    if(s>=8){const n=ARP[bar%4][s%8];if(n>=0)mari(ch.arp[n],0,s%2?.022:.032)}
-    if(b%4===2)tone(musBus,5200,0,.03,.004,'square')}};
+/* GemSet theme: a calm lo-fi loop (music.m4a, 88 bpm, 43.6 s) streamed from a buffer so it loops seamlessly */
+const music={src:null,buf:null,ld:0,pos:0,t0:0,
+  load(){if(this.ld||!ac)return;this.ld=1;const c=ac;fetch('music.m4a').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((ok,no)=>c.decodeAudioData(a,ok,no))).then(b=>{this.buf=b;this.start()}).catch(()=>{this.ld=0})},
+  start(){if(!ac||this.src||!musicOn||document.hidden||ac.state!=='running')return;if(!this.buf){this.load();return}
+    const s=ac.createBufferSource(),now=ac.currentTime;s.buffer=this.buf;s.loop=true;s.connect(musBus);
+    musBus.gain.cancelScheduledValues(now);musBus.gain.setValueAtTime(0,now);musBus.gain.setTargetAtTime(.16,now,.8);
+    const off=this.pos%this.buf.duration;s.start(now,off);this.src=s;this.t0=now-off},
+  stop(){const s=this.src;if(!s)return;this.src=null;if(!ac)return;const now=ac.currentTime;this.pos=(now-this.t0)%this.buf.duration;
+    musBus.gain.cancelScheduledValues(now);musBus.gain.setValueAtTime(musBus.gain.value,now);musBus.gain.setTargetAtTime(0,now,.15);try{s.stop(now+.6)}catch(e){}}};
 
 /* ranks */
 const RANKS=['Apprentice','Polisher','Cutter','Setter','Jeweler','Master jeweler','Gemsmith','Crown jeweler','Legend'],ROMAN=['I','II','III','IV','V'];

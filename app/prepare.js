@@ -20,4 +20,5 @@ html = html.replace('<style>', '<style>\n' + faces + '\n');
 html = html.replace('</body>', '<script src="native.js"></script>\n</body>');
 fs.writeFileSync(path.join(www, 'index.html'), html);
 fs.copyFileSync(path.join(__dirname, 'native.js'), path.join(www, 'native.js'));
+fs.copyFileSync(path.join(root, 'music.m4a'), path.join(www, 'music.m4a'));
 console.log('www ready');
