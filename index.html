@@ -523,8 +523,11 @@ function paintBoard(){
   for(const[r,c]of board.cells){inset(r,c,.86);b.fillStyle=isUp(r,c)?'rgba(255,255,255,.34)':'rgba(255,255,255,.24)';b.fill()}
   /* blocked slots */
   for(const k of board.studs){const[r,c]=k.split(',').map(Number),[gx,gy]=cen(r,c);inset(r,c,.86);b.fillStyle='rgba(255,255,255,.9)';b.fill();b.beginPath();b.arc(bx+gx*s,by+gy*s,Math.max(2.5,s*.08),0,7);b.fillStyle=TH.sky[1];b.fill()}
-  edPath();b.strokeStyle='rgba(255,255,255,.9)';b.lineWidth=Math.max(2,s*.045);b.stroke();
-  if(board.boss){edPath();b.strokeStyle='rgba(255,224,120,.9)';b.lineWidth=Math.max(3,s*.07);b.stroke()}
+  /* rim line only on the outside of the setting, so the slots stay clean */
+  b.save();b.beginPath();b.rect(-10,-10,W+20,H+20);for(const[r,c]of board.cells)cellPath(b,r,c,bx,by,s);b.clip('evenodd');
+  edPath();b.strokeStyle='rgba(255,255,255,.9)';b.lineWidth=Math.max(4,s*.09);b.stroke();
+  if(board.boss){edPath();b.strokeStyle='rgba(255,224,120,.9)';b.lineWidth=Math.max(6,s*.14);b.stroke()}
+  b.restore();
 }
 function props(b,mat){
   L.cup=null;const top=L.sT+(st==='title'?120:104),bot=Math.min(L.zone[1]+40,st==='title'?H*.8:L.beltY-104);
