@@ -392,7 +392,7 @@ function genLevel(n){if(GL[n])return GL[n];
     if(seen.has(g.sig))continue;fb=fb||g;const q=cells.length/tgt;if(boss||(q>.75&&q<1.4))break;g=null}
   return GL[n]=g||fb||g}
 /* daily gem: its own symmetric designs, never a stage board, difficulty set by the weekday (UTC) */
-const TIERS=[{n:'Easy',lo:36,hi:46,d:18,st:0},{n:'Medium',lo:56,hi:70,d:34,st:1},{n:'Hard',lo:76,hi:94,d:55,st:2},{n:'Expert',lo:98,hi:118,d:80,st:3}];
+const TIERS=[{n:'Easy',lo:30,hi:40,d:10,st:0},{n:'Medium',lo:42,hi:54,d:20,st:1},{n:'Hard',lo:56,hi:70,d:32,st:2},{n:'Expert',lo:72,hi:88,d:46,st:3}];
 const DOW_TIER=[3,0,1,2,0,1,2];/* Sun Expert, Mon Easy, Tue Medium, Wed Hard, Thu Easy, Fri Medium, Sat Hard */
 function dailyTier(key){const d=new Date(Date.UTC(Math.floor(key/1e4),Math.floor(key/100)%100-1,key%100));return DOW_TIER[d.getUTCDay()]}
 function genDaily(key){if(GL['d'+key])return GL['d'+key];
@@ -418,7 +418,7 @@ function genDaily(key){if(GL['d'+key])return GL['d'+key];
     if(!studs.has(k)&&nb(r,c).every(([x,y])=>set.has(K(x,y))&&!studs.has(K(x,y)))){studs.add(k);i++}}
   const N=normCells(cs0),st2=new Set([...studs].map(k=>{const[a,b]=k.split(',').map(Number);return K(a-N.R,b-N.C)}));
   const pickM=l=>l[Math.floor(R()*l.length)];
-  const mod=ti===0?(R()<.4?'Tiny gems':''):ti===1?pickM(MODS):ti===2?pickM(['Rush','Fixed angle','Chunky gems']):'Rush + '+pickM(['Fixed angle','Chunky gems']);
+  const mod=ti===0?'':ti===1?pickM(['','Fixed angle','Chunky gems']):ti===2?pickM(['','Rush','Chunky gems']):pickM(['Rush','Chunky gems']);
   return GL['d'+key]={cells:N.cells,studs:st2,boss:false,mod,tier:T.n,ti,name:'Daily'}}
 
 /* felt mat color for each vault */
@@ -546,7 +546,7 @@ function layout(){
   L.zone=[top-24,bot+24];
   if(board){const b=bounds(board.cells),aw=W-(st==='title'?64:28),ah=Math.max(100,bot-top);const s=Math.min(aw/(b.Mx-b.mx),ah/(b.My-b.my),st==='title'?66:104);
     L.s=s;L.bx=W/2-(b.mx+b.Mx)/2*s;L.by=top+(ah-(b.My-b.my)*s)/2-b.my*s}
-  L.bs=Math.min(Math.max((L.s||40)*.85,36),46);
+  L.bs=Math.min(Math.max((L.s||40)*.92,38),50);
   SPR={};for(const p of belt)p.bs=pieceBs(p);const rs=document.documentElement.style;rs.setProperty('--acc',TH.sky[1]);rs.setProperty('--acc0',TH.sky[0]);rs.setProperty('--accd',TH.accd);
   motes=Array.from({length:Math.round(W*H/9000)},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*6,vy:-2-Math.random()*5,r:.6+Math.random()*1.6,ph:Math.random()*7}));
   paintBg();paintBoard();bakeReset();
@@ -658,8 +658,8 @@ const dlv=()=>daily?TIERS[board.ti||0].d:lvl;
 /* 0 at the start, ~.3 by Level 5, ~.55 by Level 10, ~.85 by Level 20 */
 const dk=a=>daily?1-Math.exp(-dlv()/a):1-Math.exp(-lvl/(a*6.5));
 const early=()=>!daily&&lvl<8?1+(8-lvl)*.03:1;
-function interval(){return tut?3.2:Math.max(1.2,3.6-2.3*dk(35))*(board.mod.includes('Rush')?.82:1)*early()}
-function speed(){return tut?28:(32+40*dk(30)+Math.min(16,(now-lvlT)/12*3))*(board.mod.includes('Rush')?1.25:1)/early()}
+function interval(){return tut?3.2:Math.max(1.5,3.6-2.1*dk(35))*(board.mod.includes('Rush')?.88:1)*early()}
+function speed(){return tut?28:(30+30*dk(30)+Math.min(8,(now-lvlT)/12*1.5))*(board.mod.includes('Rush')?1.15:1)/early()}
 function frozen(){return now<frzEnd}
 const lvN=i=>Math.floor(i/CH)+1,stN=i=>i%CH+1;
 const fmtT=s=>{const m=Math.floor(s/60),r=s-m*60;return m+':'+(r<10?'0':'')+r.toFixed(1)};
@@ -713,7 +713,7 @@ function smashAt(x,y){const p=beltHit(x,y);if(!p||p.x>L.beltR-p.wU*p.bs)return f
 function swapAt(x,y){const p=beltHit(x,y);if(!p||p.x>L.beltR-p.wU*p.bs)return false;const empty=emptyCells();if(!empty.length)return false;
   const n=helpfulPiece(empty);n.bs=pieceBs(n);n.x=p.x;belt[belt.indexOf(p)]=n;
   burst(p.x+p.wU*p.bs/2,L.beltY+L.beltH/2,'#ffd98a',16);pw.swp=0;usedN++;mode=null;sfx.swp();buzz(15);pwUI();modeHint();return true}
-function beltHit(x,y){if(y<L.beltY-24||y>L.beltY+L.beltH+24)return null;for(let i=belt.length-1;i>=0;i--){const p=belt[i];if(x>=p.x-8&&x<=p.x+p.wU*p.bs+8)return p}return null}
+function beltHit(x,y){if(y<L.beltY-24||y>L.beltY+L.beltH+24)return null;let best=null,bd=1e9;for(const p of belt){const a=p.x-16,b=p.x+p.wU*p.bs+16;if(x>=a&&x<=b){const d=Math.abs(x-(p.x+p.wU*p.bs/2));if(d<bd){bd=d;best=p}}}return best}
 
 /* belt */
 function spawnPiece(){const p=nextPiece();if(!p)return false;p.bs=pieceBs(p);p.x=L.beltR+4;belt.push(p);return true}
