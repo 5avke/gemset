@@ -273,7 +273,7 @@ function blob(R,tgt){const S=20,set=new Set([K(0,10)]);let g=0;
   while(set.size<tgt&&g++<6000){const arr=[...set],[r,c]=arr[Math.floor(R()*arr.length)].split(',').map(Number),[a,b]=nb(r,c)[Math.floor(R()*3)],k=K(a,b);
     if(set.has(k))continue;const nn=nb(a,b).filter(([x,y])=>set.has(K(x,y))).length;if(nn<2&&R()<.55)continue;set.add(k);set.add(K(a,S-b))}
   return toCells(set)}
-const MODS=['Rush','Tiny gems','Chunky gems','Fixed angle'];
+const MODS=['Rush','Chunky gems','Fixed angle'];
 /* polygons in lattice units around one lattice point; holes cut out */
 const sh=(P,dx,dy)=>P.map(([x,y])=>[x+dx,y+dy]),rot=(P,i)=>{const a=i*Math.PI/3,c=Math.cos(a),n=Math.sin(a);return P.map(([x,y])=>[x*c-y*n,x*n+y*c])};
 function polyRaw(Ps,Hs){const out=[],x0=12.5,y0=12*H3;Hs=Hs||[];let X0=1e9,X1=-1e9,Y0=1e9,Y1=-1e9;for(const P of Ps)for(const[x,y]of P){X0=Math.min(X0,x);X1=Math.max(X1,x);Y0=Math.min(Y0,y);Y1=Math.max(Y1,y)}
@@ -455,7 +455,8 @@ function rotP(p){if(noRot){sfx.no();flash('No turning this stage');return false}
 let lastGem=-1,idc=0;
 function mkPiece(cs,spin){const n=normCells(cs);let gi;do{gi=Math.floor(Math.random()*GEMS.length)}while(gi===lastGem);lastGem=gi;
   const p={cells:n.cells,home:[n.R,n.C],g:GEMS[gi],id:idc++,x:0};geo(p);
-  if(spin){const k=Math.floor(Math.random()*6);for(let i=0;i<k;i++)p.cells=rotCells(p.cells);if(k)p.home=null;geo(p)}
+  if(spin){const opts=[];let cs=p.cells;for(let k=0;k<6;k++){const q={cells:cs};geo(q);opts.push([k,q.hU]);cs=rotCells(cs)}const mh=Math.min(...opts.map(o=>o[1])),ok=opts.filter(o=>o[1]<=mh+.01),k=ok[Math.floor(Math.random()*ok.length)][0];
+    for(let i=0;i<k;i++)p.cells=rotCells(p.cells);if(k)p.home=null;geo(p)}
   return p}
 const emptyCells=()=>board.cells.filter(([r,c])=>!board.fill.has(K(r,c)));
 function helpfulPiece(empty){const parts=partition(empty,null);parts.sort((a,b)=>a.length-b.length);const pick=Math.random()<.4?parts[0]:parts[Math.floor(Math.random()*parts.length)];return mkPiece(pick,!noRot)}
@@ -532,13 +533,13 @@ function rankProg(xp){const r=rankOf(xp),a=300*(r-1)**2,b=300*r**2;return(xp-a)/
 const totalStars=()=>Object.values(prog.stars).reduce((a,b)=>a+b,0);
 
 /* layout */
-function pieceBs(p){return Math.min(L.bs,(L.beltH-30)/p.hU)}
+function pieceBs(p){return Math.min(L.bs,(L.beltH-22)/p.hU)}
 function bounds(cells){let mx=1e9,Mx=-1e9,my=1e9,My=-1e9;for(const[r,c]of cells){mx=Math.min(mx,c/2);Mx=Math.max(Mx,c/2+1);my=Math.min(my,r*H3);My=Math.max(My,(r+1)*H3)}return{mx,Mx,my,My}}
 function layout(){
   const rc=cv.getBoundingClientRect();W=rc.width;H=rc.height;dpr=Math.min(2,window.devicePixelRatio||1);
   cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
   const ps=getComputedStyle($('probe')),sT=parseFloat(ps.paddingTop)||0,sB=parseFloat(ps.paddingBottom)||0;
-  const beltH=Math.round(Math.max(112,Math.min(144,H*.158))),beltY=H-sB-30-beltH;
+  const beltH=Math.round(Math.max(128,Math.min(158,H*.168))),beltY=H-sB-30-beltH;
   L={sT,sB,beltH,beltY,beltL:36,beltR:W-36};
   const pwB=H-beltY+32;pwEl.style.bottom=pwB+'px';hintEl.style.bottom=(pwB+98)+'px';
   let top=st==='title'?sT+H*.2:sT+(daily?140:100),bot=st==='title'?H*.56:beltY-(crownRun()?26:146);
@@ -546,7 +547,7 @@ function layout(){
   L.zone=[top-24,bot+24];
   if(board){const b=bounds(board.cells),aw=W-(st==='title'?64:28),ah=Math.max(100,bot-top);const s=Math.min(aw/(b.Mx-b.mx),ah/(b.My-b.my),st==='title'?66:104);
     L.s=s;L.bx=W/2-(b.mx+b.Mx)/2*s;L.by=top+(ah-(b.My-b.my)*s)/2-b.my*s}
-  L.bs=Math.min(Math.max((L.s||40)*.92,38),50);
+  L.bs=Math.round(Math.max(44,Math.min(56,Math.min(W,520)*.125)));
   SPR={};for(const p of belt)p.bs=pieceBs(p);const rs=document.documentElement.style;rs.setProperty('--acc',TH.sky[1]);rs.setProperty('--acc0',TH.sky[0]);rs.setProperty('--accd',TH.accd);
   motes=Array.from({length:Math.round(W*H/9000)},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*6,vy:-2-Math.random()*5,r:.6+Math.random()*1.6,ph:Math.random()*7}));
   paintBg();paintBoard();bakeReset();
@@ -658,7 +659,7 @@ const dlv=()=>daily?TIERS[board.ti||0].d:lvl;
 /* 0 at the start, ~.3 by Level 5, ~.55 by Level 10, ~.85 by Level 20 */
 const dk=a=>daily?1-Math.exp(-dlv()/a):1-Math.exp(-lvl/(a*6.5));
 const early=()=>!daily&&lvl<8?1+(8-lvl)*.03:1;
-function interval(){return tut?3.2:Math.max(1.5,3.6-2.1*dk(35))*(board.mod.includes('Rush')?.88:1)*early()}
+function interval(){return tut?3.2:Math.max(1.5,3.6-2.1*dk(35))*(board.mod.includes('Rush')?.88:1)*early()*Math.max(1,L.bs/42)}
 function speed(){return tut?28:(30+30*dk(30)+Math.min(8,(now-lvlT)/12*1.5))*(board.mod.includes('Rush')?1.15:1)/early()}
 function frozen(){return now<frzEnd}
 const lvN=i=>Math.floor(i/CH)+1,stN=i=>i%CH+1;
