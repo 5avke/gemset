@@ -539,7 +539,7 @@ function layout(){
   const rc=cv.getBoundingClientRect();W=rc.width;H=rc.height;dpr=Math.min(2,window.devicePixelRatio||1);
   cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
   const ps=getComputedStyle($('probe')),sT=parseFloat(ps.paddingTop)||0,sB=parseFloat(ps.paddingBottom)||0;
-  const beltH=Math.round(Math.max(128,Math.min(158,H*.168))),beltY=H-sB-30-beltH;
+  const beltH=Math.round(Math.max(112,Math.min(138,H*.15))),beltY=H-sB-30-beltH;
   L={sT,sB,beltH,beltY,beltL:36,beltR:W-36};
   const pwB=H-beltY+32;pwEl.style.bottom=pwB+'px';hintEl.style.bottom=(pwB+98)+'px';
   let top=st==='title'?sT+H*.2:sT+(daily?140:100),bot=st==='title'?H*.56:beltY-(crownRun()?26:146);
@@ -547,7 +547,7 @@ function layout(){
   L.zone=[top-24,bot+24];
   if(board){const b=bounds(board.cells),aw=W-(st==='title'?64:28),ah=Math.max(100,bot-top);const s=Math.min(aw/(b.Mx-b.mx),ah/(b.My-b.my),st==='title'?66:104);
     L.s=s;L.bx=W/2-(b.mx+b.Mx)/2*s;L.by=top+(ah-(b.My-b.my)*s)/2-b.my*s}
-  L.bs=Math.round(Math.max(44,Math.min(56,Math.min(W,520)*.125)));
+  L.bs=Math.round(Math.max(34,Math.min(42,Math.min(W,520)*.095)));
   SPR={};for(const p of belt)p.bs=pieceBs(p);const rs=document.documentElement.style;rs.setProperty('--acc',TH.sky[1]);rs.setProperty('--acc0',TH.sky[0]);rs.setProperty('--accd',TH.accd);
   motes=Array.from({length:Math.round(W*H/9000)},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*6,vy:-2-Math.random()*5,r:.6+Math.random()*1.6,ph:Math.random()*7}));
   paintBg();paintBoard();bakeReset();
@@ -754,7 +754,7 @@ function draw(){
   tpDraw();
   if(st!=='title')drawBelt();
   if(tut&&hintStep===0&&!drag&&st==='play')hand();
-  if(drag&&drag.moved){const p=drag.p,e=Math.min(1,(now-drag.ts)/.12),ds=p.bs+(L.s-p.bs)*e,o=dragOrigin(ds);shadowPiece(p,o[0]+7,o[1]+14,ds,.42);drawPiece(p,o[0],o[1],ds)}
+  if(lifted()){const p=drag.p,e=Math.min(1,(now-liftT())/.12),ds=p.bs+(L.s-p.bs)*e,o=dragOrigin(ds);shadowPiece(p,o[0]+7,o[1]+14,ds,.42);drawPiece(p,o[0],o[1],ds)}
   if(st==='play'&&spawnT<-.3&&!tut&&!frozen()){const a=.18+.14*Math.sin(now*10);const g=ctx.createLinearGradient(0,H,0,H*.55);g.addColorStop(0,'rgba(255,60,30,'+a+')');g.addColorStop(1,'rgba(255,60,30,0)');ctx.fillStyle=g;ctx.fillRect(0,H*.55,W,H*.45)}
   ctx.globalCompositeOperation='lighter';
   for(const m of motes){const a=.16+.14*Math.sin(now*1.3+m.ph);ctx.globalAlpha=a;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(m.x,m.y,m.r,0,7);ctx.fill()}
@@ -772,6 +772,7 @@ function intro(k){const a=k<.2?k/.2:k>.7?1-(k-.7)/.3:1,{s,bx,by}=L,b=bounds(boar
   ctx.fillStyle='rgba(50,25,70,.16)';rr(ctx,-w/2,-38,w,92,32);ctx.fill();ctx.fillStyle='#fff';rr(ctx,-w/2,-46,w,90,32);ctx.fill();
   ctx.textAlign='center';ctx.fillStyle='#8d82a3';ctx.font='600 17px '+FONT;ctx.fillText(sub,0,-12);
   ctx.font='800 36px '+FONT;ctx.fillStyle=TH.accd;ctx.fillText(main,0,26);ctx.restore()}
+const LIFT=.13,lifted=()=>!!drag&&(drag.moved||drag.touch&&now-drag.t0>LIFT),liftT=()=>drag.moved?drag.ts:drag.t0+LIFT;
 function dragOrigin(ds){const p=drag.p,oy=drag.touch?-(L.s*1.4+22):0;return[drag.fx-p.cx*ds,drag.fy+oy-p.cy*ds]}
 function shine(k){if(k<0||k>1)return;const{s,bx,by}=L,b=bounds(board.cells),x0=bx+b.mx*s,x1=bx+b.Mx*s,y0=by+b.my*s,y1=by+b.My*s,w=x1-x0,h=y1-y0,x=x0-h+(w+h*2)*k;
   ctx.save();ctx.beginPath();for(const[r,c]of board.cells)cellPath(ctx,r,c,bx,by,s);ctx.clip();const g=ctx.createLinearGradient(x-60,0,x+60,0);g.addColorStop(0,'rgba(255,240,210,0)');g.addColorStop(.5,'rgba(255,240,210,.5)');g.addColorStop(1,'rgba(255,240,210,0)');ctx.fillStyle=g;ctx.translate(x,y0);ctx.transform(1,0,-.5,1,0,0);ctx.fillRect(-60,0,120,h);ctx.restore()}
@@ -786,7 +787,7 @@ function drawBelt(){
   const sp=22,o=beltOff%sp;ctx.fillStyle='rgba(255,255,255,.55)';for(let x=x0-o;x<x1+sp;x+=sp){if(x<26||x>W-26)continue;ctx.beginPath();ctx.arc(x,y+h+5,2,0,7);ctx.fill();ctx.beginPath();ctx.arc(x,y-5,2,0,7);ctx.fill()}
   ctx.save();rr(ctx,22,y-2,W-44,h+4,24);ctx.clip();
   for(const p of belt){const[ox,oy]=beltOrigin(p);
-    if(p===(drag&&drag.moved&&drag.p)){ctx.beginPath();for(const[r,c]of p.cells)cellPath(ctx,r,c,ox,oy,p.bs);ctx.strokeStyle='rgba(255,255,255,.6)';ctx.setLineDash([3,4]);ctx.lineWidth=1.5;ctx.stroke();ctx.setLineDash([]);continue}
+    if(p===(lifted()&&drag.p)){ctx.beginPath();for(const[r,c]of p.cells)cellPath(ctx,r,c,ox,oy,p.bs);ctx.strokeStyle='rgba(255,255,255,.6)';ctx.setLineDash([3,4]);ctx.lineWidth=1.5;ctx.stroke();ctx.setLineDash([]);continue}
     shadowPiece(p,ox+2,oy+5,p.bs,.5);const gl=mode==='swp'||mode==='brk'?'rgba(255,255,255,'+(.55+.45*Math.sin(now*7)).toFixed(2)+')':null;drawPiece(p,ox,oy,p.bs,gl)}
   if(fz){const k=(frzEnd-now)/FRZ;ctx.globalAlpha=Math.min(1,k*4);ctx.fillStyle='rgba(225,245,255,.42)';ctx.fillRect(22,y-2,W-44,h+4);ctx.globalAlpha=1}
   ctx.restore();
@@ -888,7 +889,7 @@ cv.addEventListener('pointerdown',e=>{
 });
 cv.addEventListener('pointermove',e=>{if(TP&&TP.st==='drag'&&e.pointerId===TP.id){const T=TP;if(Math.hypot(e.clientX-T.dx,e.clientY-T.dy)>8)T.mv=true;T.s+= (L.s-T.s)*.25;T.x=e.clientX-T.ox;T.y=e.clientY-T.oy;return}
   if(!drag||e.pointerId!==drag.id)return;drag.fx=e.clientX;drag.fy=e.clientY;
-  if(!drag.moved&&Math.hypot(drag.fx-drag.sx,drag.fy-drag.sy)>10){drag.moved=true;drag.ts=now}
+  if(!drag.moved&&Math.hypot(drag.fx-drag.sx,drag.fy-drag.sy)>10){drag.ts=lifted()?drag.t0+LIFT:now;drag.moved=true}
   if(drag.moved)drag.ghost=findGhost(drag.p,...dragOrigin(L.s))});
 function release(e,cancel){if(TP&&TP.st==='drag'&&e.pointerId===TP.id){const T=TP,[hx,hy]=tpHome(T.p),near=Math.hypot(T.x-hx,T.y-hy)<L.s*1.1;T.sx=T.x;T.sy=T.y;T.ss=T.s;T.t0=now;if(near||!T.mv){T.st='in'}else{T.st='free';tpClamp(T)}return}
   if(!drag||e.pointerId!==drag.id)return;const d=drag,p=d.p;drag=null;if(cancel||st!=='play')return;
