@@ -542,11 +542,11 @@ function layout(){
   const beltH=Math.round(Math.max(112,Math.min(138,H*.15))),beltY=H-sB-30-beltH;
   L={sT,sB,beltH,beltY,beltL:36,beltR:W-36};
   const pwB=H-beltY+32;pwEl.style.bottom=pwB+'px';hintEl.style.bottom=(pwB+98)+'px';
-  let top=st==='title'?sT+H*.2:sT+(daily?140:100),bot=st==='title'?H*.56:beltY-(crownRun()?26:146);
+  let top=st==='title'?sT+H*.2:sT+(daily?140:100),bot=st==='title'?H*.56:beltY-(crownRun()?26:114);
   if(st==='title'&&!ov.hidden){const a=ov.querySelector('.tt'),b=ov.querySelector('.bt');if(a&&b){top=a.getBoundingClientRect().bottom+40;bot=b.getBoundingClientRect().top-30}}
   L.zone=[top-24,bot+24];
   if(board){const b=bounds(board.cells),aw=W-(st==='title'?64:28),ah=Math.max(100,bot-top);const s=Math.min(aw/(b.Mx-b.mx),ah/(b.My-b.my),st==='title'?66:104);
-    L.s=s;L.bx=W/2-(b.mx+b.Mx)/2*s;L.by=top+(ah-(b.My-b.my)*s)/2-b.my*s}
+    L.s=s;L.bx=W/2-(b.mx+b.Mx)/2*s;L.by=top+(ah-(b.My-b.my)*s)*(st==='title'?.5:.85)-b.my*s}
   L.bs=Math.round(Math.max(34,Math.min(42,Math.min(W,520)*.095)));
   SPR={};for(const p of belt)p.bs=pieceBs(p);const rs=document.documentElement.style;rs.setProperty('--acc',TH.sky[1]);rs.setProperty('--acc0',TH.sky[0]);rs.setProperty('--accd',TH.accd);
   motes=Array.from({length:Math.round(W*H/9000)},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*6,vy:-2-Math.random()*5,r:.6+Math.random()*1.6,ph:Math.random()*7}));
