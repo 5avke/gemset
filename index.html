@@ -182,6 +182,23 @@ h2{font-size:38px;font-weight:800;margin:0 0 12px;line-height:1}
 .vbar{position:relative;height:22px;border-radius:11px;background:#e4ddef;overflow:hidden;margin:0 0 14px;display:flex;justify-content:space-between;align-items:center}.vbar i{position:absolute;left:0;top:0;bottom:0;background:var(--accd);border-radius:11px 0 0 11px}.vbar span{position:relative;font-size:12px;font-weight:800;padding:0 10px;color:#fff}.vbar span+span{color:#6b5a85}
 .vrew{display:flex;justify-content:center;gap:10px;margin-bottom:6px}.vrew span{display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:16px;background:#f1edf7;color:#3c2c55;font-weight:800;font-size:17px}.vrew .gem,.vrew .ico{width:18px;height:18px}.vup{margin:2px 0 8px;color:#e0a100;font-weight:800}
 .sc.lk canvas{opacity:.45;filter:grayscale(.6)}.sc.lk b{opacity:.7}.sc .pt.lk{background:rgba(40,25,60,.72);color:#ffe27a}.pt.lk .ico{width:12px;height:12px}.pt .star,.sst .star,#sbuy .star{width:14px;height:14px;fill:#ffd23f}.shopp .ph{grid-template-columns:52px minmax(0,1fr) auto}.shopp .ph h2{text-align:left;font-size:30px}.sw2{display:flex;gap:6px}.sw2 .pill{padding:0 10px}.shopp .ph .wal{gap:4px}#sbuy .ico{width:18px;height:18px}
+
+.avb{width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;flex:none}
+.av{display:grid;place-items:center;border-radius:50%;color:#fff;font-weight:800;overflow:hidden;box-shadow:0 0 0 3px #fff,0 4px 10px rgba(50,25,70,.18)}
+.av img{width:100%;height:100%;object-fit:cover}.av.sm{width:44px;height:44px;font-size:21px}.av.lg{width:96px;height:96px;font-size:44px;margin:4px auto 10px}
+.shw{position:relative;display:flex}
+.cbub{position:absolute;top:50%;left:calc(100% + 10px);width:36px;height:32px;display:grid;place-items:center;border:0;padding:0;cursor:pointer;border-radius:12px;background:#fff;color:var(--accd);box-shadow:0 5px 14px rgba(50,25,70,.2);animation:cbob 2.4s ease-in-out infinite;z-index:3}
+.cbub::before{content:"";position:absolute;left:-4px;top:50%;width:11px;height:11px;background:#fff;border-radius:2px;transform:translateY(-50%) rotate(45deg)}
+.cbub::after{content:"";position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#ff4f6e;box-shadow:0 0 0 2px #fff}
+.cbub .ico{width:19px;height:19px;position:relative}
+@keyframes cbob{0%,100%{transform:translate(0,-50%)}50%{transform:translate(3px,-50%)}}
+@media(prefers-reduced-motion:reduce){.cbub{animation:none}}
+.profc .btn{font-size:20px}.profc{position:relative;text-align:center;padding-top:26px}.profc .px{position:absolute;top:14px;left:14px;width:44px;height:44px}.profc h2{margin:0;font-size:30px;line-height:1.1;overflow-wrap:anywhere}
+.prk{margin:2px 0 14px;color:#8d82a3;font-weight:700}
+.pst{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.pst div{background:#f6f3fa;border-radius:16px;padding:10px 6px}.pst b{display:block;font-size:22px;color:#3c2c55;line-height:1.1;letter-spacing:.02em}.pst small{color:#8d82a3;font-weight:700;font-size:12px}
+.gcok{display:flex;align-items:center;justify-content:center;gap:7px;margin:0 0 10px;font-weight:800;color:#3c2c55}.gcd{width:10px;height:10px;border-radius:50%;background:#2fc48f}
+.nickf{display:flex;gap:8px;margin-bottom:6px}.nickf input{flex:1;min-width:0;height:44px;border-radius:14px;border:2px solid #e4ddef;padding:0 12px;font:700 16px "Baloo 2",system-ui,sans-serif;color:#3c2c55}.nickf .pt{min-height:44px}
+.dim.sm{font-size:13px;margin:4px 0 0}
 </style>
 </head>
 <body>
@@ -1098,6 +1115,8 @@ const CROWNI='<svg class="star on crn" viewBox="0 0 24 24"><path d="M3 8l4.5 4L1
 const STAR=on=>'<svg class="star'+(on?' on':'')+'" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="'+(on?'#ffd23f':'rgba(50,25,70,.14)')+'" stroke="'+(on?'#fff':'none')+'" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 const GEMI='<svg class="gem" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z" fill="#5fd3ff" stroke="#e8fbff" stroke-width="1.6" stroke-linejoin="round"/><path d="M2 9h20M9 3l3 18 3-18" fill="none" stroke="#e8fbff" stroke-width="1.2" opacity=".7"/></svg>';
 const ICONS={
+  brush:IC('<path d="M14.5 4.5l5 5-8.2 8.2-5-5z"/><path d="M6.3 12.7c-2 .6-2.8 2.4-2.8 4.3 0 1 .1 1.8-1 2.5 3.4.6 6.3-.4 7.3-3.3"/>'),
+  user:IC('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/>'),
   gear:IC('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M2.5 12h3M18.5 12h3M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/>'),
   back:IC('<path d="M15 5l-7 7 7 7"/>'),
   home:IC('<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/>'),
@@ -1118,7 +1137,7 @@ function rankBlock(){return'<div class="rank"><div><b id="rkn"></b><span id="rkx
 function fillRank(){setVal('rkn',rankName(rankOf(prog.xp)));setVal('rkx',totalStars()+' stars');const b=$('rkb');if(b)b.style.width=(rankProg(prog.xp)*100)+'%'}
 function home(){
   vs=null;vsBar.hidden=true;decor();$('hud').hidden=true;setHintText('');resetArm=false;const sk=dRun().streak||0;
-  show('<div class="top"><div class="tl"><div class="pill wood">'+STAR(1)+'<span id="ts"></span></div><button class="pill wood shopb" data-a="shop" aria-label="Shop">'+GEMI+'<span id="tw"></span></button></div><button class="rb wood" data-a="settings" aria-label="Settings">'+ICONS.gear+'</button></div>'+
+  show('<div class="top"><div class="tl">'+profBtn()+'<div class="pill wood">'+STAR(1)+'<span id="ts"></span></div><span class="shw"><button class="pill wood shopb" data-a="shop" aria-label="Shop">'+GEMI+'<span id="tw"></span></button>'+custBubble()+'</span></div><button class="rb wood" data-a="settings" aria-label="Settings">'+ICONS.gear+'</button></div>'+
     '<div class="tt"><h1>GemSet</h1></div><div class="hero"></div>'+
     '<div class="bt"><button class="btn big gold" data-a="play"><span>Play</span><small id="pbs"></small></button><div class="tiles">'+
     '<button class="tile wood" data-a="daily">'+ICONS.cal+'Daily'+(sk?'<i id="dst"></i>':'')+'</button>'+
@@ -1149,7 +1168,7 @@ function tagHTML(k,it){if(starLock(k,it))return'<span class="pt lk">'+ICONS.lock
 function cardHTML(k,it){const cnt=k==='boost'?(it.id==='shield'?prog.shield:prog.boost):0;
   const pv=k==='skin'?'<canvas class="pv" data-sk="'+it.id+'"></canvas>':k==='belt'?'<canvas class="pv bl" data-bl="'+it.id+'"></canvas>':'<span class="bx">'+(it.id==='shield'?ICONS.cal:ICONS.brk)+'</span>';
   return'<button class="sc wood'+(inUse(k,it)?' on':'')+(starLock(k,it)?' lk':'')+'" data-a="sel" data-k="'+k+'" data-n="'+it.id+'">'+pv+'<b>'+it.n+(cnt?' <em>×'+cnt+'</em>':'')+'</b>'+tagHTML(k,it)+'</button>'}
-function shop(){shopSel=null;
+function shop(){shopSel=null;shopSeen();
   show('<div class="page shopp"><div class="ph"><button class="rb wood" data-a="home" aria-label="Back">'+ICONS.back+'</button><h2>Shop</h2><div class="sw2"><span class="pill wood wal sst">'+STAR(1)+fmtN(totalStars())+'</span><span class="pill wood wal">'+GEMI+'<span id="swal">'+fmtN(prog.wal||0)+'</span></span></div></div>'+
     '<div class="seg wood two">'+[['skin','Gems'],['belt','Belts']].map(([k,n])=>'<button data-a="tab" data-k="'+k+'"'+(k===shopTab?' class="on"':'')+'>'+n+'</button>').join('')+'</div>'+
     '<div class="sgrid" id="sgrid"></div><p class="snote">Some styles also need stars. Stars stay yours after you buy.</p></div>'+
@@ -1285,11 +1304,34 @@ function vsEnd(){if(!vs||vs.over)return;vs.over=true;st='over';mode=null;belt=[]
   if(win){sfx.win();buzz([20,40,20])}else sfx.jam();
   const sh=me+op?Math.round(me/(me+op)*100):50,col=(nm,n,sk,w,who)=>'<div class="vcol'+(w?' win':'')+'">'+(w?'<span class="vcr">'+ICONS.crown+'</span>':'')+'<canvas class="pv" data-sk="'+sk+'"></canvas><b>'+n+'</b><small>'+nm+'</small><em>'+who+'</em></div>';
   show('<div class="card wood vend"><div class="vban '+(win?'w':tie?'t':'l')+'">'+(win?'Victory!':tie?'It\'s a tie':'Defeat')+'</div><p class="vsub">'+(win?'You set more of the board':tie?'Dead even':vs.name+' set more of the board')+'</p>'+
-    '<div class="vcols">'+col('You',me,skinOf(prog.skin).id,win,'Lv '+lvN(prog.unl))+'<div class="vdv">vs</div>'+col(vs.name,op,vs.skin,!win&&!tie,'Lv '+vs.lv)+'</div>'+
+    '<div class="vcols">'+col(playerName(),me,skinOf(prog.skin).id,win,'Lv '+lvN(prog.unl))+'<div class="vdv">vs</div>'+col(vs.name,op,vs.skin,!win&&!tie,'Lv '+vs.lv)+'</div>'+
     '<div class="vbar"><i style="width:'+sh+'%"></i><span>'+sh+'%</span><span>'+(100-sh)+'%</span></div>'+
     '<div class="vrew"><span>'+GEMI+'+'+prize+'</span><span>'+ICONS.crown+'+'+xpG+' XP</span></div>'+(up?'<p class="vup">Ranked up to '+rankName(rankOf(prog.xp))+'!</p>':'')+
     '<button class="btn gold" data-a="vsnext">Next match</button><button class="btn alt" data-a="vsagain">Rematch '+vs.name+'</button><div class="row"><button class="rb wood" data-a="home" aria-label="Home">'+ICONS.home+'</button></div></div>');
   for(const c of ov.querySelectorAll('.vend canvas[data-sk]'))paintSkin(c,c.dataset.sk)}
+
+/* ===== player profile: Game Center on iPhone, a nickname everywhere else ===== */
+let gcP=null;
+const playerName=()=>(gcP&&gcP.name)||prog.nick||'Player';
+const AVC=['#ff6f8e','#6a8cff','#2fc48f','#ffb238','#a974ff','#ff8a4c'];
+function avatarHTML(cls){const n=playerName(),c=AVC[(n.charCodeAt(0)||0)%AVC.length];
+  return gcP&&gcP.photo?'<span class="av '+cls+'"><img src="'+gcP.photo+'" alt=""></span>':'<span class="av '+cls+'" style="background:'+c+'">'+esc(n.trim().charAt(0).toUpperCase()||'P')+'</span>'}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function gcLoad(ask){const G=nativeG();if(!G||!G.gcProfile)return;try{if(ask){const si=await G.gcSignIn();if(!si||!si.ok)return}const r=await G.gcProfile();
+  if(r&&r.ok){gcP={name:r.name||r.alias,photo:r.photo||''};prog.gcName=gcP.name;save();const a=document.querySelector('.top [data-a=prof]');if(a)a.outerHTML=profBtn();if(!$('ov').hidden&&$('ov').querySelector('.profc'))profile()}}catch(e){}}
+const profBtn=()=>'<button class="avb" data-a="prof" aria-label="Your profile">'+avatarHTML('sm')+'</button>';
+function profile(){const G=nativeG(),t=totalStars(),w=prog.vsW||0,l=prog.vsL||0;
+  const who=gcP?'<p class="gcok"><span class="gcd"></span>Signed in with Game Center</p><button class="btn alt" data-a="gcopen">Open Game Center profile</button>'
+    :G?'<p class="dim">Sign in with your Apple Game Center account to use your name and photo, keep your spot on the leaderboard and play friends.</p><button class="btn gold" data-a="gcsign">Sign in with Game Center</button>'
+    :'<form id="nickf" class="nickf"><input id="nick" maxlength="16" autocomplete="off" placeholder="Pick a name" value="'+esc(prog.nick||'')+'"><button class="pt">Save</button></form><p class="dim sm">On iPhone you sign in with Game Center, your Apple gaming account.</p>';
+  show('<div class="card wood profc"><button class="rb wood px" data-a="home" aria-label="Close">'+ICONS.back+'</button>'+avatarHTML('lg')+'<h2>'+esc(playerName())+'</h2><p class="prk">'+rankName(rankOf(prog.xp))+' · Level '+lvN(prog.unl)+'</p>'+
+    '<div class="pst"><div><b>'+fmtN(t)+'</b><small>Stars</small></div><div><b>'+fmtN(prog.xp)+'</b><small>Rank XP</small></div><div><b>'+w+'–'+l+'</b><small>1v1 W–L</small></div><div><b>'+myCode()+'</b><small>Friend code</small></div></div>'+who+'</div>')}
+function shopHasNew(){const t=totalStars();const seen=prog.seenAff||[];
+  for(const[k,L]of[['skin',SKINS],['belt',BELTS]])for(const it of L){if(owns(k,it)||(it.st||0)>t||(prog.wal||0)<it.price)continue;if(!seen.includes(ownKey(k,it.id)))return true}return false}
+function shopSeen(){const t=totalStars(),a=[];for(const[k,L]of[['skin',SKINS],['belt',BELTS]])for(const it of L)if(!owns(k,it)&&(it.st||0)<=t&&(prog.wal||0)>=it.price)a.push(ownKey(k,it.id));prog.seenAff=a;prog.shopSeen=1;save()}
+const custBubble=()=>(!prog.shopSeen||shopHasNew())?'<button class="cbub" data-a="shop" aria-label="'+(prog.shopSeen?'New styles in the shop':'Customize your gems and belt')+'">'+ICONS.brush+'</button>':'';
+document.addEventListener('submit',e=>{if(e.target&&e.target.id==='nickf'){e.preventDefault();const v=$('nick').value.trim().slice(0,16);prog.nick=v;save();sfx.swp&&sfx.swp();profile()}});
+setTimeout(()=>gcLoad(false),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)gcLoad(false)});
 function vaults(){const cur=lvN(prog.unl),n=Math.max(10,cur+2);
   const cards=Array.from({length:n},(_,j)=>{const base=j*CH,m=theme(base),lock=base>prog.unl;let s=0;for(let i=0;i<CH;i++)s+=prog.stars[base+i]||0;
     return'<button class="lc wood'+(j+1===cur?' cur':'')+'" data-a="vault" data-n="'+j+'"'+(lock?' disabled':'')+'><span class="sw" style="background:linear-gradient(160deg,'+m.sky[0]+','+m.sky[1]+')">'+(lock?ICONS.lock:(j+1))+'</span><small>'+STAR(1)+s+' / '+CH*3+'</small></button>'}).join('');
@@ -1352,6 +1394,9 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disa
   else if(a==='adno'){const cb=adCb;adCb=null;hide();cb&&cb(false)}
   else if(a==='resume'){hide();st='play';pwUI()}
   else if(a==='settings')settings('home');
+  else if(a==='prof')profile();
+  else if(a==='gcsign')gcLoad(true);
+  else if(a==='gcopen'){const G=nativeG();if(G&&G.gcOpen)G.gcOpen().then(()=>setTimeout(()=>gcLoad(false),1500)).catch(()=>{})}
   else if(a==='psettings')settings('pause');
   else if(a==='sback'){if(retTo==='pause'){st='play';pause()}else home()}
   else if(a==='snd'){muted=!muted;save();b.textContent=muted?'Sound: Off':'Sound: On'}

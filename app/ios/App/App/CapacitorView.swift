@@ -21,14 +21,16 @@ class GemSetBridgeViewController: CAPBridgeViewController {
 /// Game Center (daily leaderboard) and the App Store rating prompt.
 /// JavaScript: Capacitor.registerPlugin('GemSetNative')
 @objc(GemSetNativePlugin)
-public class GemSetNativePlugin: CAPPlugin, CAPBridgedPlugin {
+public class GemSetNativePlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControllerDelegate {
     public let identifier = "GemSetNativePlugin"
     public let jsName = "GemSetNative"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "gcSignIn", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "gcSubmit", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "gcDaily", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "gcProfile", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "gcOpen", returnType: CAPPluginReturnPromise)
     ]
 
     private var signInCalls: [CAPPluginCall] = []
@@ -97,6 +99,42 @@ public class GemSetNativePlugin: CAPPlugin, CAPBridgedPlugin {
                 call.resolve(result)
             }
         }
+    }
+
+    /// The signed-in Game Center player: name and small photo (base64 PNG), used as the in-game profile.
+    @objc func gcProfile(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            let p = GKLocalPlayer.local
+            guard p.isAuthenticated else {
+                call.resolve(["ok": false])
+                return
+            }
+            var out: [String: Any] = ["ok": true, "name": p.displayName, "alias": p.alias, "id": p.gamePlayerID]
+            p.loadPhoto(for: .small) { image, _ in
+                if let data = image?.pngData() {
+                    out["photo"] = "data:image/png;base64," + data.base64EncodedString()
+                }
+                call.resolve(out)
+            }
+        }
+    }
+
+    /// Opens Apple's own Game Center profile page (change name, photo, friends).
+    @objc func gcOpen(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard GKLocalPlayer.local.isAuthenticated else {
+                call.resolve(["ok": false])
+                return
+            }
+            let vc = GKGameCenterViewController(state: .localPlayerProfile)
+            vc.gameCenterDelegate = self
+            self.bridge?.viewController?.present(vc, animated: true)
+            call.resolve(["ok": true])
+        }
+    }
+
+    public func gameCenterViewControllerDidFinish(_ gameCenterViewController: GKGameCenterViewController) {
+        gameCenterViewController.dismiss(animated: true)
     }
 
     /// Asks Apple to show the rating prompt. Apple decides whether it actually appears (at most 3 times a year).
