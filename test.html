@@ -181,6 +181,7 @@ h2{font-size:38px;font-weight:800;margin:0 0 12px;line-height:1}
 .vcols{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:8px;margin-bottom:12px}.vcol{position:relative;display:grid;justify-items:center;gap:0;padding:12px 6px 10px;border-radius:20px;background:#f6f3fa}.vcol.win{background:linear-gradient(180deg,#fff6d6,#fff);box-shadow:inset 0 0 0 2px #ffd23f}.vcol canvas{position:static;width:76px;height:42px;margin-bottom:4px;pointer-events:none}.vcol b{font-size:38px;line-height:1;color:#3c2c55}.vcol small{font-size:15px;font-weight:800;color:#3c2c55;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vcol em{font-style:normal;font-size:12px;color:#8d82a3;font-weight:700}.vcr{position:absolute;top:-14px;width:30px;height:30px;border-radius:50%;background:#ffd23f;color:#fff;display:grid;place-items:center;box-shadow:0 3px 8px rgba(160,110,0,.35)}.vcr .ico{width:18px;height:18px}.vdv{align-self:center;font-weight:800;color:#b9b0c9;font-size:16px}
 .vbar{position:relative;height:22px;border-radius:11px;background:#e4ddef;overflow:hidden;margin:0 0 14px;display:flex;justify-content:space-between;align-items:center}.vbar i{position:absolute;left:0;top:0;bottom:0;background:var(--accd);border-radius:11px 0 0 11px}.vbar span{position:relative;font-size:12px;font-weight:800;padding:0 10px;color:#fff}.vbar span+span{color:#6b5a85}
 .vrew{display:flex;justify-content:center;gap:10px;margin-bottom:6px}.vrew span{display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:16px;background:#f1edf7;color:#3c2c55;font-weight:800;font-size:17px}.vrew .gem,.vrew .ico{width:18px;height:18px}.vup{margin:2px 0 8px;color:#e0a100;font-weight:800}
+.sc.lk canvas{opacity:.45;filter:grayscale(.6)}.sc.lk b{opacity:.7}.sc .pt.lk{background:rgba(40,25,60,.72);color:#ffe27a}.pt.lk .ico{width:12px;height:12px}.pt .star,.sst .star,#sbuy .star{width:14px;height:14px;fill:#ffd23f}.shopp .ph{grid-template-columns:52px minmax(0,1fr) auto}.shopp .ph h2{text-align:left;font-size:30px}.sw2{display:flex;gap:6px}.sw2 .pill{padding:0 10px}.shopp .ph .wal{gap:4px}#sbuy .ico{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -224,14 +225,14 @@ const SKINS=[
  {id:'lemon',n:'Lemon',price:2500,d:'Every gem a different shade of sunshine.',pal:[['#ffe94d','#c29b00','#fffbd0'],['#ffd60a','#a87d00','#fff3b0'],['#fff27a','#cfae1a','#fffde6'],['#ffc300','#9c6f00','#ffe9a0'],['#ffef99','#d4b84a','#ffffff'],['#f7d23e','#a8840d','#fff6c9']]},
  {id:'bubblegum',n:'Bubblegum',price:2500,d:'Pink, pinker, pinkest.',pal:[['#ff8fc7','#c2357a','#ffe3f1'],['#ff5fa8','#a61c5d','#ffd1e7'],['#ffb3d9','#d0609a','#fff0f8'],['#ff77b9','#b5296b','#ffdcee'],['#ffc7e3','#d77aa8','#ffffff'],['#f9479b','#99134f','#ffc4e1']]},
  {id:'mint',n:'Mint',price:2500,d:'Cool greens, fresh as a mint leaf.',pal:[['#5fe0a8','#13895a','#dafff0'],['#2ecc8a','#0b6e47','#c9f7e3'],['#8ff0c4','#3aa878','#effff8'],['#3fd9a0','#0f7a52','#d3fbe9'],['#b5f5d8','#5bb88c','#ffffff'],['#1fbf80','#08603d','#c2f2dd']]},
- {id:'grape',n:'Grape',price:3000,d:'Juicy purples from lilac to plum.',pal:[['#a974ff','#5a23b8','#eadcff'],['#8b4dff','#44139e','#dccbff'],['#c79cff','#7a45c9','#f4ecff'],['#9a5cf0','#4d1a99','#e2d2ff'],['#d9bbff','#8d5fd1','#ffffff'],['#7b3fe0','#3a0f85','#d6c2ff']]},
- {id:'ocean',n:'Ocean',price:3000,d:'Lagoon blues and deep-sea teals.',pal:[['#3fb6ff','#0d5fa6','#d4efff'],['#1e90ff','#0a4a9e','#c9e4ff'],['#5ad1e6','#127a8c','#dcf8fd'],['#2f7bd9','#123f80','#cfe0ff'],['#8fd8ff','#3a88b8','#f0faff'],['#1fb5c7','#0a6873','#c8f4f8']]},
- {id:'frost',n:'Frost',price:5000,fx:'frost',d:'Ice crystals with real frost veins.',pal:[['#e8f7ff','#8fb8d6','#ffffff'],['#cfeeff','#6f9fc4','#ffffff'],['#f2fbff','#a3c4dc','#ffffff'],['#d9f1ff','#7aa7c9','#ffffff'],['#bfe5ff','#5d8fb8','#f5fbff'],['#e0f5ff','#86b0cf','#ffffff']]},
- {id:'gold',n:'Solid gold',price:6000,fx:'gold',d:'Polished bullion with a moving shine.',pal:[['#ffd54f','#8f6200','#fff6cf'],['#f2c230','#7a5000','#ffefb0'],['#ffe082','#a07a1a','#fffbe6'],['#e6b422','#6b4500','#ffe9a0'],['#fff0a8','#b89a3a','#ffffff'],['#d9a514','#5e3c00','#ffe496']]},
- {id:'lava',n:'Lava',price:8000,fx:'lava',d:'Cooling rock with glowing magma cracks.',pal:[['#7a1a08','#1a0300','#d1502a'],['#661204','#150200','#b8401c'],['#8c2410','#200500','#e0663a'],['#5c0f03','#120100','#a8381a'],['#9a2e12','#240700','#ec7444'],['#521002','#100100','#9c3416']]},
- {id:'galaxy',n:'Galaxy',price:10000,fx:'galaxy',d:'Deep space, nebulas and real stars.',pal:[['#5b3fd1','#120a40','#b9a8ff'],['#3a2a9e','#0a0630','#9d8cff'],['#7a3fc7','#1c0840','#d0a8ff'],['#2a4fb8','#071640','#9cb6ff'],['#9a46c9','#260a40','#e2b3ff'],['#3d2ab0','#0c0838','#a99cff']]},
- {id:'neon',n:'Neon',price:10000,fx:'neon',d:'Midnight glass with glowing tube edges.',pal:[['#2a1038','#09020f','#4c2266'],['#0f2238','#02070f','#22466a'],['#123222','#020c06','#286a46'],['#33300e','#0d0c02','#6a6422'],['#38200e','#0f0702','#6a4222'],['#24103a','#08020f','#48226c']]},
- {id:'holo',n:'Hologram',price:12000,fx:'holo',d:'Shifts through every colour as it turns.',pal:[['#dff4ff','#8fb0d0','#ffffff'],['#f3e3ff','#b09ccc','#ffffff'],['#e3fff1','#92c4aa','#ffffff'],['#fff4dc','#cdb68f','#ffffff'],['#ffe3f1','#cc9cb3','#ffffff'],['#e3e9ff','#9ca8cc','#ffffff']]}];
+ {id:'grape',n:'Grape',price:3000,st:30,d:'Juicy purples from lilac to plum.',pal:[['#a974ff','#5a23b8','#eadcff'],['#8b4dff','#44139e','#dccbff'],['#c79cff','#7a45c9','#f4ecff'],['#9a5cf0','#4d1a99','#e2d2ff'],['#d9bbff','#8d5fd1','#ffffff'],['#7b3fe0','#3a0f85','#d6c2ff']]},
+ {id:'ocean',n:'Ocean',price:3000,st:60,d:'Lagoon blues and deep-sea teals.',pal:[['#3fb6ff','#0d5fa6','#d4efff'],['#1e90ff','#0a4a9e','#c9e4ff'],['#5ad1e6','#127a8c','#dcf8fd'],['#2f7bd9','#123f80','#cfe0ff'],['#8fd8ff','#3a88b8','#f0faff'],['#1fb5c7','#0a6873','#c8f4f8']]},
+ {id:'frost',n:'Frost',price:5000,st:120,fx:'frost',d:'Ice crystals with real frost veins.',pal:[['#e8f7ff','#8fb8d6','#ffffff'],['#cfeeff','#6f9fc4','#ffffff'],['#f2fbff','#a3c4dc','#ffffff'],['#d9f1ff','#7aa7c9','#ffffff'],['#bfe5ff','#5d8fb8','#f5fbff'],['#e0f5ff','#86b0cf','#ffffff']]},
+ {id:'gold',n:'Solid gold',price:6000,st:200,fx:'gold',d:'Polished bullion with a moving shine.',pal:[['#ffd54f','#8f6200','#fff6cf'],['#f2c230','#7a5000','#ffefb0'],['#ffe082','#a07a1a','#fffbe6'],['#e6b422','#6b4500','#ffe9a0'],['#fff0a8','#b89a3a','#ffffff'],['#d9a514','#5e3c00','#ffe496']]},
+ {id:'lava',n:'Lava',price:8000,st:300,fx:'lava',d:'Cooling rock with glowing magma cracks.',pal:[['#7a1a08','#1a0300','#d1502a'],['#661204','#150200','#b8401c'],['#8c2410','#200500','#e0663a'],['#5c0f03','#120100','#a8381a'],['#9a2e12','#240700','#ec7444'],['#521002','#100100','#9c3416']]},
+ {id:'galaxy',n:'Galaxy',price:10000,st:450,fx:'galaxy',d:'Deep space, nebulas and real stars.',pal:[['#5b3fd1','#120a40','#b9a8ff'],['#3a2a9e','#0a0630','#9d8cff'],['#7a3fc7','#1c0840','#d0a8ff'],['#2a4fb8','#071640','#9cb6ff'],['#9a46c9','#260a40','#e2b3ff'],['#3d2ab0','#0c0838','#a99cff']]},
+ {id:'neon',n:'Neon',price:10000,st:600,fx:'neon',d:'Midnight glass with glowing tube edges.',pal:[['#2a1038','#09020f','#4c2266'],['#0f2238','#02070f','#22466a'],['#123222','#020c06','#286a46'],['#33300e','#0d0c02','#6a6422'],['#38200e','#0f0702','#6a4222'],['#24103a','#08020f','#48226c']]},
+ {id:'holo',n:'Hologram',price:12000,st:900,fx:'holo',d:'Shifts through every colour as it turns.',pal:[['#dff4ff','#8fb0d0','#ffffff'],['#f3e3ff','#b09ccc','#ffffff'],['#e3fff1','#92c4aa','#ffffff'],['#fff4dc','#cdb68f','#ffffff'],['#ffe3f1','#cc9cb3','#ffffff'],['#e3e9ff','#9ca8cc','#ffffff']]}];
 const NEONC=['#ff2bd6','#2bf6ff','#5dff4a','#ffe82b','#ff8a2b','#b44bff'];
 const skinOf=id=>SKINS.find(k=>k.id===id)||SKINS[0];
 const GSET={};function gemsFor(id){const k=skinOf(id);return GSET[k.id]||(GSET[k.id]=buildGems(k.pal,k.id))}
@@ -849,19 +850,19 @@ const BELTS=[
  {id:'glass',n:'Glass',price:0,d:'Clean frosted glass.',frame:'rgba(255,255,255,.26)',edge:'rgba(255,255,255,.6)',bed:'rgba(50,25,70,.1)',dot:'rgba(255,255,255,.55)'},
  {id:'wood',n:'Workshop',price:3000,fx:'wood',d:'Warm oak planks that roll by.',frame:'#a8683a',edge:'#f3c48c',bed:'#7a4520',dot:'#ffdcae'},
  {id:'candy',n:'Candy cane',price:3500,fx:'candy',d:'Sweet stripes that scroll with the belt.',frame:'#ff7fb5',edge:'#ffe1ef',bed:'#ffd0e4',dot:'#ffffff'},
- {id:'hearts',n:'Sweetheart',price:3500,fx:'hearts',d:'Little hearts drifting along a pink track.',frame:'#ff9cc4',edge:'#fff0f6',bed:'#ffe3ef',dot:'#ffffff'},
- {id:'sakura',n:'Sakura',price:4500,fx:'sakura',d:'Cherry blossom petals tumbling across.',frame:'#f7c6d6',edge:'#fff5f8',bed:'#fbe6ee',dot:'#ffffff'},
- {id:'ocean',n:'Ocean waves',price:5000,fx:'waves',d:'Rolling blue waves under your gems.',frame:'#2f86c9',edge:'#bfe8ff',bed:'#1d5f9e',dot:'#d9f3ff'},
- {id:'ice',n:'Ice rink',price:5000,fx:'ice',d:'Polished ice with skate marks and sparkle.',frame:'#cfeeff',edge:'#ffffff',bed:'#e6f7ff',dot:'#ffffff'},
- {id:'marble',n:'Marble',price:5500,fx:'marble',d:'White stone with soft grey veins.',frame:'#efeae4',edge:'#ffffff',bed:'#f8f5f1',dot:'#c9bfb4'},
- {id:'neon',n:'Neon strip',price:6000,fx:'neon',d:'Dark track with glowing rails.',frame:'rgba(14,10,30,.88)',edge:'#3df5ff',bed:'rgba(0,0,0,.4)',dot:'#ff4fd8'},
- {id:'carbon',n:'Carbon fibre',price:6500,fx:'carbon',d:'Race-car weave with a red pinstripe.',frame:'#1c1d22',edge:'#ff3b3b',bed:'#25272e',dot:'#ff6b6b'},
- {id:'circuit',n:'Circuit board',price:7000,fx:'circuit',d:'Green board with pulses racing down the traces.',frame:'#0f3d2a',edge:'#5dffa8',bed:'#0b2e20',dot:'#5dffa8'},
- {id:'galaxy',n:'Star track',price:8000,fx:'stars',d:'A belt made of twinkling night sky.',frame:'rgba(18,14,52,.9)',edge:'#b8a6ff',bed:'#0b0826',dot:'#d9ccff'},
- {id:'gold',n:'Gold rail',price:8000,fx:'gold',d:'Polished gold with a travelling glint.',frame:'#e0ac2a',edge:'#fff1b8',bed:'rgba(110,62,0,.32)',dot:'#fff7d6'},
- {id:'lava',n:'Lava flow',price:10000,fx:'lava',d:'A river of molten rock oozing past.',frame:'#2a0f08',edge:'#ff8a2a',bed:'#3a0f05',dot:'#ffb066'},
- {id:'aurora',n:'Aurora',price:11000,fx:'aurora',d:'Northern lights rippling green and violet.',frame:'#0c1630',edge:'#7dffd2',bed:'#08112a',dot:'#b9fff0'},
- {id:'rainbow',n:'Rainbow road',price:12000,fx:'rainbow',d:'Every colour, always moving.',frame:'#ffffff',edge:'#ffffff',bed:'#ffffff',dot:'#ffffff'}];
+ {id:'hearts',n:'Sweetheart',price:3500,st:20,fx:'hearts',d:'Little hearts drifting along a pink track.',frame:'#ff9cc4',edge:'#fff0f6',bed:'#ffe3ef',dot:'#ffffff'},
+ {id:'sakura',n:'Sakura',price:4500,st:40,fx:'sakura',d:'Cherry blossom petals tumbling across.',frame:'#f7c6d6',edge:'#fff5f8',bed:'#fbe6ee',dot:'#ffffff'},
+ {id:'ocean',n:'Ocean waves',price:5000,st:60,fx:'waves',d:'Rolling blue waves under your gems.',frame:'#2f86c9',edge:'#bfe8ff',bed:'#1d5f9e',dot:'#d9f3ff'},
+ {id:'ice',n:'Ice rink',price:5000,st:90,fx:'ice',d:'Polished ice with skate marks and sparkle.',frame:'#cfeeff',edge:'#ffffff',bed:'#e6f7ff',dot:'#ffffff'},
+ {id:'marble',n:'Marble',price:5500,st:120,fx:'marble',d:'White stone with soft grey veins.',frame:'#efeae4',edge:'#ffffff',bed:'#f8f5f1',dot:'#c9bfb4'},
+ {id:'neon',n:'Neon strip',price:6000,st:180,fx:'neon',d:'Dark track with glowing rails.',frame:'rgba(14,10,30,.88)',edge:'#3df5ff',bed:'rgba(0,0,0,.4)',dot:'#ff4fd8'},
+ {id:'carbon',n:'Carbon fibre',price:6500,st:240,fx:'carbon',d:'Race-car weave with a red pinstripe.',frame:'#1c1d22',edge:'#ff3b3b',bed:'#25272e',dot:'#ff6b6b'},
+ {id:'circuit',n:'Circuit board',price:7000,st:300,fx:'circuit',d:'Green board with pulses racing down the traces.',frame:'#0f3d2a',edge:'#5dffa8',bed:'#0b2e20',dot:'#5dffa8'},
+ {id:'galaxy',n:'Star track',price:8000,st:400,fx:'stars',d:'A belt made of twinkling night sky.',frame:'rgba(18,14,52,.9)',edge:'#b8a6ff',bed:'#0b0826',dot:'#d9ccff'},
+ {id:'gold',n:'Gold rail',price:8000,st:500,fx:'gold',d:'Polished gold with a travelling glint.',frame:'#e0ac2a',edge:'#fff1b8',bed:'rgba(110,62,0,.32)',dot:'#fff7d6'},
+ {id:'lava',n:'Lava flow',price:10000,st:650,fx:'lava',d:'Dark basalt with softly glowing magma cracks.',frame:'#2a0f08',edge:'#ff8a2a',bed:'#3a0f05',dot:'#ffb066'},
+ {id:'aurora',n:'Aurora',price:11000,st:850,fx:'aurora',d:'Northern lights rippling green and violet.',frame:'#0c1630',edge:'#7dffd2',bed:'#08112a',dot:'#b9fff0'},
+ {id:'rainbow',n:'Rainbow road',price:12000,st:1200,fx:'rainbow',d:'Every colour, always moving.',frame:'#ffffff',edge:'#ffffff',bed:'#ffffff',dot:'#ffffff'}];
 const beltOf=id=>BELTS.find(k=>k.id===id)||BELTS[0];
 
 /* draws a belt body in any style; used by the game and by the shop previews */
@@ -1143,14 +1144,15 @@ function paintSkin(cv,id,big){const gs=gemsFor(id),r=window.devicePixelRatio||1,
   for(const[rr2,c]of cells){const up=isUp(rr2,c),g=gs[(k++)%gs.length],sp=sprite(g,up,SPS());X.drawImage(sp,ox+(c-1)/2*S-pp,oy+rr2*H3*S-pp,S+2*pp,S*H3+2*pp)}}
 function paintBelt(cv,id){const r=window.devicePixelRatio||1,w=cv.clientWidth||cv.width,h=cv.clientHeight||cv.height;cv.width=w*r;cv.height=h*r;const X=cv.getContext('2d');X.scale(r,r);const BS=beltOf(id);
   beltBody(X,BS,2,2,w-4,h-4,now*30,false);X.fillStyle=BS.dot;for(let x=16;x<w-12;x+=14){X.beginPath();X.arc(x,6,1.3,0,7);X.fill();X.beginPath();X.arc(x,h-6,1.3,0,7);X.fill()}}
-function tagHTML(k,it){return owns(k,it)?(inUse(k,it)?'<span class="pt on">In use</span>':'<span class="pt">Owned</span>'):'<span class="pt">'+GEMI+fmtN(it.price)+'</span>'}
+const starLock=(k,it)=>!owns(k,it)&&(it.st||0)>totalStars();
+function tagHTML(k,it){if(starLock(k,it))return'<span class="pt lk">'+ICONS.lock+STAR(1)+fmtN(it.st)+'</span>';return owns(k,it)?(inUse(k,it)?'<span class="pt on">In use</span>':'<span class="pt">Owned</span>'):'<span class="pt">'+GEMI+fmtN(it.price)+'</span>'}
 function cardHTML(k,it){const cnt=k==='boost'?(it.id==='shield'?prog.shield:prog.boost):0;
   const pv=k==='skin'?'<canvas class="pv" data-sk="'+it.id+'"></canvas>':k==='belt'?'<canvas class="pv bl" data-bl="'+it.id+'"></canvas>':'<span class="bx">'+(it.id==='shield'?ICONS.cal:ICONS.brk)+'</span>';
-  return'<button class="sc wood'+(inUse(k,it)?' on':'')+'" data-a="sel" data-k="'+k+'" data-n="'+it.id+'">'+pv+'<b>'+it.n+(cnt?' <em>×'+cnt+'</em>':'')+'</b>'+tagHTML(k,it)+'</button>'}
+  return'<button class="sc wood'+(inUse(k,it)?' on':'')+(starLock(k,it)?' lk':'')+'" data-a="sel" data-k="'+k+'" data-n="'+it.id+'">'+pv+'<b>'+it.n+(cnt?' <em>×'+cnt+'</em>':'')+'</b>'+tagHTML(k,it)+'</button>'}
 function shop(){shopSel=null;
-  show('<div class="page shopp"><div class="ph"><button class="rb wood" data-a="home" aria-label="Back">'+ICONS.back+'</button><h2>Shop</h2><span class="pill wood wal">'+GEMI+'<span id="swal">'+fmtN(prog.wal||0)+'</span></span></div>'+
+  show('<div class="page shopp"><div class="ph"><button class="rb wood" data-a="home" aria-label="Back">'+ICONS.back+'</button><h2>Shop</h2><div class="sw2"><span class="pill wood wal sst">'+STAR(1)+fmtN(totalStars())+'</span><span class="pill wood wal">'+GEMI+'<span id="swal">'+fmtN(prog.wal||0)+'</span></span></div></div>'+
     '<div class="seg wood two">'+[['skin','Gems'],['belt','Belts']].map(([k,n])=>'<button data-a="tab" data-k="'+k+'"'+(k===shopTab?' class="on"':'')+'>'+n+'</button>').join('')+'</div>'+
-    '<div class="sgrid" id="sgrid"></div><p class="snote">Spending gems never lowers your rank.</p></div>'+
+    '<div class="sgrid" id="sgrid"></div><p class="snote">Some styles also need stars. Stars stay yours after you buy.</p></div>'+
     '<div class="sheet" id="sheet" hidden><button class="sbd" data-a="unsel" aria-label="Close"></button><div class="spanel"><canvas class="big" id="sbig"></canvas><h3 id="sname"></h3><p id="sdesc"></p><button class="btn gold" data-a="buy" id="sbuy"></button><p class="sneed" id="sneed"></p></div></div>','pg');
   shopGrid()}
 function shopGrid(){const g=$('sgrid');if(!g)return;g.className='sgrid'+(shopTab==='boost'?' one':'');g.innerHTML=shopList(shopTab).map(it=>cardHTML(shopTab,it)).join('');
@@ -1162,12 +1164,13 @@ function shopOpen(k,id){const it=shopList(k).find(x=>x.id===id);if(!it)return;sh
   $('sname').textContent=it.n;$('sdesc').textContent=it.d||'';shopBtn()}
 function shopBtn(){if(!shopSel)return;const[k,id]=shopSel,it=shopList(k).find(x=>x.id===id),b=$('sbuy'),need=$('sneed');need.textContent='';
   if(owns(k,it)){b.disabled=inUse(k,it);b.innerHTML=inUse(k,it)?'In use':'Use this'}
+  else if(starLock(k,it)){const t=totalStars();b.disabled=true;b.innerHTML=ICONS.lock+' Unlocks at '+STAR(1)+fmtN(it.st);need.textContent='Earn '+fmtN(it.st-t)+' more stars · you have '+fmtN(t)}
   else{const cnt=k==='boost'?(id==='shield'?prog.shield:prog.boost):0;b.disabled=(prog.wal||0)<it.price;b.innerHTML='Buy '+GEMI+fmtN(it.price);if(b.disabled)need.textContent='You need '+fmtN(it.price-(prog.wal||0))+' more gems';else if(cnt)need.textContent='You have '+cnt}}
-function shopRefresh(){const w=$('swal');if(w)w.textContent=fmtN(prog.wal||0);const g=$('sgrid'),sc=ov.scrollTop;if(g){for(const c of g.querySelectorAll('.sc')){const k=c.dataset.k,it=shopList(k).find(x=>x.id===c.dataset.n);c.classList.toggle('on',inUse(k,it));c.querySelector('.pt').outerHTML=tagHTML(k,it);
+function shopRefresh(){const w=$('swal');if(w)w.textContent=fmtN(prog.wal||0);const g=$('sgrid'),sc=ov.scrollTop;if(g){for(const c of g.querySelectorAll('.sc')){const k=c.dataset.k,it=shopList(k).find(x=>x.id===c.dataset.n);c.classList.toggle('on',inUse(k,it));c.classList.toggle('lk',starLock(k,it));c.querySelector('.pt').outerHTML=tagHTML(k,it);
   if(k==='boost'){const cnt=it.id==='shield'?prog.shield:prog.boost;c.querySelector('b').innerHTML=it.n+(cnt?' <em>×'+cnt+'</em>':'')}}}ov.scrollTop=sc;shopBtn()}
 function buy(){if(!shopSel)return;const[k,id]=shopSel,it=shopList(k).find(x=>x.id===id);if(!it)return;
   if(owns(k,it)){if(k==='skin'){prog.skin=id;useSkin(id)}else prog.beltS=id;save();sfx.swp();shopRefresh();return}
-  if((prog.wal||0)<it.price){sfx.no();shopBtn();return}
+  if(starLock(k,it)||(prog.wal||0)<it.price){sfx.no();shopBtn();return}
   prog.wal-=it.price;if(k==='boost'){if(id==='shield')prog.shield++;else prog.boost++}else{prog.own.push(ownKey(k,id));if(k==='skin'){prog.skin=id;useSkin(id)}else prog.beltS=id}
   save();sfx.gain();const pn=$('sheet').querySelector('.spanel');pn.classList.remove('pop');void pn.offsetWidth;pn.classList.add('pop');shopRefresh()}
 
