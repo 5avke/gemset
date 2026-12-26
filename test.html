@@ -171,7 +171,7 @@ h2{font-size:38px;font-weight:800;margin:0 0 12px;line-height:1}
 .vres{display:flex;align-items:center;justify-content:center;gap:18px;margin:2px 0 10px}.vres div{display:grid;justify-items:center}.vres b{font-size:40px;line-height:1}.vres small{font-size:14px;color:#8d82a3;font-weight:700}.vres span{font-size:28px;color:#b9b0c9}
 .card .btn+.btn{margin-top:10px}
 .card .btn.alt{background:#f1edf7;color:var(--accd);box-shadow:0 5px 0 rgba(50,25,70,.12);font-size:20px}
-#pw button.ready,#vsbar button.ready{box-shadow:0 0 0 4px #ffd23f,0 0 22px 6px rgba(255,210,63,.7),0 6px 0 rgba(50,25,70,.14);animation:gglow 1.4s ease-in-out infinite}@keyframes gglow{50%{box-shadow:0 0 0 4px #ffe680,0 0 30px 10px rgba(255,210,63,.9),0 6px 0 rgba(50,25,70,.14)}}#pw b{display:none!important}#vsbar.full button{animation:none}
+#pw button.ready,#vsbar button.ready{box-shadow:0 0 0 4px #ffd23f,0 0 22px 6px rgba(255,210,63,.7),0 6px 0 rgba(50,25,70,.14);animation:gglow 1.4s ease-in-out infinite}@keyframes gglow{50%{box-shadow:0 0 0 4px #ffe680,0 0 30px 10px rgba(255,210,63,.9),0 6px 0 rgba(50,25,70,.14)}}#vsbar.full button{animation:none}
 .seg.two{grid-template-columns:repeat(2,1fr)}
 .vfr{padding:14px 16px;border-radius:24px;display:grid;gap:10px}.vfh{display:flex;justify-content:space-between;align-items:center;font-size:17px}.vfh span{font-size:13px;opacity:.9}.vfh em{font-style:normal;font-weight:800;letter-spacing:.08em;background:#fff;color:var(--accd);padding:2px 8px;border-radius:8px;margin-left:4px}.vfi{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center}.vfi b{display:block;font-size:16px}.vfi small{font-size:12px;opacity:.85}.vfa{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--accd);display:grid;place-items:center;font-weight:800}.vfi .pt,.vfadd .pt{border:0;min-height:32px;padding:0 14px;border-radius:16px;background:#fff;color:var(--accd);font-weight:800;font-size:14px}.vfr .dim{margin:0;font-size:14px;opacity:.85}.vfadd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.vfadd input{height:44px!important;text-transform:uppercase;letter-spacing:.08em}.vfadd .pt{min-height:44px}.vfadd input{min-width:0;height:36px;border-radius:12px;border:0;padding:0 10px;font:600 16px inherit;font-family:inherit;color:#3c2c55;background:rgba(255,255,255,.92)}
 #frtab{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:20;display:grid;justify-items:center;gap:4px;padding:12px 8px 12px 10px;border:0;border-radius:18px 0 0 18px;background:rgba(255,255,255,.92);color:var(--accd);font:800 12px 'Baloo 2',system-ui,sans-serif;box-shadow:0 8px 24px rgba(50,25,70,.18)}#frtab[hidden]{display:none}#frtab .ico{width:22px;height:22px}#frtab span{writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.04em}
@@ -574,7 +574,7 @@ let W=0,H=0,dpr=1,L={},st='title',lvl=0,score=0,tutDone=false,muted=false,musicO
 let prog={best:0,unl:0,xp:0,stars:{},plays:0,brk:1,brkP:0,dRun:null};
 let board=null,placed=[],belt=[],queue=[],drag=null,parts=[],floats=[],spawnT=0,beltOff=0,combo=0,lastPlace=-9,now=0,cutT=0,hintStep=-1,shake=0,lvlT=0,cutBonus=0;
 let daily=false,noRot=false,pw={swp:1,frz:1},usedN=0,continued=false,mode=null,frzEnd=-1,hintTimer=0,TH=METALS[0],adCb=null,adIv=0,vTier=0,retTo='home',resetArm=false,twT=0,motes=[];
-const GAP=8,FRZ=6,BRK_CELLS=30,BRK_MAX=1;
+const GAP=8,FRZ=6,BRK_CELLS=30,BRK_MAX=3;
 const bg=document.createElement('canvas'),bc=document.createElement('canvas'),pcv=document.createElement('canvas'),pcx=pcv.getContext('2d');
 let CX=ctx,bkArr=null,bkN=0;
 /* settled gems live on their own layer, so a full board costs one image per frame */
@@ -875,7 +875,7 @@ function burst(x,y,col,n,sp){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*
 function pwUI(){const fz=frozen();for(const b of pwEl.querySelectorAll('button')){const k=b.dataset.p,bd=b.querySelector('b');let dis=st!=='play',n;
   if(k==='brk'){n=prog.brk;dis=dis||(!n&&mode!=='brk');b.style.setProperty('--c',n>=BRK_MAX?1:prog.brkP);b.classList.toggle('ready',n>0)}
   else{const on=k==='frz'&&fz;n=pw[k];dis=dis||(!n&&mode!==k)||on;if(k==='frz'&&!on)b.style.setProperty('--c',0)}
-  bd.hidden=true;b.disabled=dis;b.classList.toggle('ready',!!n&&!dis&&mode!==k);b.classList.toggle('on',mode===k||(k==='frz'&&fz))}}
+  bd.textContent=n;bd.hidden=!n;b.disabled=dis;b.classList.toggle('ready',!!n&&!dis&&mode!==k);b.classList.toggle('on',mode===k||(k==='frz'&&fz))}}
 function setMode(k){
   if(st!=='play'||crownRun())return;au();
   if(k==='frz'){if(!pw.frz||frozen())return;pw.frz=0;usedN++;frzEnd=now+FRZ;mode=null;sfx.frz();buzz(20);burst(W/2,L.beltY+L.beltH/2,'#bfe6ff',24,1.4);pwUI();modeHint();return}
