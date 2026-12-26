@@ -33,7 +33,8 @@ public class GemSetNativePlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterContro
         CAPPluginMethod(name: "gcOpen", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "mmFind", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "mmSend", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "mmCancel", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "mmCancel", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "mmActivity", returnType: CAPPluginReturnPromise)
     ]
 
     private var signInCalls: [CAPPluginCall] = []
@@ -203,6 +204,21 @@ public class GemSetNativePlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterContro
                 call.resolve(["ok": true])
             } catch {
                 call.resolve(["ok": false])
+            }
+        }
+    }
+
+    /// How many players searched in this matchmaking group in the last couple of minutes.
+    /// A friend pair shares its own group, so a number above zero means "your friend is waiting for you".
+    @objc func mmActivity(_ call: CAPPluginCall) {
+        let group = call.getInt("group") ?? 1
+        DispatchQueue.main.async {
+            guard GKLocalPlayer.local.isAuthenticated else {
+                call.resolve(["n": 0])
+                return
+            }
+            GKMatchmaker.shared().queryPlayerGroupActivity(group) { n, err in
+                call.resolve(["n": err == nil ? n : 0])
             }
         }
     }
