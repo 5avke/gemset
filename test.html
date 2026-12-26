@@ -1321,7 +1321,7 @@ async function gcLoad(ask){const G=nativeG();if(!G||!G.gcProfile)return;try{if(a
   if(r&&r.ok){gcP={name:r.name||r.alias,photo:r.photo||''};prog.gcName=gcP.name;save();const a=document.querySelector('.top [data-a=prof]');if(a)a.outerHTML=profBtn();if(!$('ov').hidden&&$('ov').querySelector('.profc'))profile()}}catch(e){}}
 const profBtn=()=>'<button class="avb" data-a="prof" aria-label="Your profile">'+avatarHTML('sm')+'</button>';
 function profile(){const G=nativeG(),t=totalStars(),w=prog.vsW||0,l=prog.vsL||0;
-  const who=gcP?'<p class="gcok"><span class="gcd"></span>Signed in with Game Center</p><button class="btn alt" data-a="gcopen">Open Game Center profile</button>'
+  const who=gcP?'<p class="gcok"><span class="gcd"></span>Signed in with Game Center</p><button class="btn alt" data-a="gcopen">Change name or photo</button><p class="dim sm">Opens your Game Center profile. Changes show up here when you come back.</p>'
     :G?'<p class="dim">Sign in with your Apple Game Center account to use your name and photo, keep your spot on the leaderboard and play friends.</p><button class="btn gold" data-a="gcsign">Sign in with Game Center</button>'
     :'<form id="nickf" class="nickf"><input id="nick" maxlength="16" autocomplete="off" placeholder="Pick a name" value="'+esc(prog.nick||'')+'"><button class="pt">Save</button></form><p class="dim sm">On iPhone you sign in with Game Center, your Apple gaming account.</p>';
   show('<div class="card wood profc"><button class="rb wood px" data-a="home" aria-label="Close">'+ICONS.back+'</button>'+avatarHTML('lg')+'<h2>'+esc(playerName())+'</h2><p class="prk">'+rankName(rankOf(prog.xp))+' · Level '+lvN(prog.unl)+'</p>'+
@@ -1342,7 +1342,7 @@ function vault(k){const base=k*CH;
   show('<div class="page"><div class="ph"><button class="rb wood" data-a="vaults" aria-label="Back">'+ICONS.back+'</button><h2 id="vn"></h2><span></span></div><div class="g4">'+tiles+'</div></div>','pg');
   setVal('vn','Level '+(k+1))}
 function settings(from){retTo=from;resetArm=false;
-  show('<div class="card wood"><h2>Settings</h2><button class="btn wood" data-a="mus" id="mb"></button><button class="btn wood" data-a="snd" id="sb"></button><button class="btn wood" data-a="learn">How to play</button>'+(window.GemSetPrivacy?'<button class="btn wood" data-a="privacy">Privacy choices</button>':'')+(from==='home'?'<button class="btn wood" data-a="reset" id="rb">Reset</button>':'')+'<button class="btn gold" data-a="sback">Done</button></div>');
+  show('<div class="card wood"><h2>Settings</h2><button class="btn wood" data-a="mus" id="mb"></button><button class="btn wood" data-a="snd" id="sb"></button><button class="btn wood" data-a="learn">How to play</button>'+(window.GemSetPrivacy?'<button class="btn wood" data-a="privacy">Privacy choices</button>':'')+'<button class="btn gold" data-a="sback">Done</button></div>');
   setVal('sb',muted?'Sound: Off':'Sound: On');setVal('mb',musicOn?'Music: On':'Music: Off')}
 function begin(i,t,dl){hide();st='play';setup(i,t,dl);$('hud').hidden=false;prog.plays++;
   if(t)setHint(0);else if(dl){setHintText('One try. Go!');clearTimeout(hintTimer);hintTimer=setTimeout(()=>{if(st==='play'&&!mode&&!hintEl.classList.contains('warn'))setHintText('')},2500)}else setHintText('')}
@@ -1401,7 +1401,6 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disa
   else if(a==='sback'){if(retTo==='pause'){st='play';pause()}else home()}
   else if(a==='snd'){muted=!muted;save();b.textContent=muted?'Sound: Off':'Sound: On'}
   else if(a==='mus'){musicOn=!musicOn;save();b.textContent=musicOn?'Music: On':'Music: Off';musicOn?music.start():music.stop()}
-  else if(a==='reset'){if(!resetArm){resetArm=true;b.textContent='Tap again to reset';return}prog={best:0,unl:0,xp:0,stars:{},plays:0,brk:1,brkP:0,dRun:null};tutDone=false;save();home()}
 });
 $('pz').addEventListener('click',()=>{au();pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();music.stop()}else auWake()});
