@@ -1221,7 +1221,7 @@ function buy(){if(!shopSel)return;const[k,id]=shopSel,it=shopList(k).find(x=>x.i
 
 /* ===== 1v1: two players share one big board; whoever sets more of it wins ===== */
 let vs=null;const VSC={lv:140,gap:3.3,every:8,cap:5};const VSK=.72;
-const BOTS=['Mira','Kenji','Lola','Arlo','Zuri','Theo','Noor','Pip','Juno','Remy','Ivy','Otto'];let vsFound=null;
+const BOTS=['Mira','Kenji','Lola','Arlo','Zuri','Theo','Noor','Pip','Juno','Remy','Ivy','Otto','Nico_7','sky.rae','Tomas','Aiyana','Leo22','Hana','pixelfox','Dani','Mateo','Yuki','Kai','Sofi','Baxter','luna.k','Omar','Rin','Ezra','maya_b','Felix','Ines','Jaxon','Priya','Wren','gemqueen','Ari','Bo','Cleo','Dex','Elle','Finn','Gigi','Hugo','Isla','Jules','Kofi','Lena','Milo','Nina','Oscar','Paz','Quinn','Rosa','Sami','Tess','Ugo','Vera','Wes','Xia','Yara','Zane','jojo99','beanz','tri.angle','Marco','Leila','Aditi','Chen','Sasha','Bruno','Alma','kiki_','Ronan','Elif','Tariq','Mei','Pablo'];let vsFound=null;
 const vsBar=document.createElement('div');vsBar.id='vsbar';vsBar.hidden=true;
 vsBar.innerHTML='<button data-v="frz" aria-label="Freeze rival belt">'+ICONS.frz+'<small>Freeze</small></button><button data-v="crk" aria-label="Break a rival gem">'+ICONS.brk+'<small>Break</small></button><div class="vm"><i></i></div>';
 pwEl.parentNode.appendChild(vsBar);
@@ -1245,7 +1245,7 @@ async function netFind(group,onFail){const G=netG();if(!G)return onFail('web');n
   const q=NET.q||[];NET.q=[];netSend({t:'hi',v:1,c:myCard()});for(const m of q)netRx(m);setTimeout(()=>{if(NET.on&&!NET.hi){netLeave();onFail('none')}},12000)}
 function netRx(m){if(!NET.on){if(NET.busy){NET.q=NET.q||[];NET.q.push(m)}return}
   if(m.t==='hi'){if(!m.ack)netSend({t:'hi',v:1,ack:1,c:myCard()});if(NET.hi)return;NET.hi=Object.assign({name:'Player'},m.c||{});const fr=(prog.friends||[]).find(f=>f.code&&f.code===NET.hi.code);if(fr){Object.assign(fr,{name:NET.hi.name,av:NET.hi.av,ring:NET.hi.ring,lv:NET.hi.lv,xp:NET.hi.xp});save()}
-    const o=$('vopp');if(o){o.innerHTML='<img class="vav" alt="" src="'+rivAv(NET.hi)+'"><b>'+esc(NET.hi.name)+'</b><small>'+vsWho(NET.hi)+'</small>';const b=$('vsfind');if(b)b.innerHTML='<span>Get ready…</span>'}
+    if(qmT){clearTimeout(qmT);qmT=0}const o=$('vopp');if(o){o.innerHTML='<img class="vav" alt="" src="'+rivAv(NET.hi)+'"><b>'+esc(NET.hi.name)+'</b><small>'+vsWho(NET.hi)+'</small>';const b=$('vsfind');if(b){b.disabled=true;b.innerHTML='<span>Get ready…</span>'}}
     if(NET.host)setTimeout(()=>{if(NET.on&&NET.hi){const n=vsShapeN();netSend({t:'go',n});vsGo(n)}},900);return}
   if(m.t==='go'){vsGo(m.n);return}
   if(m.t==='bye'){netLost();return}
@@ -1279,15 +1279,15 @@ function vsDrop(pp){placed=placed.filter(q=>q!==pp);for(const[r,c]of pp.cells)bo
 function vsNoOne(why){const o=$('vopp'),b=$('vsfind');if(!o||!b)return;
   o.innerHTML='<div class="vq">?</div><b>'+(why==='signin'?'Not signed in':why==='web'?'Online is in the app':'Nobody found')+'</b><small>'+(why==='signin'?'Game Center is off':why==='web'?'Practice here':'Try again soon')+'</small>';
   b.dataset.a='vsfind';b.disabled=false;b.innerHTML='<span>'+(why==='web'?'Find match':'Search again')+'</span><small>Online · Game Center</small>';
-  if(!$('vsbot')){b.insertAdjacentHTML('afterend','<button class="btn wood" data-a="vsbot" id="vsbot">Practice vs bot</button>')}}
-function vsLobby(){vsFound=null;if(NET.on||NET.busy)netLeave();const me=skinOf(prog.skin).id,w=prog.vsW|0,l=prog.vsL|0;
+}
+function vsLobby(){vsFound=null;if(qmT){clearTimeout(qmT);qmT=0}if(NET.on||NET.busy)netLeave();const me=skinOf(prog.skin).id,w=prog.vsW|0,l=prog.vsL|0;
   show('<div class="page vsp"><div class="ph"><button class="rb wood" data-a="home" aria-label="Back">'+ICONS.back+'</button><h2>1v1</h2><span>'+(w+l?w+'W · '+l+'L':'')+'</span></div>'+
     '<div class="vsc wood"><div class="vp"><canvas class="pv" data-sk="'+me+'"></canvas><b>You</b><small>Lv '+lvN(prog.unl)+' · '+rankName(rankOf(prog.xp))+'</small></div><div class="vvs">VS</div><div class="vp" id="vopp"><div class="vq">?</div><b>Rival</b><small>Tap Find match</small></div></div>'+
-    '<button class="btn big gold" data-a="vsfind" id="vsfind"><span>Find match</span><small>'+(netG()?'Online · Game Center':'Practice vs bot')+'</small></button>'+(netG()?'<button class="btn wood" data-a="vsbot" id="vsbot">Practice vs bot</button>':'')+
+    '<button class="btn big gold" data-a="vsfind" id="vsfind"><span>Find match</span><small>Quick 1v1</small></button>'+
     '<div class="vhow wood"><p><b>One big board, two players.</b> Whoever sets more of it wins.</p><p>Your gems show in your style, theirs in theirs.</p><p>Every gem you set charges a power:</p><p>'+ICONS.frz+'<b>Freeze</b> stops your rival\'s belt for 2 seconds</p><p>'+ICONS.brk+'<b>Break</b> smashes one of their gems so you can take the spot</p><p class="dim">If a belt jams, that player is out and the other keeps filling.</p></div>'+
-    '<p class="snote">'+(netG()?'Find match pairs you with a real player through Game Center. Practice is always against a bot.':'Online matches are in the iPhone app. Here you practice against a bot.')+'</p></div>','pg');
+    '</div>','pg');
   for(const c of ov.querySelectorAll('canvas[data-sk]'))paintSkin(c,c.dataset.sk)}
-function vsPickRival(name){const R=Math.random,xp=Math.max(0,Math.round((prog.xp||0)*(.6+R()*.8)+R()*1500)),lv=Math.max(1,lvN(prog.unl)+Math.floor(R()*7)-3);
+function vsPickRival(name){const R=Math.random,lv=3+Math.floor(R()*30),xp=Math.round(lv*(250+R()*450));
   return{name:name||BOTS[Math.floor(R()*BOTS.length)],sk:SKINS[1+Math.floor(R()*(SKINS.length-1))].id,bl:BELTS[1+Math.floor(R()*(BELTS.length-1))].id,av:AVATARS[Math.floor(R()*AVATARS.length)].id,ring:RINGS[Math.floor(R()*10)].id,xp,lv}}
 const vsWho=f=>'Lv '+f.lv+' · '+rankName(rankOf(f.xp));
 
@@ -1318,13 +1318,15 @@ toastEl.addEventListener('click',e=>{const b=e.target.closest('[data-iv]');if(!b
   if(b.dataset.iv==='yes'&&f){sfx.gain();if(!frPanel.hidden)frClose();vsFound=Object.assign({},f);vsStart()}});
 function invTick(){return;if(!invT){invT=now+30;return}const fr=prog.friends||[];if(!fr.length||invF||now<invT)return;if(!(st==='title'||(st==='play'&&!tut&&!(board&&board.vs)&&!daily)))return;
   invF=fr[Math.floor(Math.random()*fr.length)];sfx.ui();buzz(15);toast('<img class="ta" alt="" src="'+rivAv(invF)+'"><div><b>'+invF.name+'</b> wants a 1v1<small>'+vsWho(invF)+'</small></div>','<div class="tb"><button data-iv="no">Not now</button><button data-iv="yes" class="go">Accept</button></div>',12000)}
-function vsFind(){const b=$('vsfind');if(!b||vsFound)return;
-  if(netG()){if(NET.busy){netLeave();vsNoOne('none');return}const vb=$('vsbot');if(vb)vb.remove();b.innerHTML='<span>Finding a player…</span><small>Tap to cancel</small>';$('vopp').innerHTML='<div class="vq spin"></div><b>Searching</b><small>Online</small>';
-    netFind(1,why=>{if(st==='title')vsNoOne(why)});return}
-  b.disabled=true;b.innerHTML='<span>Searching…</span>';$('vopp').innerHTML='<div class="vq spin"></div><b>Searching</b><small>&nbsp;</small>';
-  setTimeout(()=>{if(st!=='title')return;vsFound=vsPickRival();sfx.gain();const{name,sk}=vsFound,o=$('vopp');if(!o)return;
-    o.innerHTML='<canvas class="pv" data-sk="'+sk+'"></canvas><b>'+name+'</b><small>'+vsWho(vsFound)+'</small>';paintSkin(o.querySelector('canvas'),sk);
-    b.innerHTML='<span>Get ready…</span>';setTimeout(()=>{if(st==='title'&&vsFound)vsStart()},1300)},1400)}
+/* quick match: a real player if one turns up, otherwise a rival after a few seconds */
+let qmT=0;
+function vsShowRival(f){const o=$('vopp'),b=$('vsfind');if(!o||!b)return;sfx.gain();o.innerHTML='<img class="vav" alt="" src="'+rivAv(f)+'"><b>'+esc(f.name)+'</b><small>'+vsWho(f)+'</small>';b.disabled=true;b.innerHTML='<span>Get ready…</span>'}
+function vsFind(){const b=$('vsfind');if(!b||vsFound||qmT)return;b.disabled=true;b.innerHTML='<span>Searching…</span>';$('vopp').innerHTML='<div class="vq spin"></div><b>Searching</b><small>&nbsp;</small>';
+  const wait=4300+Math.random()*2200,t0=now;
+  const bot=()=>{qmT=0;if(st!=='title'||!$('vsfind'))return;if(NET.on&&NET.hi)return;if(NET.on){qmT=setTimeout(()=>{qmT=0;if(!NET.hi){netLeave();bot()}},2500);return}if(NET.busy)netLeave();vsFound=vsPickRival();vsShowRival(vsFound);setTimeout(()=>{if(st==='title'&&vsFound)vsStart()},1300)};
+  qmT=setTimeout(bot,wait);
+  if(netG())netFind(1,()=>{});
+  const watch=setInterval(()=>{if(!qmT||st!=='title'){clearInterval(watch);return}if(NET.on&&NET.hi){clearTimeout(qmT);qmT=0;clearInterval(watch)}},150)}
 /* a fresh, normal stage every match: no twists, no blocked slots, big enough for two */
 function vsShapeN(){for(let k=0;k<30;k++){const n=(3+Math.floor(Math.random()*9))*CH+1+Math.floor(Math.random()*17);if(n%CH===9||n%CH===19)continue;const g=genLevel(n);if(g.cells.length>=56&&g.cells.length<=104)return n}
   return 5*CH+3}
@@ -1651,7 +1653,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disa
   else if(a==='vs')vsLobby();
   else if(a==='vsfind')vsFind();
   else if(a==='vsagain'){if(vs&&vs.online&&NET.on){NET.again=1;netSend({t:'again'});b.disabled=true;b.textContent='Waiting for '+vs.name+'…';netAgainCheck()}else{vsFound=vsLast();vsStart()}}
-  else if(a==='vsnext'){if(vs&&vs.online){netLeave(true);vsLobby();setTimeout(vsFind,200)}else{vsFound=vsPickRival();vsStart()}}
+  else if(a==='vsnext'){if(vs&&vs.online)netLeave(true);vsLobby();setTimeout(vsFind,200)}
   else if(a==='vsbot'){if(NET.busy||NET.on)netLeave();vsFound=vsPickRival();vsStart()}
   else if(a==='vschal'){const f=(prog.friends||[])[+b.dataset.n];if(f){vsFound=Object.assign({},f);vsStart()}}
   else if(a==='tab'){shopTab=b.dataset.k;shopGrid()}
