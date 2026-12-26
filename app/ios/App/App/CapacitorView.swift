@@ -21,7 +21,7 @@ class GemSetBridgeViewController: CAPBridgeViewController {
 /// Game Center (daily leaderboard) and the App Store rating prompt.
 /// JavaScript: Capacitor.registerPlugin('GemSetNative')
 @objc(GemSetNativePlugin)
-public class GemSetNativePlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControllerDelegate {
+public class GemSetNativePlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControllerDelegate, GKMatchDelegate {
     public let identifier = "GemSetNativePlugin"
     public let jsName = "GemSetNative"
     public let pluginMethods: [CAPPluginMethod] = [
@@ -30,10 +30,15 @@ public class GemSetNativePlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterContro
         CAPPluginMethod(name: "gcDaily", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "gcProfile", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "gcOpen", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "gcOpen", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "mmFind", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "mmSend", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "mmCancel", returnType: CAPPluginReturnPromise)
     ]
 
     private var signInCalls: [CAPPluginCall] = []
+    private var match: GKMatch?
+    private var findCall: CAPPluginCall?
     private var handlerSet = false
 
     /// Signs the player in to Game Center. Shows Apple's sign-in sheet only if needed.
@@ -135,6 +140,113 @@ public class GemSetNativePlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterContro
 
     public func gameCenterViewControllerDidFinish(_ gameCenterViewController: GKGameCenterViewController) {
         gameCenterViewController.dismiss(animated: true)
+    }
+
+    // MARK: live 1v1 (Game Center real-time matchmaking, no server of our own)
+
+    /// Finds one other player. `group` keeps queues apart: 1 = anyone, a friend pair shares their own number.
+    /// Resolves once both phones are connected: { ok, me, players: [{ id, name }] }.
+    @objc func mmFind(_ call: CAPPluginCall) {
+        let group = call.getInt("group") ?? 1
+        DispatchQueue.main.async {
+            guard GKLocalPlayer.local.isAuthenticated else {
+                call.resolve(["ok": false, "reason": "signin"])
+                return
+            }
+            self.endMatch()
+            let req = GKMatchRequest()
+            req.minPlayers = 2
+            req.maxPlayers = 2
+            req.playerGroup = group
+            self.findCall = call
+            GKMatchmaker.shared().findMatch(for: req) { m, err in
+                DispatchQueue.main.async {
+                    guard self.findCall === call else { m?.disconnect(); return }
+                    guard let m = m, err == nil else {
+                        self.findCall = nil
+                        let cancelled = (err as NSError?)?.code == GKError.Code.cancelled.rawValue
+                        call.resolve(["ok": false, "reason": cancelled ? "cancelled" : "error"])
+                        return
+                    }
+                    self.match = m
+                    m.delegate = self
+                    if m.expectedPlayerCount == 0 { self.finishFind() }
+                }
+            }
+        }
+    }
+
+    private func finishFind() {
+        guard let call = findCall, let m = match else { return }
+        findCall = nil
+        let players = m.players.map { ["id": $0.gamePlayerID, "name": $0.displayName] }
+        call.resolve(["ok": true, "me": GKLocalPlayer.local.gamePlayerID, "players": players])
+    }
+
+    private func endMatch() {
+        match?.delegate = nil
+        match?.disconnect()
+        match = nil
+    }
+
+    /// Sends a small JSON message to the other player.
+    @objc func mmSend(_ call: CAPPluginCall) {
+        let text = call.getString("data") ?? ""
+        let reliable = call.getBool("reliable") ?? true
+        DispatchQueue.main.async {
+            guard let m = self.match, let data = text.data(using: .utf8) else {
+                call.resolve(["ok": false])
+                return
+            }
+            do {
+                try m.sendData(toAllPlayers: data, with: reliable ? .reliable : .unreliable)
+                call.resolve(["ok": true])
+            } catch {
+                call.resolve(["ok": false])
+            }
+        }
+    }
+
+    /// Stops searching and leaves any match.
+    @objc func mmCancel(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            GKMatchmaker.shared().cancel()
+            if let pending = self.findCall {
+                self.findCall = nil
+                pending.resolve(["ok": false, "reason": "cancelled"])
+            }
+            self.endMatch()
+            call.resolve(["ok": true])
+        }
+    }
+
+    public func match(_ match: GKMatch, didReceive data: Data, fromRemotePlayer player: GKPlayer) {
+        let text = String(data: data, encoding: .utf8) ?? ""
+        DispatchQueue.main.async {
+            self.notifyListeners("mmData", data: ["data": text])
+        }
+    }
+
+    public func match(_ match: GKMatch, player: GKPlayer, didChange state: GKPlayerConnectionState) {
+        DispatchQueue.main.async {
+            guard match === self.match else { return }
+            if state == .connected && match.expectedPlayerCount == 0 {
+                self.finishFind()
+            } else if state == .disconnected {
+                if let pending = self.findCall {
+                    self.findCall = nil
+                    pending.resolve(["ok": false, "reason": "error"])
+                }
+                self.notifyListeners("mmState", data: ["state": "disconnected"])
+            }
+        }
+    }
+
+    public func match(_ match: GKMatch, didFailWithError error: Error?) {
+        DispatchQueue.main.async {
+            guard match === self.match else { return }
+            self.notifyListeners("mmState", data: ["state": "failed"])
+        }
     }
 
     /// Asks Apple to show the rating prompt. Apple decides whether it actually appears (at most 3 times a year).

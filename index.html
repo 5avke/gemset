@@ -215,6 +215,9 @@ img.vfa,#toast img.ta{object-fit:cover;background:none;padding:0}
 .top .avb{border-radius:50%}.top .rb.wood .ico{filter:drop-shadow(0 1px 1px rgba(20,8,40,.35))}
 .shopb .plus{display:grid;place-items:center;width:24px;height:24px;margin-left:4px;margin-right:-8px;border-radius:50%;background:#ffd23f;color:#5a3c00;font:900 19px/1 system-ui,sans-serif;text-shadow:none;box-shadow:0 2px 0 #c9970f}
 .shw .ndot{position:absolute;top:-3px;right:-3px;width:14px;height:14px;border-radius:50%;background:#ff4f6e;box-shadow:0 0 0 2.5px #fff;pointer-events:none;animation:npulse 1.8s ease-in-out infinite}@keyframes npulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}@media(prefers-reduced-motion:reduce){.shw .ndot{animation:none}}
+
+#toast .tgem{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;background:#eef7ff}#toast .tgem .gem{width:24px;height:24px}
+.vsp #vsbot{margin-top:8px}.vp img.vav{width:72px;height:72px;margin:0 auto 4px;display:block}
 </style>
 </head>
 <body>
@@ -788,7 +791,7 @@ function place(p,[AR,AC]){
   sfx.place(combo);buzz(12);hud();pwUI();
   if(daily&&prog.dRun){prog.dRun.cur={pct:pct(),score,ms:Math.round((now-lvlT)*1000)};save()}
   if(tut){if(hintStep===0)setHint(1);else if(hintStep===1&&placed.length>=2)setHint(2)}
-  if(board.vs){placed[placed.length-1].own='me';vsCharge(abs.length);if(board.fill.size===board.total)vsEnd();return}
+  if(board.vs){const pp=placed[placed.length-1];pp.own='me';pp.id=(NET.host?'h':'c')+(++NET.uid);if(vs&&vs.online)netSend({t:'pl',id:pp.id,c:pp.cells,g:pp.g.i});vsCharge(abs.length);if(board.fill.size===board.total){if(vs&&vs.online)netEnd();else vsEnd()}return}
   if(board.fill.size===board.total){st='cut';cutT=now;mode=null;frzEnd=-1;cutBonus=tut?0:Math.round((100+fillable()*5+(2-usedN)*80)*(board.boss?2:1));score+=cutBonus;belt=[];setHintText('');pwUI();sfx.win();buzz([20,40,20]);hud();
     if(daily)finishDaily({done:true,ms:Math.round((now-lvlT)*1000),pct:100,score});save()}
 }
@@ -1081,6 +1084,7 @@ function showAd(kind,done){
 /* the daily board switches at midnight UTC, the same moment for everyone */
 function todayKey(o){const d=new Date(Date.now()-(o||0)*864e5);return d.getUTCFullYear()*10000+(d.getUTCMonth()+1)*100+d.getUTCDate()}
 const wantsInterstitial=n=>n>=5&&n%3===0;
+const AD_GEMS=50;function adThanks(){const A=window.GemSetAds;if(A&&A.lastShown===false)return;prog.wal=(prog.wal||0)+AD_GEMS;save();sfx.gain();toast('<span class="tgem">'+GEMI+'</span><div><b>+'+AD_GEMS+' gems</b><small>Thanks for watching</small></div>',null,2200)}
 
 /* daily gem: one try a day, the run is submitted however it ends, and a shared leaderboard ranks the fastest */
 let dbP=null,userP=null,uid=null;
@@ -1156,7 +1160,7 @@ function setVal(id,v){const el=$(id);if(el)el.textContent=v}
 function rankBlock(){return'<div class="rank"><div><b id="rkn"></b><span id="rkx"></span></div><div class="bar"><i id="rkb"></i></div></div>'}
 function fillRank(){setVal('rkn',rankName(rankOf(prog.xp)));setVal('rkx',totalStars()+' stars');const b=$('rkb');if(b)b.style.width=(rankProg(prog.xp)*100)+'%'}
 function home(){
-  vs=null;vsBar.hidden=true;decor();$('hud').hidden=true;setHintText('');resetArm=false;const sk=dRun().streak||0;
+  if(NET.on||NET.busy)netLeave(true);vs=null;vsBar.hidden=true;decor();$('hud').hidden=true;setHintText('');resetArm=false;const sk=dRun().streak||0;
   show('<div class="top"><div class="tl">'+profBtn()+'<div class="pill wood">'+STAR(1)+'<span id="ts"></span></div><span class="shw"><button class="pill wood shopb" data-a="shop" aria-label="Shop">'+GEMI+'<span id="tw"></span><span class="plus">+</span></button>'+custBubble()+'</span></div><button class="rb wood" data-a="settings" aria-label="Settings">'+ICONS.gear+'</button></div>'+
     '<div class="tt"><h1>GemSet</h1></div><div class="hero"></div>'+
     '<div class="bt"><button class="btn big gold" data-a="play"><span>Play</span><small id="pbs"></small></button><div class="tiles">'+
@@ -1222,12 +1226,66 @@ const vsBar=document.createElement('div');vsBar.id='vsbar';vsBar.hidden=true;
 vsBar.innerHTML='<button data-v="frz" aria-label="Freeze rival belt">'+ICONS.frz+'<small>Freeze</small></button><button data-v="crk" aria-label="Break a rival gem">'+ICONS.brk+'<small>Break</small></button><div class="vm"><i></i></div>';
 pwEl.parentNode.appendChild(vsBar);
 vsBar.addEventListener('click',e=>{const b=e.target.closest('button');if(b)vsFire(b.dataset.v)});
-function vsLobby(){vsFound=null;const me=skinOf(prog.skin).id,w=prog.vsW|0,l=prog.vsL|0;
+
+/* ===== online 1v1 over Game Center: two phones talk directly, no server of our own ===== */
+const NET={on:false,busy:false,host:false,me:'',peer:'',hi:null,uid:0,lastBl:0,again:0,oAgain:0,group:1,fr:null,endWait:0};let netL=false;
+function netG(){const G=nativeG();return G&&typeof G.mmFind==='function'?G:null}
+function netInit(){if(netL)return;const G=netG();if(!G||!G.addListener)return;netL=true;
+  try{G.addListener('mmData',e=>{let m;try{m=JSON.parse(e&&e.data)}catch(_){return}if(m&&m.t)netRx(m)});G.addListener('mmState',e=>{if(e&&(e.state==='disconnected'||e.state==='failed'))netLost()})}catch(_){}}
+function netSend(m,unrel){const G=netG();if(!G||!NET.on)return;try{const r=G.mmSend({data:JSON.stringify(m),reliable:!unrel});r&&r.catch&&r.catch(()=>{})}catch(_){}}
+function netLeave(bye){const G=netG();if(bye&&NET.on)netSend({t:'bye'});NET.on=false;NET.busy=false;NET.hi=null;NET.again=NET.oAgain=0;if(G)try{const r=G.mmCancel();r&&r.catch&&r.catch(()=>{})}catch(_){}}
+const myCard=()=>({name:playerName(),av:prog.av||'ruby',ring:prog.ring||'simple',sk:skinOf(prog.skin).id,bl:beltOf(prog.beltS).id,lv:lvN(prog.unl),xp:prog.xp|0,code:myCode()});
+const pairGroup=c=>{const k=[myCode(),c].sort().join('');let h=7;for(const ch of k)h=(h*31+ch.charCodeAt(0))%900000;return 1000+h};
+async function netFind(group,onFail){const G=netG();if(!G)return onFail('web');netInit();NET.busy=true;NET.group=group;
+  const to=setTimeout(()=>{if(NET.busy){NET.busy=false;netLeave();onFail('none')}},group===1?30000:60000);
+  let r;try{r=await G.mmFind({group})}catch(e){r={ok:false,reason:'error'}}clearTimeout(to);
+  if(!NET.busy)return;NET.busy=false;
+  if(!r||!r.ok){if(r&&r.reason==='cancelled')return;return onFail(r&&r.reason==='signin'?'signin':'none')}
+  const o=(r.players||[]).find(x=>x.id!==r.me)||{};NET.on=true;NET.me=r.me||'a';NET.peer=o.id||'b';NET.host=NET.me<NET.peer;NET.hi=null;NET.uid=0;NET.again=NET.oAgain=0;
+  const q=NET.q||[];NET.q=[];netSend({t:'hi',v:1,c:myCard()});for(const m of q)netRx(m);setTimeout(()=>{if(NET.on&&!NET.hi){netLeave();onFail('none')}},12000)}
+function netRx(m){if(!NET.on){if(NET.busy){NET.q=NET.q||[];NET.q.push(m)}return}
+  if(m.t==='hi'){if(!m.ack)netSend({t:'hi',v:1,ack:1,c:myCard()});if(NET.hi)return;NET.hi=Object.assign({name:'Player'},m.c||{});const fr=(prog.friends||[]).find(f=>f.code&&f.code===NET.hi.code);if(fr){Object.assign(fr,{name:NET.hi.name,av:NET.hi.av,ring:NET.hi.ring,lv:NET.hi.lv,xp:NET.hi.xp});save()}
+    const o=$('vopp');if(o){o.innerHTML='<img class="vav" alt="" src="'+rivAv(NET.hi)+'"><b>'+esc(NET.hi.name)+'</b><small>'+vsWho(NET.hi)+'</small>';const b=$('vsfind');if(b)b.innerHTML='<span>Get ready…</span>'}
+    if(NET.host)setTimeout(()=>{if(NET.on&&NET.hi){const n=vsShapeN();netSend({t:'go',n});vsGo(n)}},900);return}
+  if(m.t==='go'){vsGo(m.n);return}
+  if(m.t==='bye'){netLost();return}
+  if(m.t==='again'){NET.oAgain=1;netAgainCheck();return}
+  if(!vs||!board||!board.vs||!vs.online)return;
+  if(m.t==='pl')netOnPlace(m);
+  else if(m.t==='rej'){const pp=placed.find(q=>q.id===m.id);if(pp)vsDrop(pp)}
+  else if(m.t==='rm'){for(const id of m.ids||[]){const pp=placed.find(q=>q.id===id);if(pp)vsSmash(pp)}if(m.brk){shake=6;buzz([30,30,30])}}
+  else if(m.t==='frz'){if(!vs.over){vs.myFrz=Math.max(now,vs.myFrz)+2;sfx.frz();if(drag&&!drag.moved)drag=null}}
+  else if(m.t==='bl'){netBelt(m)}
+  else if(m.t==='jam'){sfx.jam();vs.ob=[];if(m.n>=2)vs.oOut=true;else{vs.oJam=1;vs.oWarn=now+2.4}if(vs.out&&vs.oOut&&NET.host)netEnd()}
+  else if(m.t==='end'){vs.final=[m.c,m.h];vsEnd()}}
+function netLost(){const was=NET.on;netLeave();if(!was)return;
+  if(vs&&board&&board.vs&&vs.online&&!vs.over){vs.left=true;vs.oOut=true;toast('<b>'+esc(vs.name)+'</b> left the match',null,2200);vsEnd();return}
+  const b=document.querySelector('[data-a=vsagain]');if(b){b.disabled=true;b.textContent=(vs?vs.name:'Rival')+' left'}}
+function netOnPlace(m){const cells=m.c||[];if(!cells.length)return;const clash=placed.filter(pp=>pp.cells.some(([r,c])=>cells.some(([x,y])=>x===r&&y===c)));
+  if(clash.length){if(NET.host){netSend({t:'rej',id:m.id});return}for(const pp of clash)vsDrop(pp)}
+  const gs=gemsFor(vs.skin);placed.push({cells,g:gs[(m.g|0)%gs.length],t:now,own:'bot',id:m.id});for(const[r,c]of cells)board.fill.set(K(r,c),1);hud();
+  if(board.fill.size>=board.total)netEnd()}
+function netEnd(){if(!vs||vs.over)return;if(NET.host){vs.final=[vsCount('me'),vsCount('bot')];netSend({t:'end',h:vs.final[0],c:vs.final[1]});vsEnd()}else if(!vs.endWait)vs.endWait=now+2}
+function netBelt(m){const W0=L.beltR-L.beltL,seen=new Set();for(const it of m.p||[]){const[id,cells,gi,fx]=it;seen.add(id);let q=vs.ob.find(x=>x.nid===id);
+    if(!q){q=mkPiece(cells,false);const gs=gemsFor(vs.skin);q.g=gs[(gi|0)%gs.length];q.bs=pieceBs(q);q.nid=id;q.x=L.beltL+fx*W0;vs.ob.push(q)}q.tx=L.beltL+fx*W0}
+  vs.ob=vs.ob.filter(q=>seen.has(q.nid));vs.oFrz=m.f|0}
+function netTick(dt){if(!vs||!vs.online||vs.over)return;if(!vs.oOut&&!vs.oFrz&&now>=vs.frz)vs.off+=speed()*dt;for(const q of vs.ob)if(q.tx!=null)q.x+=(q.tx-q.x)*Math.min(1,dt*9);
+  if(now-NET.lastBl>.22){NET.lastBl=now;const W0=L.beltR-L.beltL;netSend({t:'bl',f:now<vs.myFrz?1:0,p:belt.map(q=>{q.nid=q.nid||(NET.host?'h':'c')+'b'+(++NET.uid);return[q.nid,q.cells,q.g.i,+((q.x-L.beltL)/W0).toFixed(3)]})},true)}
+  if(!NET.host&&vs.endWait&&now>vs.endWait){vs.final=null;vsEnd()}}
+function netAgainCheck(){const b=document.querySelector('[data-a=vsagain]');if(b&&NET.oAgain&&!NET.again)b.textContent='Rematch '+(vs?vs.name:'')+' · they\'re in!';
+  if(NET.again&&NET.oAgain&&NET.host){NET.again=NET.oAgain=0;const n=vsShapeN();netSend({t:'go',n});vsGo(n)}}
+function vsGo(n){if(!NET.hi)return;NET.again=NET.oAgain=0;vsFound=Object.assign({sk:'classic',bl:'glass'},NET.hi);vsStart(n,true)}
+function vsDrop(pp){placed=placed.filter(q=>q!==pp);for(const[r,c]of pp.cells)board.fill.delete(K(r,c));hud()}
+function vsNoOne(why){const o=$('vopp'),b=$('vsfind');if(!o||!b)return;
+  o.innerHTML='<div class="vq">?</div><b>'+(why==='signin'?'Not signed in':why==='web'?'Online is in the app':'Nobody found')+'</b><small>'+(why==='signin'?'Game Center is off':why==='web'?'Practice here':'Try again soon')+'</small>';
+  b.dataset.a='vsfind';b.disabled=false;b.innerHTML='<span>'+(why==='web'?'Find match':'Search again')+'</span><small>Online · Game Center</small>';
+  if(!$('vsbot')){b.insertAdjacentHTML('afterend','<button class="btn wood" data-a="vsbot" id="vsbot">Practice vs bot</button>')}}
+function vsLobby(){vsFound=null;if(NET.on||NET.busy)netLeave();const me=skinOf(prog.skin).id,w=prog.vsW|0,l=prog.vsL|0;
   show('<div class="page vsp"><div class="ph"><button class="rb wood" data-a="home" aria-label="Back">'+ICONS.back+'</button><h2>1v1</h2><span>'+(w+l?w+'W · '+l+'L':'')+'</span></div>'+
     '<div class="vsc wood"><div class="vp"><canvas class="pv" data-sk="'+me+'"></canvas><b>You</b><small>Lv '+lvN(prog.unl)+' · '+rankName(rankOf(prog.xp))+'</small></div><div class="vvs">VS</div><div class="vp" id="vopp"><div class="vq">?</div><b>Rival</b><small>Tap Find match</small></div></div>'+
-    '<button class="btn big gold" data-a="vsfind" id="vsfind"><span>Find match</span><small>Practice vs bot</small></button>'+
+    '<button class="btn big gold" data-a="vsfind" id="vsfind"><span>Find match</span><small>'+(netG()?'Online · Game Center':'Practice vs bot')+'</small></button>'+(netG()?'<button class="btn wood" data-a="vsbot" id="vsbot">Practice vs bot</button>':'')+
     '<div class="vhow wood"><p><b>One big board, two players.</b> Whoever sets more of it wins.</p><p>Your gems show in your style, theirs in theirs.</p><p>Every gem you set charges a power:</p><p>'+ICONS.frz+'<b>Freeze</b> stops your rival\'s belt for 2 seconds</p><p>'+ICONS.brk+'<b>Break</b> smashes one of their gems so you can take the spot</p><p class="dim">If a belt jams, that player is out and the other keeps filling.</p></div>'+
-    '<p class="snote">Practice against a bot for now. Live online matches come in a later update.</p></div>','pg');
+    '<p class="snote">'+(netG()?'Find match pairs you with a real player through Game Center. Practice is always against a bot.':'Online matches are in the iPhone app. Here you practice against a bot.')+'</p></div>','pg');
   for(const c of ov.querySelectorAll('canvas[data-sk]'))paintSkin(c,c.dataset.sk)}
 function vsPickRival(name){const R=Math.random,xp=Math.max(0,Math.round((prog.xp||0)*(.6+R()*.8)+R()*1500)),lv=Math.max(1,lvN(prog.unl)+Math.floor(R()*7)-3);
   return{name:name||BOTS[Math.floor(R()*BOTS.length)],sk:SKINS[1+Math.floor(R()*(SKINS.length-1))].id,bl:BELTS[1+Math.floor(R()*(BELTS.length-1))].id,av:AVATARS[Math.floor(R()*AVATARS.length)].id,ring:RINGS[Math.floor(R()*10)].id,xp,lv}}
@@ -1237,35 +1295,43 @@ const vsWho=f=>'Lv '+f.lv+' · '+rankName(rankOf(f.xp));
 function myCode(){if(!prog.code){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=A[Math.floor(Math.random()*A.length)];prog.code=c;save()}return prog.code}
 function vsFriendsHTML(){const fr=prog.friends||[];
   return'<div class="vfr"><div class="vfh"><b>Friends</b><button class="vfx" data-fx="close" aria-label="Close">×</button></div><p class="vfc">Your code <em>'+myCode()+'</em><small>Share it so friends can add you</small></p>'+
-    (fr.length?fr.map((f,i)=>'<div class="vfi"><img class="vfa" alt="" src="'+rivAv(f)+'"><div><b>'+f.name+'</b><small>'+vsWho(f)+'</small></div><button class="pt" data-fx="chal" data-n="'+i+'">Challenge</button></div>').join(''):'<p class="dim">No friends yet. Add one with their code.</p>')+
+    (fr.length?fr.map((f,i)=>'<div class="vfi"><img class="vfa" alt="" src="'+rivAv({name:f.name||f.code,av:f.av,ring:f.ring})+'"><div><b>'+esc(f.name||f.code)+'</b><small>'+(f.name?vsWho({lv:f.lv||1,xp:f.xp||0}):'Not played yet')+'</small></div><button class="pt" data-fx="chal" data-n="'+i+'">Challenge</button></div>').join(''):'<p class="dim">No friends yet. Add one with their code.</p>')+'<p class="dim sm">To play a friend, you both tap Challenge on each other within a minute.</p>'+
     '<form class="vfadd" id="vfadd"><input id="vfcode" maxlength="6" placeholder="Friend code" autocomplete="off" autocapitalize="characters"><button class="pt">Add</button></form></div>'}
-document.addEventListener('submit',e=>{if(e.target.id!=='vfadd')return;e.preventDefault();const c=$('vfcode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''),n=BOTS[[...c].reduce((a,ch)=>(a*31+ch.charCodeAt(0))%9973,7)%BOTS.length];
-  if(c.length<4||c===myCode()){sfx.no();return}prog.friends=prog.friends||[];if(prog.friends.some(f=>f.code===c)){sfx.no();return}const f=vsPickRival(n);f.code=c;prog.friends.push(f);save();sfx.gain();frOpen();if(invT>now+25)invT=now+18});
+document.addEventListener('submit',e=>{if(e.target.id!=='vfadd')return;e.preventDefault();const c=$('vfcode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(c.length<4||c===myCode()){sfx.no();return}prog.friends=prog.friends||[];if(prog.friends.some(f=>f.code===c)){sfx.no();return}prog.friends.push({code:c});save();sfx.gain();frOpen()});
 const frTab=document.createElement('button'),frPanel=document.createElement('div');frTab.id='frtab';frTab.innerHTML=ICONS.swp+'<span>Friends</span>';frPanel.id='frpanel';frPanel.hidden=true;
 document.body.appendChild(frTab);document.body.appendChild(frPanel);
 function frOpen(){frPanel.innerHTML=vsFriendsHTML();frPanel.hidden=false;requestAnimationFrame(()=>frPanel.classList.add('in'))}
 function frClose(){frPanel.classList.remove('in');setTimeout(()=>{if(!frPanel.classList.contains('in'))frPanel.hidden=true},250)}
 frTab.addEventListener('click',()=>{sfx.ui();frPanel.hidden?frOpen():frClose()});
 frPanel.addEventListener('click',e=>{const b=e.target.closest('[data-fx]');if(!b)return;if(b.dataset.fx==='close')return frClose();
-  if(b.dataset.fx==='chal'){const f=(prog.friends||[])[+b.dataset.n];if(!f)return;b.disabled=true;b.textContent='Invited…';setTimeout(()=>{frClose();toast('<b>'+f.name+'</b> accepted!',null,1600);vsFound=Object.assign({},f);vsStart()},1200)}});
+  if(b.dataset.fx==='chal'){const f=(prog.friends||[])[+b.dataset.n];if(!f)return;const nm=esc(f.name||f.code);
+    if(!netG()){toast('<div><b>Friend matches are in the iPhone app</b><small>Practice against a bot here instead</small></div>',null,2600);return}
+    if(NET.busy||NET.on)netLeave();frClose();toast('<div><b>Waiting for '+nm+'…</b><small>Ask them to tap Challenge on you</small></div>','<div class="tb"><button data-iv="stop">Cancel</button></div>',60000);
+    netFind(pairGroup(f.code),why=>{toast('<div><b>'+nm+' didn\'t join</b><small>'+(why==='signin'?'Sign in to Game Center first':'Try again together')+'</small></div>',null,2600)});
+    const wait=setInterval(()=>{if(!NET.busy){clearInterval(wait);if(NET.on){toastEl.classList.remove('in');setTimeout(()=>toastEl.hidden=true,200)}}},300)}});
 function frSync(){const show=st==='title'&&!!$('ov')&&!ov.hidden&&!!ov.querySelector('.tt');frTab.hidden=!show;if(!show&&!frPanel.hidden)frClose()}
 /* invites: a friend asks for a 1v1; accept and the match starts straight away (simulated until online play) */
 const toastEl=document.createElement('div');toastEl.id='toast';toastEl.hidden=true;document.body.appendChild(toastEl);let toastT=null,invT=0,invF=null;
 function toast(html,acts,ms){clearTimeout(toastT);toastEl.innerHTML='<div class="tm">'+html+'</div>'+(acts||'');toastEl.hidden=false;toastEl.classList.remove('in');void toastEl.offsetWidth;toastEl.classList.add('in');toastT=setTimeout(()=>{toastEl.classList.remove('in');setTimeout(()=>toastEl.hidden=true,250);invF=null},ms||10000)}
-toastEl.addEventListener('click',e=>{const b=e.target.closest('[data-iv]');if(!b)return;const f=invF;clearTimeout(toastT);toastEl.classList.remove('in');setTimeout(()=>toastEl.hidden=true,200);invF=null;invT=now+70+Math.random()*60;
+toastEl.addEventListener('click',e=>{const b=e.target.closest('[data-iv]');if(!b)return;if(b.dataset.iv==='stop'){netLeave();toastEl.classList.remove('in');setTimeout(()=>toastEl.hidden=true,200);return}const f=invF;clearTimeout(toastT);toastEl.classList.remove('in');setTimeout(()=>toastEl.hidden=true,200);invF=null;invT=now+70+Math.random()*60;
   if(b.dataset.iv==='yes'&&f){sfx.gain();if(!frPanel.hidden)frClose();vsFound=Object.assign({},f);vsStart()}});
-function invTick(){if(!invT){invT=now+30;return}const fr=prog.friends||[];if(!fr.length||invF||now<invT)return;if(!(st==='title'||(st==='play'&&!tut&&!(board&&board.vs)&&!daily)))return;
+function invTick(){return;if(!invT){invT=now+30;return}const fr=prog.friends||[];if(!fr.length||invF||now<invT)return;if(!(st==='title'||(st==='play'&&!tut&&!(board&&board.vs)&&!daily)))return;
   invF=fr[Math.floor(Math.random()*fr.length)];sfx.ui();buzz(15);toast('<img class="ta" alt="" src="'+rivAv(invF)+'"><div><b>'+invF.name+'</b> wants a 1v1<small>'+vsWho(invF)+'</small></div>','<div class="tb"><button data-iv="no">Not now</button><button data-iv="yes" class="go">Accept</button></div>',12000)}
-function vsFind(){const b=$('vsfind');if(!b||vsFound)return;b.disabled=true;b.innerHTML='<span>Searching…</span>';$('vopp').innerHTML='<div class="vq spin"></div><b>Searching</b><small>&nbsp;</small>';
+function vsFind(){const b=$('vsfind');if(!b||vsFound)return;
+  if(netG()){if(NET.busy){netLeave();vsNoOne('none');return}const vb=$('vsbot');if(vb)vb.remove();b.innerHTML='<span>Finding a player…</span><small>Tap to cancel</small>';$('vopp').innerHTML='<div class="vq spin"></div><b>Searching</b><small>Online</small>';
+    netFind(1,why=>{if(st==='title')vsNoOne(why)});return}
+  b.disabled=true;b.innerHTML='<span>Searching…</span>';$('vopp').innerHTML='<div class="vq spin"></div><b>Searching</b><small>&nbsp;</small>';
   setTimeout(()=>{if(st!=='title')return;vsFound=vsPickRival();sfx.gain();const{name,sk}=vsFound,o=$('vopp');if(!o)return;
     o.innerHTML='<canvas class="pv" data-sk="'+sk+'"></canvas><b>'+name+'</b><small>'+vsWho(vsFound)+'</small>';paintSkin(o.querySelector('canvas'),sk);
     b.innerHTML='<span>Get ready…</span>';setTimeout(()=>{if(st==='title'&&vsFound)vsStart()},1300)},1400)}
 /* a fresh, normal stage every match: no twists, no blocked slots, big enough for two */
-function vsShape(){for(let k=0;k<30;k++){const n=(3+Math.floor(Math.random()*9))*CH+1+Math.floor(Math.random()*17);if(n%CH===9||n%CH===19)continue;const g=genLevel(n);if(g.cells.length>=56&&g.cells.length<=104)return g.cells}
-  return genLevel(5*CH+3).cells}
-function vsStart(){begin(VSC.lv,false);const cells=vsShape();
+function vsShapeN(){for(let k=0;k<30;k++){const n=(3+Math.floor(Math.random()*9))*CH+1+Math.floor(Math.random()*17);if(n%CH===9||n%CH===19)continue;const g=genLevel(n);if(g.cells.length>=56&&g.cells.length<=104)return n}
+  return 5*CH+3}
+function vsShape(){return genLevel(vsShapeN()).cells}
+function vsStart(n,online){begin(VSC.lv,false);const cells=n?genLevel(n).cells:vsShape();
   board=mkBoard(cells,null,'1v1');board.vs=true;noRot=false;mode=null;
-  const F=vsFound||vsPickRival();vs={name:F.name,av:F.av,ring:F.ring,skin:F.sk,bl:F.bl||'neon',lv:F.lv||1,xp:F.xp||0,frz:0,myFrz:0,ch:0,meter:0,oCh:0,oMeter:0,oNext:now+10,nextT:now+2.6,oSpawn:.6,ob:[],off:0,out:false,oOut:false,over:false};
+  const F=vsFound||vsPickRival();vs={name:F.name,av:F.av,ring:F.ring,skin:F.sk,bl:F.bl||'neon',lv:F.lv||1,xp:F.xp||0,frz:0,myFrz:0,ch:0,meter:0,oCh:0,oMeter:0,oNext:now+10,nextT:now+2.6,oSpawn:.6,ob:[],off:0,out:false,oOut:false,over:false,online:!!(online&&NET.on)};if(!vs.online&&NET.on)netLeave();
   placed=[];belt=[];queue=[];spawnT=.8;layout();pwEl.hidden=true;vsBar.hidden=false;vsUI();hud();setHintText('')}
 const vsLast=()=>vs?{name:vs.name,av:vs.av,ring:vs.ring,sk:vs.skin,bl:vs.bl,lv:vs.lv,xp:vs.xp}:vsFound;
 const vsCount=w=>{let n=0;for(const pp of placed)if(pp.own===w)n+=pp.cells.length;return n};
@@ -1274,8 +1340,8 @@ function vsUI(){if(!vs)return;const ok=vs.ch>0&&st==='play'&&!vs.out;for(const b
 function vsCharge(n){if(!vs||vs.ch)return;vs.meter+=n;if(vs.meter>=VSC.every){vs.meter=0;vs.ch=1;sfx.gain()}vsUI()}
 function vsSmash(pp){const{s,bx,by}=L;placed=placed.filter(q=>q!==pp);{const[fx,fy]=centerOf(pp.cells);floats.push({x:fx,y:fy,t:now,txt:'Smash!',col:'#ffe08a'})}for(const[r,c]of pp.cells){board.fill.delete(K(r,c));const[x,y]=cen(r,c);burst(bx+x*s,by+y*s,pp.g.base,7,1.3)}sfx.brk();hud()}
 function vsFire(k){if(!vs||st!=='play'||vs.out||vs.ch<1)return;
-  if(k==='frz'){vs.ch--;vs.frz=Math.max(now,vs.frz)+2;sfx.frz()}
-  else{const theirs=placed.filter(pp=>pp.own==='bot');if(!theirs.length){sfx.no();return}vs.ch--;vsSmash(theirs[Math.floor(Math.random()*theirs.length)]);shake=4}
+  if(k==='frz'){vs.ch--;vs.frz=Math.max(now,vs.frz)+2;sfx.frz();if(vs.online)netSend({t:'frz'})}
+  else{const theirs=placed.filter(pp=>pp.own==='bot');if(!theirs.length){sfx.no();return}vs.ch--;const t=theirs[Math.floor(Math.random()*theirs.length)];if(vs.online)netSend({t:'rm',ids:[t.id],brk:1});vsSmash(t);shake=4}
   vsUI()}
 /* the rival takes a small gem that fits somewhere in the open slots */
 function vsBotPiece(){const open=board.cells.filter(([r,c])=>!board.fill.has(K(r,c)));if(!open.length)return null;
@@ -1285,7 +1351,7 @@ function vsBotPiece(){const open=board.cells.filter(([r,c])=>!board.fill.has(K(r
 /* where a shape fits on the shared board (any turn), or null */
 function vsFit(cells0){let cells=cells0;const opts=[];for(let k=0;k<6;k++){for(const[er,ec]of board.cells){if(board.fill.has(K(er,ec)))continue;for(const[pr,pc]of cells){const AR=er-pr,AC=ec-pc;if(((AR+AC)%2+2)%2)continue;if(validAt({cells},AR,AC))opts.push(cells.map(([r,c])=>[r+AR,c+AC]))}}cells=rotCells(cells)}
   return opts.length?opts[Math.floor(Math.random()*opts.length)]:null}
-function vsTick(dt){if(!vs||vs.over)return;const fast=vs.out?.35:1;dt=dt||.016;
+function vsTick(dt){if(!vs||vs.over)return;const fast=vs.out?.35:1;dt=dt||.016;if(vs.online){netTick(dt);return}
   /* the rival's belt runs exactly like yours: same speed, same spacing, same jam rule */
   if(!vs.oOut&&now>=vs.frz){const v=speed();vs.off+=v*dt;
     for(let i=0;i<vs.ob.length;i++){const q=vs.ob[i],pr=vs.ob[i-1],min=pr?pr.x+pr.wU*pr.bs+GAP:L.beltL+4;q.x=q.x>min?Math.max(min,q.x-v*dt):min}
@@ -1301,10 +1367,10 @@ function vsTick(dt){if(!vs||vs.over)return;const fast=vs.out?.35:1;dt=dt||.016;
   if(!vs.out&&!vs.oOut&&now>=vs.frz&&vs.oCh>0&&now>=vs.oNext){vs.oCh--;vs.oNext=now+7+Math.random()*7;const mine=placed.filter(pp=>pp.own==='me');
     if(Math.random()<.5||!mine.length){vs.myFrz=Math.max(now,vs.myFrz)+2;sfx.frz();if(drag&&!drag.moved)drag=null}
     else{vsSmash(mine[Math.floor(Math.random()*mine.length)]);shake=6;buzz([30,30,30])}}}
-function vsHalve(who){const mine=placed.filter(pp=>pp.own===who);for(let i=mine.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[mine[i],mine[j]]=[mine[j],mine[i]]}for(const pp of mine.slice(0,Math.ceil(mine.length/2)))vsSmash(pp)}
+function vsHalve(who){const mine=placed.filter(pp=>pp.own===who);for(let i=mine.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[mine[i],mine[j]]=[mine[j],mine[i]]}const gone=mine.slice(0,Math.ceil(mine.length/2));if(vs&&vs.online&&who==='me')netSend({t:'rm',ids:gone.map(pp=>pp.id)});for(const pp of gone)vsSmash(pp)}
 function vsOut(){if(!vs||vs.out)return;drag=null;sfx.jam();buzz([60,40,60]);shake=10;
-  if(!vs.myJam){vs.myJam=1;vsHalve('me');belt=[];spawnT=.4;vs.myWarn=now+2.4;vsUI();return}
-  vs.out=true;belt=[];vsUI();if(vs.oOut)vsEnd()}
+  if(!vs.myJam){vs.myJam=1;if(vs.online)netSend({t:'jam',n:1});vsHalve('me');belt=[];spawnT=.4;vs.myWarn=now+2.4;vsUI();return}
+  vs.out=true;belt=[];vsUI();if(vs.online){netSend({t:'jam',n:2});if(vs.oOut)netEnd();return}if(vs.oOut)vsEnd()}
 function vsPaint(b){}
 function vsNamePill(x,y){ctx.save();ctx.font='800 14px "Baloo 2",system-ui,sans-serif';const lv='  Lv '+vs.lv,w=ctx.measureText(vs.name+lv).width+48;ctx.fillStyle='rgba(255,255,255,.96)';ctx.shadowColor='rgba(40,20,60,.2)';ctx.shadowBlur=8;rr(ctx,x,y,w,26,13);ctx.fill();ctx.shadowBlur=0;
   if(!vs.img){vs.img=new Image();vs.img.src=rivAv(vs)}if(vs.img.complete&&vs.img.naturalWidth)ctx.drawImage(vs.img,x+2,y-3,32,32);ctx.fillStyle=TH.accd;ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(vs.name,x+38,y+14);ctx.globalAlpha=.55;ctx.fillText(lv,x+38+ctx.measureText(vs.name).width,y+14);ctx.restore()}
@@ -1315,7 +1381,7 @@ function vsDraw(){if(!vs||!board||!board.vs)return;
   const BS=beltOf(vs.bl),y=L.beltY,h=L.beltH;beltBody(ctx,BS,12,y-12,W-24,h+24,vs.off,false);
   const sp=22,o=vs.off%sp;ctx.fillStyle=BS.dot;for(let x=L.beltL-o;x<L.beltR+sp;x+=sp){if(x<26||x>W-26)continue;ctx.beginPath();ctx.arc(x,y+h+5,2,0,7);ctx.fill();ctx.beginPath();ctx.arc(x,y-5,2,0,7);ctx.fill()}
   ctx.save();rr(ctx,22,y-2,W-44,h+4,24);ctx.clip();for(const q of vs.ob){const[ox,oy]=beltOrigin(q);shadowPiece(q,ox+2,oy+5,q.bs,.5);drawPiece(q,ox,oy,q.bs)}ctx.restore();
-  if(vs.oOut)beltLabel('Jammed — out',true);else if(now<(vs.oWarn||0))beltLabel('Jammed! Lost half',true);else if(now<vs.frz)beltLabel('Frozen '+Math.ceil(vs.frz-now));
+  if(vs.oOut)beltLabel('Jammed — out',true);else if(now<(vs.oWarn||0))beltLabel('Jammed! Lost half',true);else if(now<vs.frz)beltLabel('Frozen '+Math.ceil(vs.frz-now));else if(vs.online&&vs.oFrz)beltLabel('Frozen');
   ctx.restore();
   vsNamePill(ex+14,ey+(L.beltH+24)*VSK-40)}
 /* ice + a clear pill label across a belt (drawn in that belt's own coordinates) */
@@ -1324,14 +1390,14 @@ function beltLabel(txt,dark){const{beltY:y,beltH:h}=L;ctx.save();ctx.globalAlpha
   ctx.fillStyle=dark?'#7a2a4a':'#3f9bd0';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText((dark?'':'❄ ')+txt,W/2,y+h/2+1);ctx.restore()}
 function vsBeltIce(){if(!vs||!board||!board.vs)return;if(vs.out)beltLabel('Jammed — out',true);else if(now<(vs.myWarn||0))beltLabel('Jammed! Lost half · last chance',true);else if(now<vs.myFrz)beltLabel('Frozen '+Math.ceil(vs.myFrz-now))}
 function vsEnd(){if(!vs||vs.over)return;vs.over=true;st='over';mode=null;belt=[];setHintText('');vsBar.hidden=true;
-  const me=vsCount('me'),op=vsCount('bot'),win=me>op,tie=me===op,prize=win?300:tie?150:60,xpG=me*10+(win?250:tie?100:0),r0=rankOf(prog.xp);prog.wal=(prog.wal||0)+prize;prog.xp+=xpG;const up=rankOf(prog.xp)>r0;prog.vsW=(prog.vsW||0)+(win?1:0);prog.vsL=(prog.vsL||0)+(win||tie?0:1);save();
+  const me=vs.final?vs.final[0]:vsCount('me'),op=vs.final?vs.final[1]:vsCount('bot'),win=me>op||(!!vs.left&&me>=op),tie=me===op,prize=win?300:tie?150:60,xpG=me*10+(win?250:tie?100:0),r0=rankOf(prog.xp);prog.wal=(prog.wal||0)+prize;prog.xp+=xpG;const up=rankOf(prog.xp)>r0;prog.vsW=(prog.vsW||0)+(win?1:0);prog.vsL=(prog.vsL||0)+(win||tie?0:1);save();
   if(win){sfx.win();buzz([20,40,20])}else sfx.jam();
   const sh=me+op?Math.round(me/(me+op)*100):50,col=(nm,n,img,w,who)=>'<div class="vcol'+(w?' win':'')+'">'+(w?'<span class="vcr">'+ICONS.crown+'</span>':'')+'<img class="vav" alt="" src="'+img+'"><b>'+n+'</b><small>'+nm+'</small><em>'+who+'</em></div>';
-  show('<div class="card wood vend"><div class="vban '+(win?'w':tie?'t':'l')+'">'+(win?'Victory!':tie?'It\'s a tie':'Defeat')+'</div><p class="vsub">'+(win?'You set more of the board':tie?'Dead even':vs.name+' set more of the board')+'</p>'+
+  show('<div class="card wood vend"><div class="vban '+(win?'w':tie?'t':'l')+'">'+(win?'Victory!':tie?'It\'s a tie':'Defeat')+'</div><p class="vsub">'+(vs.left?vs.name+' left the match':win?'You set more of the board':tie?'Dead even':vs.name+' set more of the board')+'</p>'+
     '<div class="vcols">'+col(playerName(),me,avatarURL(prog.av||'ruby',prog.ring||'simple',160),win,'Lv '+lvN(prog.unl))+'<div class="vdv">vs</div>'+col(vs.name,op,rivAv(vs),!win&&!tie,'Lv '+vs.lv)+'</div>'+
     '<div class="vbar"><i style="width:'+sh+'%"></i><span>'+sh+'%</span><span>'+(100-sh)+'%</span></div>'+
     '<div class="vrew"><span>'+GEMI+'+'+prize+'</span><span>'+ICONS.crown+'+'+xpG+' XP</span></div>'+(up?'<p class="vup">Ranked up to '+rankName(rankOf(prog.xp))+'!</p>':'')+
-    '<button class="btn gold" data-a="vsnext">Next match</button><button class="btn alt" data-a="vsagain">Rematch '+vs.name+'</button><div class="row"><button class="rb wood" data-a="home" aria-label="Home">'+ICONS.home+'</button></div></div>');
+    '<button class="btn gold" data-a="vsnext">Next match</button><button class="btn alt" data-a="vsagain"'+(vs.left?' disabled':'')+'>'+(vs.left?esc(vs.name)+' left':'Rematch '+esc(vs.name))+'</button><div class="row"><button class="rb wood" data-a="home" aria-label="Home">'+ICONS.home+'</button></div></div>');
 }
 
 /* ===== avatars & rings: GemSet's own profile art, painted once and cached ===== */
@@ -1584,8 +1650,9 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disa
   else if(a==='shop')shop();
   else if(a==='vs')vsLobby();
   else if(a==='vsfind')vsFind();
-  else if(a==='vsagain'){vsFound=vs?{name:vs.name,sk:vs.skin,bl:vs.bl,xp:vs.xp,lv:vs.lv}:vsPickRival();vsStart()}
-  else if(a==='vsnext'){vsFound=vsPickRival();vsStart()}
+  else if(a==='vsagain'){if(vs&&vs.online&&NET.on){NET.again=1;netSend({t:'again'});b.disabled=true;b.textContent='Waiting for '+vs.name+'…';netAgainCheck()}else{vsFound=vsLast();vsStart()}}
+  else if(a==='vsnext'){if(vs&&vs.online){netLeave(true);vsLobby();setTimeout(vsFind,200)}else{vsFound=vsPickRival();vsStart()}}
+  else if(a==='vsbot'){if(NET.busy||NET.on)netLeave();vsFound=vsPickRival();vsStart()}
   else if(a==='vschal'){const f=(prog.friends||[])[+b.dataset.n];if(f){vsFound=Object.assign({},f);vsStart()}}
   else if(a==='tab'){shopTab=b.dataset.k;shopGrid()}
   else if(a==='sel')shopOpen(b.dataset.k,b.dataset.n);
@@ -1598,7 +1665,7 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disa
   else if(a==='dshare')shareDaily();
   else if(a==='dplay'){if(canTry())startDaily();else showAd('daily',ok=>{if(ok){dRun().extra++;save();startDaily()}else dailyPage()})}
   else if(a==='dquit'){const p=pct();abandonDaily();dailyPage(p+'%')}
-  else if(a==='next'){const n=lvl+1;if(wantsInterstitial(n))showAd('interstitial',()=>begin(n,false));else begin(n,false)}
+  else if(a==='next'){const n=lvl+1;if(wantsInterstitial(n))showAd('interstitial',()=>{begin(n,false);adThanks()});else begin(n,false)}
   else if(a==='again'){if(board&&board.vs){vsFound=vsLast();vsStart()}else begin(lvl,false)}
   else if(a==='retry'){if(board&&board.vs){vsFound=vsLast();vsStart()}else begin(lvl,tut,false)}
   else if(a==='cont')showAd('rewarded',ok=>{if(!ok){gameOver();return}hide();continued=true;belt=[];spawnT=1.2;pw.frz=1;st='play';setHintText('');pwUI()});

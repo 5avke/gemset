@@ -46,12 +46,14 @@
     /* resolves true when the player should get the reward (or may continue after an ad break) */
     show: function (kind) {
       return new Promise(function (resolve) {
+        if (kind === 'interstitial') window.GemSetAds.lastShown = false;
         if (!ready || !A) { resolve(kind !== 'interstitial'); return; }
         if (kind === 'interstitial') {
           if (!loaded.interstitial) { resolve(true); return; }
           loaded.interstitial = false;
+          window.GemSetAds.lastShown = true;
           var h = A.addListener('interstitialAdDismissed', function () { h.then(function (x) { x.remove(); }); load('interstitial'); resolve(true); });
-          A.showInterstitial().catch(function () { h.then(function (x) { x.remove(); }); load('interstitial'); resolve(true); });
+          A.showInterstitial().catch(function () { window.GemSetAds.lastShown = false; h.then(function (x) { x.remove(); }); load('interstitial'); resolve(true); });
           return;
         }
         /* rewarded: daily retry and "keep going"; if no ad is available, give it anyway */
