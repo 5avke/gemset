@@ -177,6 +177,10 @@ h2{font-size:38px;font-weight:800;margin:0 0 12px;line-height:1}
 #frtab{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:20;display:grid;justify-items:center;gap:4px;padding:12px 8px 12px 10px;border:0;border-radius:18px 0 0 18px;background:rgba(255,255,255,.92);color:var(--accd);font:800 12px 'Baloo 2',system-ui,sans-serif;box-shadow:0 8px 24px rgba(50,25,70,.18)}#frtab[hidden]{display:none}#frtab .ico{width:22px;height:22px}#frtab span{writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.04em}
 #frpanel{position:fixed;top:0;bottom:0;right:0;z-index:25;width:min(86vw,340px);background:#fff;color:#3c2c55;padding:calc(env(safe-area-inset-top,0px) + 18px) 18px 18px;box-shadow:-12px 0 40px rgba(30,15,45,.25);transform:translateX(105%);transition:transform .25s cubic-bezier(.2,.9,.3,1);overflow:auto}#frpanel.in{transform:none}#frpanel[hidden]{display:none}#frpanel .vfr{display:grid;gap:12px}#frpanel .vfh{display:flex;justify-content:space-between;align-items:center;font-size:24px}#frpanel .vfx{border:0;background:#f1edf7;color:#6b5a85;width:36px;height:36px;border-radius:50%;font-size:24px;line-height:1}#frpanel .vfc{margin:0;display:grid;gap:2px;font-weight:700}#frpanel .vfc em{font-style:normal;font-size:26px;letter-spacing:.12em;color:var(--accd)}#frpanel .vfc small{font-weight:600;color:#8d82a3}#frpanel .vfi{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #f0ecf5}#frpanel .vfa{width:40px;height:40px;background:var(--accd);color:#fff}#frpanel .vfi small{color:#8d82a3}#frpanel .pt{background:var(--accd);color:#fff;border:0;min-height:34px;padding:0 14px;border-radius:17px;font-weight:800}#frpanel .dim{color:#8d82a3;margin:0}#frpanel .vfadd input{background:#f4f1f8}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translate(-50%,-140%);z-index:40;width:min(92vw,420px);background:#fff;color:#3c2c55;border-radius:22px;padding:12px 14px;box-shadow:0 14px 40px rgba(30,15,45,.28);display:grid;gap:10px;transition:transform .25s cubic-bezier(.2,.9,.3,1.2)}#toast.in{transform:translate(-50%,0)}#toast[hidden]{display:none}#toast .tm{display:flex;align-items:center;gap:10px;font-size:16px}#toast .tm small{display:block;color:#8d82a3;font-size:13px}#toast .ta{width:40px;height:40px;flex:none;border-radius:50%;background:var(--accd);color:#fff;display:grid;place-items:center;font-weight:800}#toast .tb{display:grid;grid-template-columns:1fr 1fr;gap:8px}#toast .tb button{height:40px;border:0;border-radius:20px;font:800 16px 'Baloo 2',system-ui,sans-serif;background:#f1edf7;color:#6b5a85}#toast .tb .go{background:var(--accd);color:#fff}
+.vend{padding-top:18px}.vban{font-size:40px;font-weight:800;line-height:1.05;margin:0 0 2px}.vban.w{color:#e0a100}.vban.l{color:#8d82a3}.vban.t{color:var(--accd)}.vsub{margin:0 0 14px;color:#8d82a3;font-weight:700;font-size:15px}
+.vcols{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:8px;margin-bottom:12px}.vcol{position:relative;display:grid;justify-items:center;gap:0;padding:12px 6px 10px;border-radius:20px;background:#f6f3fa}.vcol.win{background:linear-gradient(180deg,#fff6d6,#fff);box-shadow:inset 0 0 0 2px #ffd23f}.vcol canvas{position:static;width:76px;height:42px;margin-bottom:4px;pointer-events:none}.vcol b{font-size:38px;line-height:1;color:#3c2c55}.vcol small{font-size:15px;font-weight:800;color:#3c2c55;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vcol em{font-style:normal;font-size:12px;color:#8d82a3;font-weight:700}.vcr{position:absolute;top:-14px;width:30px;height:30px;border-radius:50%;background:#ffd23f;color:#fff;display:grid;place-items:center;box-shadow:0 3px 8px rgba(160,110,0,.35)}.vcr .ico{width:18px;height:18px}.vdv{align-self:center;font-weight:800;color:#b9b0c9;font-size:16px}
+.vbar{position:relative;height:22px;border-radius:11px;background:#e4ddef;overflow:hidden;margin:0 0 14px;display:flex;justify-content:space-between;align-items:center}.vbar i{position:absolute;left:0;top:0;bottom:0;background:var(--accd);border-radius:11px 0 0 11px}.vbar span{position:relative;font-size:12px;font-weight:800;padding:0 10px;color:#fff}.vbar span+span{color:#6b5a85}
+.vrew{display:flex;justify-content:center;gap:10px;margin-bottom:6px}.vrew span{display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:16px;background:#f1edf7;color:#3c2c55;font-weight:800;font-size:17px}.vrew .gem,.vrew .ico{width:18px;height:18px}.vup{margin:2px 0 8px;color:#e0a100;font-weight:800}
 </style>
 </head>
 <body>
@@ -1178,7 +1182,7 @@ function vsLobby(){vsFound=null;const me=skinOf(prog.skin).id,w=prog.vsW|0,l=pro
   show('<div class="page vsp"><div class="ph"><button class="rb wood" data-a="home" aria-label="Back">'+ICONS.back+'</button><h2>1v1</h2><span>'+(w+l?w+'W · '+l+'L':'')+'</span></div>'+
     '<div class="vsc wood"><div class="vp"><canvas class="pv" data-sk="'+me+'"></canvas><b>You</b><small>Lv '+lvN(prog.unl)+' · '+rankName(rankOf(prog.xp))+'</small></div><div class="vvs">VS</div><div class="vp" id="vopp"><div class="vq">?</div><b>Rival</b><small>Tap Find match</small></div></div>'+
     '<button class="btn big gold" data-a="vsfind" id="vsfind"><span>Find match</span><small>Practice vs bot</small></button>'+
-    '<div class="vhow wood"><p><b>One big board, two players.</b> Whoever sets more of it wins.</p><p>Your gems show in your style, theirs in theirs.</p><p>Every gem you set charges a power:</p><p>'+ICONS.frz+'<b>Freeze</b> stops your rival\'s belt for 4 seconds</p><p>'+ICONS.brk+'<b>Break</b> smashes one of their gems so you can take the spot</p><p class="dim">If a belt jams, that player is out and the other keeps filling.</p></div>'+
+    '<div class="vhow wood"><p><b>One big board, two players.</b> Whoever sets more of it wins.</p><p>Your gems show in your style, theirs in theirs.</p><p>Every gem you set charges a power:</p><p>'+ICONS.frz+'<b>Freeze</b> stops your rival\'s belt for 2 seconds</p><p>'+ICONS.brk+'<b>Break</b> smashes one of their gems so you can take the spot</p><p class="dim">If a belt jams, that player is out and the other keeps filling.</p></div>'+
     '<p class="snote">Practice against a bot for now. Live online matches come in a later update.</p></div>','pg');
   for(const c of ov.querySelectorAll('canvas[data-sk]'))paintSkin(c,c.dataset.sk)}
 function vsPickRival(name){const R=Math.random,xp=Math.max(0,Math.round((prog.xp||0)*(.6+R()*.8)+R()*1500)),lv=Math.max(1,lvN(prog.unl)+Math.floor(R()*7)-3);
@@ -1225,7 +1229,7 @@ function vsUI(){if(!vs)return;const ok=vs.ch>0&&st==='play'&&!vs.out;for(const b
 function vsCharge(n){if(!vs||vs.ch)return;vs.meter+=n;if(vs.meter>=VSC.every){vs.meter=0;vs.ch=1;sfx.gain()}vsUI()}
 function vsSmash(pp){const{s,bx,by}=L;placed=placed.filter(q=>q!==pp);{const[fx,fy]=centerOf(pp.cells);floats.push({x:fx,y:fy,t:now,txt:'Smash!',col:'#ffe08a'})}for(const[r,c]of pp.cells){board.fill.delete(K(r,c));const[x,y]=cen(r,c);burst(bx+x*s,by+y*s,pp.g.base,7,1.3)}sfx.brk();hud()}
 function vsFire(k){if(!vs||st!=='play'||vs.out||vs.ch<1)return;
-  if(k==='frz'){vs.ch--;vs.frz=Math.max(now,vs.frz)+4;sfx.frz()}
+  if(k==='frz'){vs.ch--;vs.frz=Math.max(now,vs.frz)+2;sfx.frz()}
   else{const theirs=placed.filter(pp=>pp.own==='bot');if(!theirs.length){sfx.no();return}vs.ch--;vsSmash(theirs[Math.floor(Math.random()*theirs.length)]);shake=4}
   vsUI()}
 /* the rival takes a small gem that fits somewhere in the open slots */
@@ -1242,7 +1246,7 @@ function vsTick(dt){if(!vs||vs.over)return;const fast=vs.out?.35:1;dt=dt||.016;
     for(let i=0;i<vs.ob.length;i++){const q=vs.ob[i],pr=vs.ob[i-1],min=pr?pr.x+pr.wU*pr.bs+GAP:L.beltL+4;q.x=q.x>min?Math.max(min,q.x-v*dt):min}
     vs.oSpawn-=dt;if(vs.oSpawn<=0){const lp=vs.ob[vs.ob.length-1],room=!lp||lp.x+lp.wU*lp.bs<L.beltR-GAP;
       if(room){const sh=vsBotPiece();if(sh){const q=mkPiece(sh,true),gs=gemsFor(vs.skin);q.g=gs[q.g.i%gs.length];q.bs=pieceBs(q);q.x=L.beltR+4;vs.ob.push(q)}vs.oSpawn=interval()*fast}
-      else if(vs.oSpawn<-2.6){vs.oOut=true;vs.ob=[];sfx.jam();floats.push({x:W/2,y:L.sT+140,t:now,txt:vs.name+' jammed!',col:'#fff6c2'})}}}
+      else if(vs.oSpawn<-2.6){sfx.jam();if(!vs.oJam){vs.oJam=1;vsHalve('bot');vs.ob=[];vs.oSpawn=.4;vs.oWarn=now+2.4}else{vs.oOut=true;vs.ob=[]}}}}
   if(!vs.oOut&&now>=vs.frz&&now>=vs.nextT&&vs.ob.length){let done=null;
     for(const q of vs.ob){const cells=vsFit(q.cells);if(cells){done=[q,cells];break}}
     if(done){const[q,cells]=done;vs.ob=vs.ob.filter(x=>x!==q);placed.push({cells,g:q.g,t:now,own:'bot'});for(const[r,c]of cells)board.fill.set(K(r,c),1);vs.oMeter+=cells.length;if(vs.oMeter>=VSC.every+3&&vs.oCh<1){vs.oMeter=0;vs.oCh=1}hud()}
@@ -1250,31 +1254,39 @@ function vsTick(dt){if(!vs||vs.over)return;const fast=vs.out?.35:1;dt=dt||.016;
     if(board.fill.size>=board.total)return vsEnd()}
   if(vs.oOut&&vs.out)return vsEnd();if(board.fill.size>=board.total)return vsEnd();
   if(!vs.out&&!vs.oOut&&now>=vs.frz&&vs.oCh>0&&now>=vs.oNext){vs.oCh--;vs.oNext=now+7+Math.random()*7;const mine=placed.filter(pp=>pp.own==='me');
-    if(Math.random()<.5||!mine.length){vs.myFrz=Math.max(now,vs.myFrz)+4;sfx.frz();if(drag&&!drag.moved)drag=null}
+    if(Math.random()<.5||!mine.length){vs.myFrz=Math.max(now,vs.myFrz)+2;sfx.frz();if(drag&&!drag.moved)drag=null}
     else{vsSmash(mine[Math.floor(Math.random()*mine.length)]);shake=6;buzz([30,30,30])}}}
-function vsOut(){if(!vs||vs.out)return;vs.out=true;belt=[];drag=null;sfx.jam();buzz([60,40,60]);shake=10;vsUI();if(vs.oOut)vsEnd()}
+function vsHalve(who){const mine=placed.filter(pp=>pp.own===who);for(let i=mine.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[mine[i],mine[j]]=[mine[j],mine[i]]}for(const pp of mine.slice(0,Math.ceil(mine.length/2)))vsSmash(pp)}
+function vsOut(){if(!vs||vs.out)return;drag=null;sfx.jam();buzz([60,40,60]);shake=10;
+  if(!vs.myJam){vs.myJam=1;vsHalve('me');belt=[];spawnT=.4;vs.myWarn=now+2.4;vsUI();return}
+  vs.out=true;belt=[];vsUI();if(vs.oOut)vsEnd()}
 function vsPaint(b){}
 function vsDraw(){if(!vs||!board||!board.vs)return;
-  const tag=(txt,n,x,al,frozen)=>{ctx.save();ctx.font='800 15px "Baloo 2",system-ui,sans-serif';const t=txt+'  '+n,w=ctx.measureText(t).width+28,X=al==='r'?x-w:x,y=L.sT+96;
+  const tag=(txt,n,x,al,frozen)=>{ctx.save();ctx.font='800 15px "Baloo 2",system-ui,sans-serif';const t=n===''?txt:txt+'  '+n,w=ctx.measureText(t).width+28,X=al==='r'?x-w:x,y=L.sT+96;
     ctx.fillStyle=frozen?'#dff4ff':'rgba(255,255,255,.92)';rr(ctx,X,y-14,w,28,14);ctx.fill();ctx.fillStyle=TH.accd;ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(txt,X+14,y+1);ctx.globalAlpha=.6;ctx.fillText(String(n),X+14+ctx.measureText(txt+'  ').width,y+1);ctx.restore()};
-  tag('You',vsCount('me'),16,'l',now<vs.myFrz);tag(vs.name,vsCount('bot'),W-16,'r',now<vs.frz);
+  tag('You','',16,'l',now<vs.myFrz);tag(vs.name,'',W-16,'r',now<vs.frz);
   const ex=(W-(W-24)*VSK)/2,ey=L.sT+112;ctx.save();ctx.translate(ex,ey);ctx.scale(VSK,VSK);ctx.translate(-12,-(L.beltY-12));
   const BS=beltOf(vs.bl),y=L.beltY,h=L.beltH;beltBody(ctx,BS,12,y-12,W-24,h+24,vs.off,false);
   const sp=22,o=vs.off%sp;ctx.fillStyle=BS.dot;for(let x=L.beltL-o;x<L.beltR+sp;x+=sp){if(x<26||x>W-26)continue;ctx.beginPath();ctx.arc(x,y+h+5,2,0,7);ctx.fill();ctx.beginPath();ctx.arc(x,y-5,2,0,7);ctx.fill()}
   ctx.save();rr(ctx,22,y-2,W-44,h+4,24);ctx.clip();for(const q of vs.ob){const[ox,oy]=beltOrigin(q);shadowPiece(q,ox+2,oy+5,q.bs,.5);drawPiece(q,ox,oy,q.bs)}ctx.restore();
-  if(now<vs.frz||vs.oOut)beltLabel(vs.oOut?'Jammed':'Frozen '+Math.ceil(vs.frz-now),vs.oOut);
+  if(vs.oOut)beltLabel('Jammed — out',true);else if(now<(vs.oWarn||0))beltLabel('Jammed! Lost half',true);else if(now<vs.frz)beltLabel('Frozen '+Math.ceil(vs.frz-now));
   ctx.restore();
   ctx.save();ctx.font='700 12px "Baloo 2",system-ui,sans-serif';ctx.fillStyle='rgba(255,255,255,.92)';ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText(vs.name+'\'s belt · '+vsWho(vs),ex+8,ey+(L.beltH+24)*VSK+4);ctx.restore()}
 /* ice + a clear pill label across a belt (drawn in that belt's own coordinates) */
 function beltLabel(txt,dark){const{beltY:y,beltH:h}=L;ctx.save();ctx.globalAlpha=.55;rr(ctx,12,y-12,W-24,h+24,32);ctx.fillStyle=dark?'rgba(50,25,60,.6)':'#d8f3ff';ctx.fill();ctx.globalAlpha=1;if(!dark){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke()}
   ctx.font='800 20px "Baloo 2",system-ui,sans-serif';const w=ctx.measureText(txt).width+54;ctx.fillStyle='#fff';rr(ctx,W/2-w/2,y+h/2-20,w,40,20);ctx.fill();
   ctx.fillStyle=dark?'#7a2a4a':'#3f9bd0';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText((dark?'':'❄ ')+txt,W/2,y+h/2+1);ctx.restore()}
-function vsBeltIce(){if(!vs||!board||!board.vs)return;if(vs.out)beltLabel('Jammed',true);else if(now<vs.myFrz)beltLabel('Frozen '+Math.ceil(vs.myFrz-now))}
+function vsBeltIce(){if(!vs||!board||!board.vs)return;if(vs.out)beltLabel('Jammed — out',true);else if(now<(vs.myWarn||0))beltLabel('Jammed! Lost half · last chance',true);else if(now<vs.myFrz)beltLabel('Frozen '+Math.ceil(vs.myFrz-now))}
 function vsEnd(){if(!vs||vs.over)return;vs.over=true;st='over';mode=null;belt=[];setHintText('');vsBar.hidden=true;
   const me=vsCount('me'),op=vsCount('bot'),win=me>op,tie=me===op,prize=win?300:tie?150:60,xpG=me*10+(win?250:tie?100:0),r0=rankOf(prog.xp);prog.wal=(prog.wal||0)+prize;prog.xp+=xpG;const up=rankOf(prog.xp)>r0;prog.vsW=(prog.vsW||0)+(win?1:0);prog.vsL=(prog.vsL||0)+(win||tie?0:1);save();
   if(win){sfx.win();buzz([20,40,20])}else sfx.jam();
-  show('<div class="card wood"><h2>'+(win?'You win!':tie?'It\'s a tie!':vs.name+' wins')+'</h2><div class="vres"><div><b>'+me+'</b><small>You</small></div><span>–</span><div><b>'+op+'</b><small>'+vs.name+'</small></div></div>'+
-    '<div class="score">'+GEMI+'<span>+'+prize+'</span></div><p class="cr">+'+xpG+' rank XP'+(up?' · Ranked up to '+rankName(rankOf(prog.xp))+'!':'')+'</p><button class="btn gold" data-a="vsnext">Next match</button><button class="btn alt" data-a="vsagain">Rematch '+vs.name+'</button><div class="row"><button class="rb wood" data-a="home" aria-label="Home">'+ICONS.home+'</button></div></div>')}
+  const sh=me+op?Math.round(me/(me+op)*100):50,col=(nm,n,sk,w,who)=>'<div class="vcol'+(w?' win':'')+'">'+(w?'<span class="vcr">'+ICONS.crown+'</span>':'')+'<canvas class="pv" data-sk="'+sk+'"></canvas><b>'+n+'</b><small>'+nm+'</small><em>'+who+'</em></div>';
+  show('<div class="card wood vend"><div class="vban '+(win?'w':tie?'t':'l')+'">'+(win?'Victory!':tie?'It\'s a tie':'Defeat')+'</div><p class="vsub">'+(win?'You set more of the board':tie?'Dead even':vs.name+' set more of the board')+'</p>'+
+    '<div class="vcols">'+col('You',me,skinOf(prog.skin).id,win,'Lv '+lvN(prog.unl))+'<div class="vdv">vs</div>'+col(vs.name,op,vs.skin,!win&&!tie,'Lv '+vs.lv)+'</div>'+
+    '<div class="vbar"><i style="width:'+sh+'%"></i><span>'+sh+'%</span><span>'+(100-sh)+'%</span></div>'+
+    '<div class="vrew"><span>'+GEMI+'+'+prize+'</span><span>'+ICONS.crown+'+'+xpG+' XP</span></div>'+(up?'<p class="vup">Ranked up to '+rankName(rankOf(prog.xp))+'!</p>':'')+
+    '<button class="btn gold" data-a="vsnext">Next match</button><button class="btn alt" data-a="vsagain">Rematch '+vs.name+'</button><div class="row"><button class="rb wood" data-a="home" aria-label="Home">'+ICONS.home+'</button></div></div>');
+  for(const c of ov.querySelectorAll('.vend canvas[data-sk]'))paintSkin(c,c.dataset.sk)}
 function vaults(){const cur=lvN(prog.unl),n=Math.max(10,cur+2);
   const cards=Array.from({length:n},(_,j)=>{const base=j*CH,m=theme(base),lock=base>prog.unl;let s=0;for(let i=0;i<CH;i++)s+=prog.stars[base+i]||0;
     return'<button class="lc wood'+(j+1===cur?' cur':'')+'" data-a="vault" data-n="'+j+'"'+(lock?' disabled':'')+'><span class="sw" style="background:linear-gradient(160deg,'+m.sky[0]+','+m.sky[1]+')">'+(lock?ICONS.lock:(j+1))+'</span><small>'+STAR(1)+s+' / '+CH*3+'</small></button>'}).join('');
