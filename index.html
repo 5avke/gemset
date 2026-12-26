@@ -168,6 +168,9 @@ h2{font-size:38px;font-weight:800;margin:0 0 12px;line-height:1}
 .tiles{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}.tile{font-size:19px!important;gap:6px!important}.tile .ico{width:22px!important;height:22px!important}
 .vsc{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:16px 10px;border-radius:28px}.vp{display:grid;justify-items:center;gap:2px;text-align:center}.vp canvas{position:static;width:100px;height:56px;pointer-events:none}.vp b{font-size:19px}.vp small{font-size:13px;opacity:.85}.vvs{font-size:26px;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(50,25,70,.2)}.vq{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.35);font-size:28px;font-weight:800}.vq.spin{border:5px solid rgba(255,255,255,.35);border-top-color:#fff;background:none;animation:vspin .8s linear infinite}@keyframes vspin{to{transform:rotate(360deg)}}.vhow{padding:14px 18px;border-radius:24px;font-size:15px;line-height:1.35}.vhow p{margin:5px 0}.vhow .ico{width:18px;height:18px;vertical-align:-3px;margin-right:4px}.vhow .dim{opacity:.8;font-size:14px}
 #vsbar{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:22px;align-items:flex-start}#vsbar[hidden]{display:none}#vsbar button{position:relative;width:74px;height:64px;border-radius:24px;border:0;display:grid;place-items:center;background:#fff;color:var(--accd);box-shadow:0 6px 0 rgba(50,25,70,.14),0 12px 24px rgba(50,25,70,.16)}#vsbar button .ico{width:26px;height:26px;margin-top:-10px}#vsbar button small{position:absolute;bottom:6px;font-size:12px;font-weight:800}#vsbar button b{position:absolute;top:-6px;right:-6px;min-width:24px;height:24px;border-radius:12px;background:var(--accd);color:#fff;font-size:14px;display:grid;place-items:center}#vsbar button[disabled]{opacity:.55;box-shadow:0 3px 0 rgba(50,25,70,.1)}#vsbar.full button{animation:pulse .9s infinite}#vsbar .vm{position:absolute;left:50%;transform:translateX(-50%);top:74px;width:170px;height:6px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden}#vsbar .vm i{display:block;height:100%;background:#fff;border-radius:3px;width:0}
+.vres{display:flex;align-items:center;justify-content:center;gap:18px;margin:2px 0 10px}.vres div{display:grid;justify-items:center}.vres b{font-size:40px;line-height:1}.vres small{font-size:14px;color:#8d82a3;font-weight:700}.vres span{font-size:28px;color:#b9b0c9}
+.card .btn+.btn{margin-top:10px}
+.card .btn.alt{background:#f1edf7;color:var(--accd);box-shadow:0 5px 0 rgba(50,25,70,.12);font-size:20px}
 </style>
 </head>
 <body>
@@ -706,7 +709,7 @@ function decor(){
 }
 const fillable=()=>board.total-board.studs.size;
 const pct=()=>Math.round((board.fill.size-board.studs.size)/fillable()*100);
-function hud(){$('lvl').textContent=board&&board.vs&&vs?'1v1 · '+VSD[vs.diff].n:tut?'Tutorial':daily?'Daily':'Level '+lvN(lvl)+' · Stage '+stN(lvl);$('scv').textContent=score;$('pgi').style.width=pct()+'%'}
+function hud(){$('lvl').textContent=board&&board.vs&&vs?'1v1 · vs '+vs.name:tut?'Tutorial':daily?'Daily':'Level '+lvN(lvl)+' · Stage '+stN(lvl);$('scv').textContent=score;$('pgi').style.width=pct()+'%'}
 const dlv=()=>daily?TIERS[board.ti||0].d:lvl;
 /* 0 at the start, ~.3 by Level 5, ~.55 by Level 10, ~.85 by Level 20 */
 const dk=a=>daily?1-Math.exp(-dlv()/a):1-Math.exp(-lvl/(a*6.5));
@@ -739,7 +742,7 @@ function place(p,[AR,AC]){
   sfx.place(combo);buzz(12);hud();pwUI();
   if(daily&&prog.dRun){prog.dRun.cur={pct:pct(),score,ms:Math.round((now-lvlT)*1000)};save()}
   if(tut){if(hintStep===0)setHint(1);else if(hintStep===1&&placed.length>=2)setHint(2)}
-  if(board.vs){vsCharge(abs.length);if(board.fill.size===board.total)vsEnd(true);return}
+  if(board.vs){placed[placed.length-1].own='me';vsCharge(abs.length);if(board.fill.size===board.total)vsEnd();return}
   if(board.fill.size===board.total){st='cut';cutT=now;mode=null;frzEnd=-1;cutBonus=tut?0:Math.round((100+fillable()*5+(2-usedN)*80)*(board.boss?2:1));score+=cutBonus;belt=[];setHintText('');pwUI();sfx.win();buzz([20,40,20]);hud();
     if(daily)finishDaily({done:true,ms:Math.round((now-lvlT)*1000),pct:100,score});save()}
 }
@@ -771,7 +774,7 @@ function beltHit(x,y){if(y<L.beltY-24||y>L.beltY+L.beltH+24)return null;let best
 
 /* belt */
 function spawnPiece(){const p=nextPiece();if(!p)return false;p.bs=pieceBs(p);p.x=L.beltR+4;belt.push(p);return true}
-function beltStep(dt){
+function beltStep(dt){if(vs&&board&&board.vs&&(vs.out||now<vs.myFrz))return;
   if(daily){const tt=fmtT(now-lvlT),te=$('timer');if(te.textContent!==tt)te.textContent=tt}
   if(frozen())return;
   if(frzEnd>0){frzEnd=-1;sfx.thaw();pwUI()}
@@ -856,7 +859,8 @@ function beltBody(X,BS,x,y,w,h,off,waiting){const r=Math.min(32,h/2.6),ir=Math.m
     const g=X.createRadialGradient(bx+bw*.7,by+bh*.4,0,bx+bw*.7,by+bh*.4,bw*.45);g.addColorStop(0,'rgba(160,100,255,.22)');g.addColorStop(1,'rgba(0,0,0,0)');X.fillStyle=g;X.fillRect(bx,by,bw,bh)}
   else if(BS.fx==='gold'){const gx=bx+((now*120)%(bw+200))-100,g=X.createLinearGradient(gx-60,0,gx+60,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,250,220,.35)');g.addColorStop(1,'rgba(255,255,255,0)');X.fillStyle=g;X.fillRect(bx,by,bw,bh)}
   X.restore()}
-function drawBelt(){const BS=beltOf(prog.beltS);
+function drawBelt(){drawBelt0();vsBeltIce()}
+function drawBelt0(){const BS=beltOf(prog.beltS);
   const{beltY:y,beltH:h,beltL:x0,beltR:x1}=L,fz=frozen(),waiting=spawnT<-.2&&!tut&&st==='play'&&!fz;
   beltBody(ctx,BS,12,y-12,W-24,h+24,beltOff,waiting);
   const sp=22,o=beltOff%sp;ctx.fillStyle=BS.dot;for(let x=x0-o;x<x1+sp;x+=sp){if(x<26||x>W-26)continue;ctx.beginPath();ctx.arc(x,y+h+5,2,0,7);ctx.fill();ctx.beginPath();ctx.arc(x,y-5,2,0,7);ctx.fill()}
@@ -958,6 +962,7 @@ cv.addEventListener('pointerdown',e=>{
   if(mode==='brk'){if(!smashAt(x,y)){mode=null;pwUI();modeHint()}return}
   if(mode==='swp'){if(!swapAt(x,y)){mode=null;pwUI();modeHint()}return}
   const p=beltHit(x,y);if(!p)return;
+  if(vs&&board&&board.vs&&(now<vs.myFrz||vs.out)){sfx.no();if(!vs.out)setHintText('Your belt is frozen!',true);return}
   if(e.button===2){rotP(p)&&sfx.rot();return}
   drag={p,id:e.pointerId,sx:x,sy:y,fx:x,fy:y,t0:now,ts:now,moved:false,touch:e.pointerType!=='mouse',ghost:null};
   try{cv.setPointerCapture(e.pointerId)}catch(_){}sfx.pick();
@@ -969,7 +974,7 @@ cv.addEventListener('pointermove',e=>{if(TP&&TP.st==='drag'&&e.pointerId===TP.id
 function release(e,cancel){if(TP&&TP.st==='drag'&&e.pointerId===TP.id){const T=TP,[hx,hy]=tpHome(T.p),near=Math.hypot(T.x-hx,T.y-hy)<L.s*1.1;T.sx=T.x;T.sy=T.y;T.ss=T.s;T.t0=now;if(near||!T.mv){T.st='in'}else{T.st='free';tpClamp(T)}return}
   if(!drag||e.pointerId!==drag.id)return;const d=drag,p=d.p;drag=null;if(cancel||st!=='play')return;
   if(!d.moved){if(now-d.t0<.4&&rotP(p)){sfx.rot();if(tut&&hintStep===1)setHint(2)}return}
-  if(d.ghost&&vs&&board.vs&&now<vs.myFrz){sfx.no();setHintText('Frozen!',true)}else if(d.ghost)place(p,d.ghost);else sfx.no()}
+  if(d.ghost)place(p,d.ghost);else sfx.no()}
 cv.addEventListener('pointerup',e=>release(e,false));
 cv.addEventListener('pointercancel',e=>release(e,true));
 pwEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.p)});
@@ -1117,73 +1122,67 @@ function buy(){if(!shopSel)return;const[k,id]=shopSel,it=shopList(k).find(x=>x.i
   prog.wal-=it.price;if(k==='boost'){if(id==='shield')prog.shield++;else prog.boost++}else{prog.own.push(ownKey(k,id));if(k==='skin'){prog.skin=id;useSkin(id)}else prog.beltS=id}
   save();sfx.gain();const pn=$('sheet').querySelector('.spanel');pn.classList.remove('pop');void pn.offsetWidth;pn.classList.add('pop');shopRefresh()}
 
-/* ===== 1v1: one board split in half, you below, your rival above ===== */
-let vs=null;const VSD={chill:{n:'Chill',lv:60,tgt:30,gap:4.4,every:12},normal:{n:'Normal',lv:140,tgt:38,gap:3.6,every:10},tough:{n:'Tough',lv:240,tgt:46,gap:2.9,every:8}};
-const BOTS=['Mira','Kenji','Lola','Arlo','Zuri','Theo','Noor','Pip','Juno','Remy','Ivy','Otto'];let vsDiff='normal',vsFound=null;
+/* ===== 1v1: two players share one big board; whoever sets more of it wins ===== */
+let vs=null;const VSC={lv:140,gap:3.3,every:8};
+const BOTS=['Mira','Kenji','Lola','Arlo','Zuri','Theo','Noor','Pip','Juno','Remy','Ivy','Otto'];let vsFound=null;
 const vsBar=document.createElement('div');vsBar.id='vsbar';vsBar.hidden=true;
-vsBar.innerHTML='<button data-v="frz" aria-label="Freeze rival">'+ICONS.frz+'<b>0</b><small>Freeze</small></button><button data-v="crk" aria-label="Crack a rival gem">'+ICONS.brk+'<b>0</b><small>Crack</small></button><div class="vm"><i></i></div>';
+vsBar.innerHTML='<button data-v="frz" aria-label="Freeze rival belt">'+ICONS.frz+'<b>0</b><small>Freeze</small></button><button data-v="crk" aria-label="Break a rival gem">'+ICONS.brk+'<b>0</b><small>Break</small></button><div class="vm"><i></i></div>';
 pwEl.parentNode.appendChild(vsBar);
 vsBar.addEventListener('click',e=>{const b=e.target.closest('button');if(b)vsFire(b.dataset.v)});
-function vsLobby(){vsFound=null;const me=skinOf(prog.skin).id;
-  show('<div class="page vsp"><div class="ph"><button class="rb wood" data-a="home" aria-label="Back">'+ICONS.back+'</button><h2>1v1</h2><span></span></div>'+
+function vsLobby(){vsFound=null;const me=skinOf(prog.skin).id,w=prog.vsW|0,l=prog.vsL|0;
+  show('<div class="page vsp"><div class="ph"><button class="rb wood" data-a="home" aria-label="Back">'+ICONS.back+'</button><h2>1v1</h2><span>'+(w+l?w+'W · '+l+'L':'')+'</span></div>'+
     '<div class="vsc wood"><div class="vp"><canvas class="pv" data-sk="'+me+'"></canvas><b>You</b><small>'+rankName(rankOf(prog.xp))+'</small></div><div class="vvs">VS</div><div class="vp" id="vopp"><div class="vq">?</div><b>Rival</b><small>Tap Find match</small></div></div>'+
-    '<div class="seg wood">'+Object.entries(VSD).map(([k,d])=>'<button data-a="vsd" data-k="'+k+'"'+(k===vsDiff?' class="on"':'')+'>'+d.n+'</button>').join('')+'</div>'+
     '<button class="btn big gold" data-a="vsfind" id="vsfind"><span>Find match</span><small>Practice vs bot</small></button>'+
-    '<div class="vhow wood"><p><b>Race to fill your half first.</b> Your rival builds the top half at the same time.</p><p>Every gem you set charges your attacks:</p><p>'+ICONS.frz+'<b>Freeze</b> stops your rival for 4 seconds</p><p>'+ICONS.brk+'<b>Crack</b> smashes one of their placed gems</p><p class="dim">They can do the same to you, and you each see the other\'s gem style.</p></div>'+
+    '<div class="vhow wood"><p><b>One big board, two players.</b> Whoever sets more of it wins.</p><p>Your gems show in your style, theirs in theirs.</p><p>Every gem you set charges a power:</p><p>'+ICONS.frz+'<b>Freeze</b> stops your rival\'s belt for 4 seconds</p><p>'+ICONS.brk+'<b>Break</b> smashes one of their gems so you can take the spot</p><p class="dim">If a belt jams, that player is out and the other keeps filling.</p></div>'+
     '<p class="snote">Practice against a bot for now. Live online matches come in a later update.</p></div>','pg');
   for(const c of ov.querySelectorAll('canvas[data-sk]'))paintSkin(c,c.dataset.sk)}
+function vsPickRival(){const R=Math.random;return{name:BOTS[Math.floor(R()*BOTS.length)],sk:SKINS[1+Math.floor(R()*(SKINS.length-1))].id}}
 function vsFind(){const b=$('vsfind');if(!b||vsFound)return;b.disabled=true;b.innerHTML='<span>Searching…</span>';$('vopp').innerHTML='<div class="vq spin"></div><b>Searching</b><small>&nbsp;</small>';
-  setTimeout(()=>{if(st!=='title')return;const R=Math.random,sk=SKINS[1+Math.floor(R()*(SKINS.length-1))].id,name=BOTS[Math.floor(R()*BOTS.length)];vsFound={name,sk};sfx.gain();
-    const o=$('vopp');if(!o)return;o.innerHTML='<canvas class="pv" data-sk="'+sk+'"></canvas><b>'+name+'</b><small>'+skinOf(sk).n+' style</small>';paintSkin(o.querySelector('canvas'),sk);
+  setTimeout(()=>{if(st!=='title')return;vsFound=vsPickRival();sfx.gain();const{name,sk}=vsFound,o=$('vopp');if(!o)return;
+    o.innerHTML='<canvas class="pv" data-sk="'+sk+'"></canvas><b>'+name+'</b><small>'+skinOf(sk).n+' style</small>';paintSkin(o.querySelector('canvas'),sk);
     b.innerHTML='<span>Get ready…</span>';setTimeout(()=>{if(st==='title'&&vsFound)vsStart()},1300)},1400)}
-function vsStart(){const D=VSD[vsDiff],R=rng32((Date.now()/1000|0)*7+3);
-  begin(D.lv,false);
-  /* one half shaped to fill the phone's width; the rival gets the same half turned around */
-  let A=null,best=1e9;for(let k=0;k<6;k++){const X=normCells(rotN(bestK(famPick(R,4+Math.floor(R()*6)),D.tgt),k)).cells;let w=0,h=0;for(const[r,c]of X){w=Math.max(w,c);h=Math.max(h,r)}const a=(h+1)*H3/((w/2)+1);if(Math.abs(a-.5)<best){best=Math.abs(a-.5);A=X}}
-  let h=0;for(const[r]of A)h=Math.max(h,r);const B=normCells(rotN(A,3)).cells,dr=h+3+((h+3)%2),mine=A.map(([r,c])=>[r+dr,c]);
-  board=mkBoard(mine,null,'1v1');board.vs=true;board.vsAll=mine.concat(B);
-  vs={diff:vsDiff,name:vsFound?vsFound.name:'Rival',skin:vsFound?vsFound.sk:'neon',cells:B,cellSet:new Set(B.map(([r,c])=>K(r,c))),total:B.length,fill:new Set(),placed:[],
-    queue:partition(B,[4,3,3,2]).map(pc=>pc.map(([r,c])=>[r,c])),nextT:now+2.2,frz:0,myFrz:0,ch:0,meter:0,oCh:0,oMeter:0,oNext:now+9,mid:(h+1+dr)/2,over:false};
-  for(let i=vs.queue.length-1;i>0;i--){const j=Math.floor(R()*(i+1));if(Math.abs(i-j)<4)[vs.queue[i],vs.queue[j]]=[vs.queue[j],vs.queue[i]]}
-  placed=[];belt=[];queue=[];spawnT=.8;layout();pwEl.hidden=true;vsBar.hidden=false;vsUI();hud();setHintText('Fill your half first!')}
-function vsUI(){if(!vs)return;for(const b of vsBar.querySelectorAll('button')){b.querySelector('b').textContent=vs.ch;b.disabled=!vs.ch||st!=='play'}
-  vsBar.querySelector('.vm i').style.width=Math.min(100,vs.meter/VSD[vs.diff].every*100)+'%';vsBar.classList.toggle('full',vs.ch>=2)}
-function vsCharge(n){if(!vs)return;vs.meter+=n;const e=VSD[vs.diff].every;while(vs.meter>=e&&vs.ch<2){vs.meter-=e;vs.ch++;sfx.gain()}if(vs.ch>=2)vs.meter=Math.min(vs.meter,e-.01);vsUI()}
-const vsPct=()=>vs?Math.round(vs.fill.size/vs.total*100):0;
-function vsFire(k){if(!vs||st!=='play'||vs.ch<1)return;vs.ch--;const{s,bx,by}=L;
-  if(k==='frz'){vs.frz=Math.max(now,vs.frz)+4;sfx.frz();for(const[r,c]of vs.cells.filter((_,i)=>i%3===0)){const[x,y]=cen(r,c);burst(bx+x*s,by+y*s,'#bfe9ff',2)}setHintText('Froze '+vs.name+'!')}
-  else{if(!vs.placed.length){vs.ch++;sfx.no();setHintText('Nothing to crack yet');return}const i=Math.floor(Math.random()*vs.placed.length),pp=vs.placed[i];vs.placed.splice(i,1);
-    for(const[r,c]of pp.cells){vs.fill.delete(K(r,c));const[x,y]=cen(r,c);burst(bx+x*s,by+y*s,pp.g.base,7,1.3)}vs.queue.push(pp.cells);sfx.brk();shake=4;setHintText('Cracked '+vs.name+'\'s gem!')}
-  vsUI();hud()}
-function vsTick(){if(!vs||vs.over)return;const D=VSD[vs.diff],{s,bx,by}=L;
-  if(now>=vs.frz&&now>=vs.nextT&&vs.queue.length){const cells=vs.queue.shift(),gs=gemsFor(vs.skin),g=gs[Math.floor(Math.random()*gs.length)];
-    vs.placed.push({cells,g,t:now});for(const[r,c]of cells)vs.fill.add(K(r,c));vs.oMeter+=cells.length;while(vs.oMeter>=D.every+2&&vs.oCh<2){vs.oMeter-=D.every+2;vs.oCh++}
-    vs.nextT=now+D.gap*(.75+Math.random()*.5)*(cells.length/3);hud();
-    if(vs.fill.size>=vs.total)return vsEnd(false)}
-  if(now>=vs.frz&&vs.oCh>0&&now>=vs.oNext){vs.oCh--;vs.oNext=now+6+Math.random()*7;
-    if(Math.random()<.5||!placed.length){vs.myFrz=Math.max(now,vs.myFrz)+3;sfx.frz();setHintText(vs.name+' froze you!',true)}
-    else{const i=Math.floor(Math.random()*placed.length),pp=placed[i];placed=placed.filter((_,j)=>j!==i);for(const[r,c]of pp.cells){board.fill.delete(K(r,c));const[x,y]=cen(r,c);burst(bx+x*s,by+y*s,pp.g.base,7,1.3)}
-      sfx.brk();shake=6;buzz([30,30,30]);setHintText(vs.name+' cracked your gem!',true);hud()}}}
-function vsPaint(b){if(!board.vsAll||!vs)return;const{s,bx,by}=L;
-  b.beginPath();for(const[r,c]of vs.cells)cellPath(b,r,c,bx,by,s);b.fillStyle='rgba(255,255,255,.22)';b.fill();
-  for(const[r,c]of vs.cells){const p=tri(r,c),[gx,gy]=cen(r,c);b.beginPath();p.forEach(([x,y],i)=>{const X=bx+(gx+(x-gx)*.86)*s,Y=by+(gy+(y-gy)*.86)*s;i?b.lineTo(X,Y):b.moveTo(X,Y)});b.closePath();b.fillStyle='rgba(255,255,255,.2)';b.fill()}
-  const ed=edgesOf(vs.cells);b.beginPath();for(const[P,Q]of ed){b.moveTo(bx+P[0]*s,by+P[1]*s);b.lineTo(bx+Q[0]*s,by+Q[1]*s)}b.strokeStyle='rgba(255,255,255,.65)';b.lineWidth=Math.max(2,s*.045);b.stroke();
-  const y=by+vs.mid*H3*s;b.save();b.setLineDash([8,8]);b.strokeStyle='rgba(255,255,255,.75)';b.lineWidth=2;b.beginPath();b.moveTo(18,y);b.lineTo(W-18,y);b.stroke();b.restore();
-  b.fillStyle='#fff';rr(b,W/2-26,y-15,52,30,15);b.fill();b.fillStyle=TH.accd;b.font='800 15px "Baloo 2",system-ui,sans-serif';b.textAlign='center';b.textBaseline='middle';b.fillText('VS',W/2,y+1)}
-function vsDraw(){if(!vs||!board||!board.vs)return;const{s,bx,by}=L;
-  for(const pp of vs.placed){const k=Math.min(1,(now-pp.t)/.22),sc=1+.14*(1-k)*(1-k),[cx,cy]=centerOf(pp.cells);ctx.save();ctx.translate(cx,cy);ctx.scale(sc,sc);ctx.translate(-cx,-cy);
-    for(const[r,c]of pp.cells)drawCell(r,c,bx,by,s,pp.g);outline(pp.cells,bx,by,s,null,pp.g);ctx.restore()}
-  const ice=(cells,until)=>{if(now>=until)return;const a=Math.min(1,(until-now)*2);ctx.save();ctx.globalAlpha=.55*a;ctx.beginPath();for(const[r,c]of cells)cellPath(ctx,r,c,bx,by,s);ctx.fillStyle='#d8f3ff';ctx.fill();ctx.globalAlpha=a;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.restore()};
-  ice(vs.cells,vs.frz);ice(board.cells,vs.myFrz);
-  /* name tags */
-  const tag=(txt,y,sub)=>{ctx.save();ctx.font='800 14px "Baloo 2",system-ui,sans-serif';const w=ctx.measureText(txt).width+(sub?ctx.measureText(sub).width+14:0)+24;ctx.fillStyle='rgba(255,255,255,.9)';rr(ctx,14,y-13,w,26,13);ctx.fill();
-    ctx.fillStyle=TH.accd;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(txt,26,y+1);if(sub){ctx.globalAlpha=.65;ctx.fillText(sub,26+ctx.measureText(txt).width+14,y+1)}ctx.restore()};
-  const y=by+vs.mid*H3*s;tag(vs.name,y-30,vsPct()+'%');tag('You',y+30,pct()+'%')}
-function vsEnd(win,why){if(!vs||vs.over)return;vs.over=true;st='over';mode=null;belt=[];setHintText('');vsBar.hidden=true;
-  const prize=win?300:60;prog.wal=(prog.wal||0)+prize;prog.xp+=prize;prog.vsW=(prog.vsW||0)+(win?1:0);prog.vsL=(prog.vsL||0)+(win?0:1);save();
-  if(win){sfx.win();buzz([20,40,20])}else{sfx.jam();buzz([60,40,60])}
-  show('<div class="card wood"><h2>'+(win?'You win!':vs.name+' wins')+'</h2><p class="cr">'+(win?'You filled your half first':why==='jam'?'Your belt jammed':vs.name+' filled their half first')+' · You '+pct()+'% · '+vs.name+' '+vsPct()+'%</p>'+
-    '<div class="score">'+GEMI+'<span>+'+prize+'</span></div><button class="btn gold" data-a="vsagain">Rematch</button><div class="row"><button class="rb wood" data-a="vs" aria-label="1v1 menu">'+ICONS.swp+'</button><button class="rb wood" data-a="home" aria-label="Home">'+ICONS.home+'</button></div></div>')}
+/* a fresh, normal stage every match: no twists, no blocked slots, big enough for two */
+function vsShape(){for(let k=0;k<30;k++){const n=(3+Math.floor(Math.random()*9))*CH+1+Math.floor(Math.random()*17);if(n%CH===9||n%CH===19)continue;const g=genLevel(n);if(g.cells.length>=56&&g.cells.length<=104)return g.cells}
+  return genLevel(5*CH+3).cells}
+function vsStart(){begin(VSC.lv,false);const cells=vsShape();
+  board=mkBoard(cells,null,'1v1');board.vs=true;
+  vs={name:vsFound?vsFound.name:'Rival',skin:vsFound?vsFound.sk:'neon',frz:0,myFrz:0,ch:0,meter:0,oCh:0,oMeter:0,oNext:now+10,nextT:now+2.4,out:false,over:false};
+  placed=[];belt=[];queue=[];spawnT=.8;layout();pwEl.hidden=true;vsBar.hidden=false;vsUI();hud();setHintText('Set more gems than '+vs.name+'!')}
+const vsCount=w=>{let n=0;for(const pp of placed)if(pp.own===w)n+=pp.cells.length;return n};
+function vsUI(){if(!vs)return;for(const b of vsBar.querySelectorAll('button')){b.querySelector('b').textContent=vs.ch;b.disabled=!vs.ch||st!=='play'||vs.out}
+  vsBar.querySelector('.vm i').style.width=Math.min(100,vs.meter/VSC.every*100)+'%';vsBar.classList.toggle('full',vs.ch>=2&&!vs.out)}
+function vsCharge(n){if(!vs)return;vs.meter+=n;while(vs.meter>=VSC.every&&vs.ch<2){vs.meter-=VSC.every;vs.ch++;sfx.gain()}if(vs.ch>=2)vs.meter=Math.min(vs.meter,VSC.every-.01);vsUI()}
+function vsSmash(pp){const{s,bx,by}=L;placed=placed.filter(q=>q!==pp);for(const[r,c]of pp.cells){board.fill.delete(K(r,c));const[x,y]=cen(r,c);burst(bx+x*s,by+y*s,pp.g.base,7,1.3)}sfx.brk();hud()}
+function vsFire(k){if(!vs||st!=='play'||vs.out||vs.ch<1)return;
+  if(k==='frz'){vs.ch--;vs.frz=Math.max(now,vs.frz)+4;sfx.frz();setHintText(vs.name+'\'s belt is frozen!')}
+  else{const theirs=placed.filter(pp=>pp.own==='bot');if(!theirs.length){sfx.no();setHintText('Nothing to break yet');return}vs.ch--;vsSmash(theirs[Math.floor(Math.random()*theirs.length)]);shake=4;setHintText('Broke one of '+vs.name+'\'s gems!')}
+  vsUI()}
+/* the rival takes a small gem that fits somewhere in the open slots */
+function vsBotPiece(){const open=board.cells.filter(([r,c])=>!board.fill.has(K(r,c)));if(!open.length)return null;
+  const want=2+Math.floor(Math.random()*3);for(let t=0;t<12;t++){const[r0,c0]=open[Math.floor(Math.random()*open.length)],got=[[r0,c0]],seen=new Set([K(r0,c0)]);
+    while(got.length<want){const fr=[];for(const[r,c]of got)for(const[x,y]of nb(r,c)){const k=K(x,y);if(!seen.has(k)&&board.cellSet.has(k)&&!board.fill.has(k))fr.push([x,y])}if(!fr.length)break;const q=fr[Math.floor(Math.random()*fr.length)];seen.add(K(q[0],q[1]));got.push(q)}
+    if(got.length>=Math.min(want,2)||open.length<3)return got}return[open[0]]}
+function vsTick(){if(!vs||vs.over)return;
+  if(now>=vs.frz&&now>=vs.nextT){const cells=vsBotPiece();if(cells){const gs=gemsFor(vs.skin),g=gs[Math.floor(Math.random()*gs.length)];
+      placed.push({cells,g,t:now,own:'bot'});for(const[r,c]of cells)board.fill.set(K(r,c),1);vs.oMeter+=cells.length;while(vs.oMeter>=VSC.every+3&&vs.oCh<2){vs.oMeter-=VSC.every+3;vs.oCh++}hud()}
+    vs.nextT=now+VSC.gap*(.75+Math.random()*.5)*((cells?cells.length:2)/3)*(vs.out?.35:1);
+    if(board.fill.size>=board.total)return vsEnd()}
+  if(!vs.out&&now>=vs.frz&&vs.oCh>0&&now>=vs.oNext){vs.oCh--;vs.oNext=now+7+Math.random()*7;const mine=placed.filter(pp=>pp.own==='me');
+    if(Math.random()<.5||!mine.length){vs.myFrz=Math.max(now,vs.myFrz)+4;sfx.frz();if(drag&&!drag.moved)drag=null;setHintText(vs.name+' froze your belt!',true)}
+    else{vsSmash(mine[Math.floor(Math.random()*mine.length)]);shake=6;buzz([30,30,30]);setHintText(vs.name+' broke one of your gems!',true)}}}
+function vsOut(){if(!vs||vs.out)return;vs.out=true;belt=[];drag=null;sfx.jam();buzz([60,40,60]);shake=10;vsUI();setHintText('Your belt jammed — '+vs.name+' keeps going',true)}
+function vsPaint(b){}
+function vsDraw(){if(!vs||!board||!board.vs)return;
+  const tag=(txt,n,x,al,frozen)=>{ctx.save();ctx.font='800 15px "Baloo 2",system-ui,sans-serif';const t=txt+'  '+n,w=ctx.measureText(t).width+28,X=al==='r'?x-w:x,y=L.sT+96;
+    ctx.fillStyle=frozen?'#dff4ff':'rgba(255,255,255,.92)';rr(ctx,X,y-14,w,28,14);ctx.fill();ctx.fillStyle=TH.accd;ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(txt,X+14,y+1);ctx.globalAlpha=.6;ctx.fillText(String(n),X+14+ctx.measureText(txt+'  ').width,y+1);ctx.restore()};
+  tag('You',vsCount('me'),16,'l',now<vs.myFrz);tag(vs.name,vsCount('bot'),W-16,'r',now<vs.frz)}
+function vsBeltIce(){if(!vs||!board||!board.vs||now>=vs.myFrz)return;const{beltY:y,beltH:h}=L,a=Math.min(1,(vs.myFrz-now)*2);ctx.save();ctx.globalAlpha=.5*a;rr(ctx,12,y-12,W-24,h+24,32);ctx.fillStyle='#d8f3ff';ctx.fill();ctx.globalAlpha=a;ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle='#4aa8d8';ctx.font='800 18px "Baloo 2",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('Frozen '+Math.ceil(vs.myFrz-now),W/2,y+h/2);ctx.restore()}
+function vsEnd(){if(!vs||vs.over)return;vs.over=true;st='over';mode=null;belt=[];setHintText('');vsBar.hidden=true;
+  const me=vsCount('me'),op=vsCount('bot'),win=me>op,tie=me===op,prize=win?300:tie?150:60;prog.wal=(prog.wal||0)+prize;prog.xp+=prize;prog.vsW=(prog.vsW||0)+(win?1:0);prog.vsL=(prog.vsL||0)+(win||tie?0:1);save();
+  if(win){sfx.win();buzz([20,40,20])}else sfx.jam();
+  show('<div class="card wood"><h2>'+(win?'You win!':tie?'It\'s a tie!':vs.name+' wins')+'</h2><div class="vres"><div><b>'+me+'</b><small>You</small></div><span>–</span><div><b>'+op+'</b><small>'+vs.name+'</small></div></div>'+
+    '<div class="score">'+GEMI+'<span>+'+prize+'</span></div><button class="btn gold" data-a="vsnext">Next match</button><button class="btn alt" data-a="vsagain">Rematch '+vs.name+'</button><div class="row"><button class="rb wood" data-a="home" aria-label="Home">'+ICONS.home+'</button></div></div>')}
 function vaults(){const cur=lvN(prog.unl),n=Math.max(10,cur+2);
   const cards=Array.from({length:n},(_,j)=>{const base=j*CH,m=theme(base),lock=base>prog.unl;let s=0;for(let i=0;i<CH;i++)s+=prog.stars[base+i]||0;
     return'<button class="lc wood'+(j+1===cur?' cur':'')+'" data-a="vault" data-n="'+j+'"'+(lock?' disabled':'')+'><span class="sw" style="background:linear-gradient(160deg,'+m.sky[0]+','+m.sky[1]+')">'+(lock?ICONS.lock:(j+1))+'</span><small>'+STAR(1)+s+' / '+CH*3+'</small></button>'}).join('');
@@ -1207,7 +1206,7 @@ function complete(){st='done';setHintText('');
   prog.stars[lvl]=Math.max(prog.stars[lvl]||0,stars);prog.unl=Math.max(prog.unl,lvl+1);prog.wal=(prog.wal||0)+score;prog.xp+=score;prog.best=Math.max(prog.best,score);save();
   show('<div class="card wood"><h2>'+(lvUp?'Level done!':'Stage clear!')+'</h2><div class="stars">'+[0,1,2].map(j=>crown?CROWNI:STAR(j<stars)).join('')+'</div>'+(crown?'<p class="cr">'+board.name+' set!</p>':'')+'<div class="score">'+GEMI+'<span id="cs"></span></div><button class="btn gold" data-a="next">Next</button><div class="row"><button class="rb wood" data-a="again" aria-label="Replay">'+ICONS.replay+'</button><button class="rb wood" data-a="home" aria-label="Home">'+ICONS.home+'</button></div></div>');
   setVal('cs',score);sfx.win()}
-function gameOver(){if(board&&board.vs){shake=10;return vsEnd(false,'jam')}mode=null;sfx.jam();buzz([60,40,60]);shake=10;setHintText('');
+function gameOver(){if(board&&board.vs)return vsOut();mode=null;sfx.jam();buzz([60,40,60]);shake=10;setHintText('');
   if(daily){const p=pct();abandonDaily();st='over';dailyPage(p+'%');return}
   st='over';prog.wal=(prog.wal||0)+Math.round(score/2);prog.xp+=Math.round(score/2);save();
   show('<div class="card wood"><h2>Belt jammed!</h2>'+(board.boss?'<p class="cr">Crown stages need a perfect run</p>':'')+(continued||board.boss?'':'<button class="btn gold" data-a="cont"><span>Keep going</span><small>Watch an ad</small></button>')+'<div class="row"><button class="rb wood" data-a="retry" aria-label="Retry">'+ICONS.replay+'</button><button class="rb wood" data-a="home" aria-label="Home">'+ICONS.home+'</button></div></div>')}
@@ -1223,9 +1222,9 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disa
   else if(a==='vaults')vaults(Math.floor(prog.unl/(CH*METALS.length)));
   else if(a==='shop')shop();
   else if(a==='vs')vsLobby();
-  else if(a==='vsd'){vsDiff=b.dataset.k;for(const x of ov.querySelectorAll('.seg button'))x.classList.toggle('on',x.dataset.k===vsDiff)}
   else if(a==='vsfind')vsFind();
-  else if(a==='vsagain'){vsFound=vsFound||{name:vs?vs.name:'Rival',sk:vs?vs.skin:'neon'};vsStart()}
+  else if(a==='vsagain'){vsFound={name:vs?vs.name:'Rival',sk:vs?vs.skin:'neon'};vsStart()}
+  else if(a==='vsnext'){vsFound=vsPickRival();vsStart()}
   else if(a==='tab'){shopTab=b.dataset.k;shopGrid()}
   else if(a==='sel')shopOpen(b.dataset.k,b.dataset.n);
   else if(a==='unsel'){const sh=$('sheet');if(sh)sh.hidden=true;shopSel=null}
