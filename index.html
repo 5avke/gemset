@@ -157,6 +157,19 @@ h2{font-size:38px;font-weight:800;margin:0 0 12px;line-height:1}
 #ov.home{justify-content:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 84px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}#ov.home .hero{flex:1 1 0;height:auto;min-height:150px}
 #pw .wood,#hint,#hud .wood{-webkit-backdrop-filter:none;backdrop-filter:none}
 .card p.cr{margin:-6px 0 14px;font-weight:700;color:#8d82a3;font-size:15px}.card h2+.stars+p.cr{margin:-4px 0 16px}
+.top .tl{display:flex;gap:10px}.shopb{cursor:pointer}.pill .gem{width:22px;height:22px}
+.page h3.sh{margin:10px 4px 0;font-size:19px;color:#fff;text-shadow:0 2px 0 rgba(50,25,70,.18)}
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sgrid.one{grid-template-columns:minmax(0,1fr)}
+.sc{display:grid;justify-items:center;gap:6px;padding:14px 10px 12px;border-radius:26px;text-align:center}
+.sc b{font-size:17px}.sc b em{font-style:normal;opacity:.75;font-size:15px}.sc small{font-size:13px;opacity:.85;font-weight:600;line-height:1.25;max-width:26ch}
+.sc .pt{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 14px;border-radius:15px;background:rgba(255,255,255,.92);color:var(--accd);font-size:15px;font-weight:800}
+.sc .pt .gem{width:16px;height:16px}.sc.on{box-shadow:inset 0 0 0 3px #fff,0 8px 20px rgba(50,25,70,.14)}.sc.on .pt{background:var(--accd);color:#fff}
+.sc.arm .pt{background:#ffd23f;color:#5a3d00}
+.sp{width:96px;height:40px}.bp{position:relative;display:block;width:110px;height:36px;border-radius:12px;border:2px solid;overflow:hidden}
+.bp i{position:absolute;inset:6px 5px;border-radius:8px}.bp b{position:relative;display:inline-block;width:4px;height:4px;border-radius:2px;margin:1px 6px 0}
+.bx{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.92);color:var(--accd)}.bx .ico{width:24px;height:24px}
+.page .wal{justify-self:end;font-size:17px;height:40px;padding:0 12px 0 10px}.smsg{margin:0;text-align:center;font-weight:800;color:#fff;text-shadow:0 1px 0 rgba(50,25,70,.2)}
+.snote{margin:6px 0 20px;text-align:center;font-size:13px;color:#fff;opacity:.85}
 </style>
 </head>
 <body>
@@ -194,9 +207,21 @@ const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const mix=(A,B,t)=>A.map((v,i)=>Math.round(v+(B[i]-v)*t));
 const rgb=a=>'rgb('+a.join(',')+')';
 const NORM=[[0,1],[.866,-.5],[-.866,-.5],[0,-1],[.866,.5],[-.866,.5]];
-const GEMS=[['#ff4f6e','#a1173a','#ffd6de'],['#4b7bff','#1d3a9e','#d6e2ff'],['#2fd39a','#0b7a57','#d2fff0'],['#ffb238','#b86208','#fff1d2'],['#a86bff','#5a26b3','#efe2ff'],['#2fd0f0','#0b7a96','#d6faff']].map(([a,b,c],i)=>{const A=hx(a),B=hx(b),C=hx(c);
+/* gem styles for the shop: each is six [base, deep, light] colours */
+const SKINS=[
+ {id:'classic',n:'Classic',price:0,pal:[['#ff4f6e','#a1173a','#ffd6de'],['#4b7bff','#1d3a9e','#d6e2ff'],['#2fd39a','#0b7a57','#d2fff0'],['#ffb238','#b86208','#fff1d2'],['#a86bff','#5a26b3','#efe2ff'],['#2fd0f0','#0b7a96','#d6faff']]},
+ {id:'pastel',n:'Pastel',price:3000,pal:[['#ff9fb4','#c45c78','#ffe9ee'],['#9db8ff','#5470c9','#eef2ff'],['#8fe3c4','#3d9c7c','#eafff6'],['#ffd08a','#c48a2e','#fff6e4'],['#cba8ff','#7d55c4','#f5edff'],['#8fe6f5','#3b9fb3','#ebfcff']]},
+ {id:'candy',n:'Candy',price:4000,pal:[['#ff6fb5','#c0206e','#ffe0f0'],['#ff8a3d','#c04e00','#ffe6d2'],['#b6f03c','#5f9400','#f2ffd6'],['#ffd23f','#c09000','#fff6cf'],['#ff5c5c','#b31c1c','#ffe0e0'],['#5ce1e6','#1a9599','#e0fdff']]},
+ {id:'ice',n:'Ice',price:5000,pal:[['#bfe8ff','#5a9fc9','#ffffff'],['#8fd0f5','#3a7fb0','#f0faff'],['#d2f1ff','#6fa9cc','#ffffff'],['#a8c8ff','#4a6fc0','#f2f6ff'],['#c9d9f0','#7088b0','#ffffff'],['#9ee8e8','#3c9e9e','#f0ffff']]},
+ {id:'neon',n:'Neon',price:6000,pal:[['#ff2d8a','#7a0040','#ffc2e0'],['#2d6bff','#0a1f80','#c2d4ff'],['#00f0a0','#00704a','#b8ffe6'],['#ffe100','#a08000','#fff8b0'],['#b13cff','#4d0080','#ecc9ff'],['#00e5ff','#006a80','#c0f8ff']]},
+ {id:'midnight',n:'Midnight',price:7000,pal:[['#d81b60','#4a0020','#ff9ec4'],['#3949ab','#0d1240','#b3bbff'],['#00897b','#002620','#80e0d0'],['#f4511e','#5c1f00','#ffb380'],['#8e24aa','#26003d','#d39cff'],['#0097a7','#003238','#80e8f0']]},
+ {id:'royal',n:'Royal metals',price:9000,pal:[['#f5c542','#9a6a00','#fff4cc'],['#c9ccd6','#6c7285','#ffffff'],['#e8a598','#9c5a4e','#fff0ec'],['#cd8a45','#7a4a16','#ffe6cc'],['#e5e4e2','#8f8e8c','#ffffff'],['#3fbf7f','#13663f','#d9ffe9']]}];
+const skinOf=id=>SKINS.find(k=>k.id===id)||SKINS[0];
+function buildGems(pal){return pal.map(([a,b,c],i)=>{const A=hx(a),B=hx(b),C=hx(c);
   const sh=NORM.map(n=>{const t=.5+.5*(n[0]*-.42+n[1]*-.91);return t<.5?mix(B,A,.35+.65*t/.5):mix(A,C,(t-.5)/.5*.6)});
-  return{i,base:a,sh:sh.map(rgb),lt:sh.map(v=>rgb(mix(v,[255,255,255],.3))),dk:rgb(mix(B,[40,10,40],.15))}});
+  return{i,base:a,sh:sh.map(rgb),lt:sh.map(v=>rgb(mix(v,[255,255,255],.3))),dk:rgb(mix(B,[40,10,40],.15))}})}
+let GEMS=buildGems(SKINS[0].pal),skinId='classic';
+function useSkin(id){const k=skinOf(id);if(k.id===skinId)return;skinId=k.id;GEMS=buildGems(k.pal);for(const key in SPR)delete SPR[key]}
 
 /* vault themes: one per chapter of 20 gems */
 const METALS=[
@@ -624,7 +649,9 @@ function looseGem(b,x,y){const g=GEMS[Math.floor(Math.random()*GEMS.length)],sz=
 
 /* gem sprites, rendered once per color and size */
 const SPS=()=>Math.max(24,Math.round(L.s||40));
-function sprite(g,up){const S=SPS(),key=g.i+'|'+up+'|'+S;let c=SPR[key];if(c)return c;
+/* boosts for the shop */
+const BOOSTS=[{id:'shield',n:'Streak shield',price:1500,d:'Saves your daily streak if you miss one day'},{id:'boost',n:'Power pack',price:1200,d:'+1 break, swap and freeze on your next stage'}];
+function sprite(g,up){const S=SPS(),key=skinId+'|'+g.i+'|'+up+'|'+S;let c=SPR[key];if(c)return c;
   const p=3,w=S+2*p,h=S*H3+2*p;c=document.createElement('canvas');c.width=Math.ceil(w*dpr);c.height=Math.ceil(h*dpr);const x=c.getContext('2d');x.scale(dpr,dpr);x.translate(p,p);
   const P=up?[[0,S*H3],[S,S*H3],[S/2,0]]:[[0,0],[S,0],[S/2,S*H3]],G=[S/2,up?S*H3*2/3:S*H3/3],b0=up?0:3;
   for(let e=0;e<3;e++){const A=P[e],B=P[(e+1)%3];x.beginPath();x.moveTo(G[0],G[1]);x.lineTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.closePath();x.fillStyle=g.sh[b0+e];x.fill();x.strokeStyle=g.sh[b0+e];x.lineWidth=.8;x.stroke()}
@@ -644,6 +671,7 @@ function setup(i,t,dl){
   noRot=board.mod.includes('Fixed angle');
   placed=[];belt=[];drag=null;parts=[];floats=[];combo=0;lastPlace=-9;spawnT=.5;cutT=0;lvlT=now;score=0;mode=null;frzEnd=-1;
   pw={swp:1,frz:1};usedN=0;continued=false;
+  if(!t&&!daily&&!board.boss&&prog.boost>0){prog.boost--;pw={swp:2,frz:2};prog.brk=Math.min(BRK_MAX+1,(prog.brk||0)+1);save()}
   queue=t?partition(board.cells,[3,2,1]).map(pc=>mkPiece(pc,false)):[];hintStep=t?0:-1;
   $('timer').hidden=!daily;pwEl.hidden=crownRun();
   layout();hud();pwUI();
@@ -779,12 +807,20 @@ function shine(k){if(k<0||k>1)return;const{s,bx,by}=L,b=bounds(board.cells),x0=b
 function drum(x,y,w,h){const F=TH.f,g=ctx.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'#2a170c');g.addColorStop(.35,F[1]);g.addColorStop(.5,F[0]);g.addColorStop(.7,F[1]);g.addColorStop(1,'#2a170c');rr(ctx,x,y,w,h,w/2);ctx.fillStyle=g;ctx.fill();
   ctx.save();rr(ctx,x,y,w,h,w/2);ctx.clip();ctx.strokeStyle='rgba(40,20,5,.35)';ctx.lineWidth=2;const sp=12,o=beltOff%sp;ctx.beginPath();for(let yy=y-o;yy<y+h+sp;yy+=sp){ctx.moveTo(x,yy);ctx.lineTo(x+w,yy)}ctx.stroke();ctx.restore();
   rr(ctx,x,y,w,h,w/2);ctx.strokeStyle='rgba(30,12,2,.7)';ctx.lineWidth=1;ctx.stroke()}
-function drawBelt(){
+/* belt styles for the shop */
+const BELTS=[
+ {id:'glass',n:'Glass',price:0,frame:'rgba(255,255,255,.26)',edge:'rgba(255,255,255,.6)',bed:'rgba(50,25,70,.1)',dot:'rgba(255,255,255,.55)'},
+ {id:'mint',n:'Mint',price:2500,frame:'rgba(190,255,230,.5)',edge:'rgba(220,255,240,.95)',bed:'rgba(0,90,70,.14)',dot:'#eafff6'},
+ {id:'wood',n:'Wood',price:4000,frame:'rgba(176,112,62,.88)',edge:'#f0c08a',bed:'rgba(70,35,12,.38)',dot:'#ffe2b8'},
+ {id:'night',n:'Night',price:5000,frame:'rgba(24,24,52,.78)',edge:'rgba(150,180,255,.8)',bed:'rgba(0,0,0,.3)',dot:'#a9d4ff'},
+ {id:'gold',n:'Gold',price:7000,frame:'rgba(255,214,110,.62)',edge:'#fff0b8',bed:'rgba(120,70,0,.2)',dot:'#fff6d0'}];
+const beltOf=id=>BELTS.find(k=>k.id===id)||BELTS[0];
+function drawBelt(){const BS=beltOf(prog.beltS);
   const{beltY:y,beltH:h,beltL:x0,beltR:x1}=L,fz=frozen(),waiting=spawnT<-.2&&!tut&&st==='play'&&!fz;
-  rr(ctx,12,y-12,W-24,h+24,32);ctx.fillStyle='rgba(255,255,255,.26)';ctx.fill();
-  ctx.strokeStyle=waiting?'rgba(255,80,100,'+(.6+.4*Math.sin(now*10)).toFixed(2)+')':'rgba(255,255,255,.6)';ctx.lineWidth=waiting?3:2;ctx.stroke();
-  rr(ctx,22,y-2,W-44,h+4,24);ctx.fillStyle='rgba(50,25,70,.1)';ctx.fill();
-  const sp=22,o=beltOff%sp;ctx.fillStyle='rgba(255,255,255,.55)';for(let x=x0-o;x<x1+sp;x+=sp){if(x<26||x>W-26)continue;ctx.beginPath();ctx.arc(x,y+h+5,2,0,7);ctx.fill();ctx.beginPath();ctx.arc(x,y-5,2,0,7);ctx.fill()}
+  rr(ctx,12,y-12,W-24,h+24,32);ctx.fillStyle=BS.frame;ctx.fill();
+  ctx.strokeStyle=waiting?'rgba(255,80,100,'+(.6+.4*Math.sin(now*10)).toFixed(2)+')':BS.edge;ctx.lineWidth=waiting?3:2;ctx.stroke();
+  rr(ctx,22,y-2,W-44,h+4,24);ctx.fillStyle=BS.bed;ctx.fill();
+  const sp=22,o=beltOff%sp;ctx.fillStyle=BS.dot;for(let x=x0-o;x<x1+sp;x+=sp){if(x<26||x>W-26)continue;ctx.beginPath();ctx.arc(x,y+h+5,2,0,7);ctx.fill();ctx.beginPath();ctx.arc(x,y-5,2,0,7);ctx.fill()}
   ctx.save();rr(ctx,22,y-2,W-44,h+4,24);ctx.clip();
   for(const p of belt){const[ox,oy]=beltOrigin(p);
     if(p===(lifted()&&drag.p)){ctx.beginPath();for(const[r,c]of p.cells)cellPath(ctx,r,c,ox,oy,p.bs);ctx.strokeStyle='rgba(255,255,255,.6)';ctx.setLineDash([3,4]);ctx.lineWidth=1.5;ctx.stroke();ctx.setLineDash([]);continue}
@@ -920,15 +956,17 @@ const wantsInterstitial=n=>n>=5&&n%3===0;
 let dbP=null,userP=null,uid=null;
 function caps(){if(!dbP){const c=window.claude;dbP=c&&c.use?c.use('db').catch(()=>null):Promise.resolve(null);userP=c&&c.use?c.use('user').catch(()=>null):Promise.resolve(null);
   userP.then(u=>u&&u.id()).then(id=>{uid=id||null}).catch(()=>{})}return Promise.all([dbP,userP])}
-function dRun(){const t=todayKey();if(!prog.dRun||prog.dRun.day!==t)prog.dRun={day:t,tries:0,extra:0,active:false,best:null,cur:null,streak:dStreak()};return prog.dRun}
-function dStreak(){const d=prog.dRun;if(!d)return 0;return d.day===todayKey(1)&&d.best?(d.streak||1):0}
+function dRun(){const t=todayKey();if(!prog.dRun||prog.dRun.day!==t){let k=dStreak();const o=prog.dRun;
+  if(!k&&o&&o.best&&o.day===todayKey(2)&&prog.shield>0){prog.shield--;k=o.streak||1;prog.shieldUsed=t}
+  prog.dRun={day:t,tries:0,extra:0,active:false,best:null,cur:null,streak:k}}return prog.dRun}
+function dStreak(){const d=prog.dRun;if(!d)return 0;return(d.day===todayKey(1)||prog.shieldUsed===todayKey()&&d.day===todayKey(2))&&d.best?(d.streak||1):0}
 const canTry=()=>{const d=dRun();return!d.active&&d.tries<1+d.extra};
 const better=(a,b)=>{if(!a)return b;if(!b)return a;if(a.done!==b.done)return a.done?a:b;if(a.done)return a.ms<=b.ms?a:b;return a.pct!==b.pct?(a.pct>b.pct?a:b):(a.score>=b.score?a:b)};
 const canShare=()=>!!((window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())||(navigator.share&&!window.claude));
 function shareDaily(){const d=dRun();if(!d.best)return;const t='GemSet daily '+new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',timeZone:'UTC'})+': '+resTxt(d.best)+'. Can you beat it?',url='https://5avke.github.io/gemset/',S=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Share;
   if(S)S.share({title:'GemSet',text:t,url}).catch(()=>{});else if(navigator.share)navigator.share({title:'GemSet',text:t,url}).catch(()=>{})}
 const resTxt=r=>r?(r.done?fmtT(r.ms/1000):r.pct+'% set'):'—';
-function finishDaily(r){const d=dRun();if(!d.active)return;d.active=false;d.cur=null;const prev=d.best;d.best=better(d.best,r);if(!prev)d.streak=(d.streak||0)+1;if(r.done){const G=nativeG();if(G)G.gcSubmit({id:'gemset.daily',score:Math.round(r.ms/10)}).catch(()=>{})}try{window.dispatchEvent(new CustomEvent('gemset:daily'))}catch(e){}prog.xp+=Math.round(r.score*(r.done?1:.5));prog.best=Math.max(prog.best,r.score);save();submitBest()}
+function finishDaily(r){const d=dRun();if(!d.active)return;d.active=false;d.cur=null;const prev=d.best;d.best=better(d.best,r);if(!prev)d.streak=(d.streak||0)+1;if(r.done){const G=nativeG();if(G)G.gcSubmit({id:'gemset.daily',score:Math.round(r.ms/10)}).catch(()=>{})}try{window.dispatchEvent(new CustomEvent('gemset:daily'))}catch(e){}prog.wal=(prog.wal||0)+Math.round(r.score*(r.done?1:.5));prog.xp+=Math.round(r.score*(r.done?1:.5));prog.best=Math.max(prog.best,r.score);save();submitBest()}
 async function submitBest(){const d=dRun();if(!d.best)return;try{const[db]=await caps();if(!db)return;const u=await userP;const id=uid||(u&&await u.id());if(!id)return;uid=id;
   await db.doc('lb/'+id).set({day:d.day,done:!!d.best.done,ms:d.best.ms|0,pct:d.best.pct|0,score:d.best.score|0,at:Date.now()})}catch(e){}}
 let _gn;function nativeG(){if(_gn!==undefined)return _gn;const C=window.Capacitor;_gn=C&&C.isNativePlatform&&C.isNativePlatform()?(C.registerPlugin?C.registerPlugin('GemSetNative'):(C.Plugins&&C.Plugins.GemSetNative)||null):null;return _gn}
@@ -986,19 +1024,45 @@ function rankBlock(){return'<div class="rank"><div><b id="rkn"></b><span id="rkx
 function fillRank(){setVal('rkn',rankName(rankOf(prog.xp)));setVal('rkx',totalStars()+' stars');const b=$('rkb');if(b)b.style.width=(rankProg(prog.xp)*100)+'%'}
 function home(){
   decor();$('hud').hidden=true;setHintText('');resetArm=false;const sk=dRun().streak||0;
-  show('<div class="top"><div class="pill wood">'+STAR(1)+'<span id="ts"></span></div><button class="rb wood" data-a="settings" aria-label="Settings">'+ICONS.gear+'</button></div>'+
+  show('<div class="top"><div class="tl"><div class="pill wood">'+STAR(1)+'<span id="ts"></span></div><button class="pill wood shopb" data-a="shop" aria-label="Shop">'+GEMI+'<span id="tw"></span></button></div><button class="rb wood" data-a="settings" aria-label="Settings">'+ICONS.gear+'</button></div>'+
     '<div class="tt"><h1>GemSet</h1></div><div class="hero"></div>'+
     '<div class="bt"><button class="btn big gold" data-a="play"><span>Play</span><small id="pbs"></small></button><div class="tiles">'+
     '<button class="tile wood" data-a="daily">'+ICONS.cal+'Daily'+(sk?'<i id="dst"></i>':'')+'</button>'+
     '<button class="tile wood" data-a="vaults">'+ICONS.grid+'Levels</button></div>'+
     '<div class="hc wood"><u>'+ICONS.crown+'</u><div><p><b id="rkn"></b><span id="rkx"></span></p><div class="bar"><i id="rkb"></i></div></div></div>'+
     '<div class="nd" id="dcd"></div></div>','home');
-  setVal('ts',totalStars());setVal('pbs',tutDone?'Level '+lvN(prog.unl)+' · Stage '+stN(prog.unl):'Tutorial');setVal('dst',sk+(sk>1?' days':' day'));
+  setVal('ts',totalStars());setVal('tw',fmtN(prog.wal||0));setVal('pbs',tutDone?'Level '+lvN(prog.unl)+' · Stage '+stN(prog.unl):'Tutorial');setVal('dst',sk+(sk>1?' days':' day'));
   setVal('rkn',rankName(rankOf(prog.xp)));const a=300*(rankOf(prog.xp)-1)**2,b=300*rankOf(prog.xp)**2;setVal('rkx',(prog.xp-a)+' / '+(b-a)+' XP');$('rkb').style.width=(rankProg(prog.xp)*100)+'%';dcd();
   layout()}
 /* countdown to the next daily gem (resets at 00:00 UTC) */
 function dcd(){const e=$('dcd');if(!e)return;const m=Math.ceil((864e5-Date.now()%864e5)/6e4),h=Math.floor(m/60);e.textContent='New daily gem in '+(h?h+'h ':'')+String(m%60).padStart(h?2:1,'0')+'m'}
 setInterval(dcd,2e4);
+
+/* shop: gem styles, belt styles and boosts, paid with gems */
+const fmtN=n=>n>=1e4?(n/1e3).toFixed(n>=1e5?0:1).replace(/\.0$/,'')+'k':String(n);
+let shopArm=null;
+function skinPrev(k){return'<svg viewBox="0 0 96 40" class="sp">'+k.pal.slice(0,4).map((c,i)=>{const x=6+i*22,up=i%2===0;return up?'<path d="M'+x+' 34h28l-14-26z" fill="'+c[0]+'"/><path d="M'+(x+14)+' 8l-14 26h14z" fill="'+c[2]+'" opacity=".55"/><path d="M'+x+' 34h28l-14-26z" fill="none" stroke="'+c[1]+'" stroke-width="1.6" stroke-linejoin="round"/>':'<path d="M'+x+' 8h28l-14 26z" fill="'+c[0]+'"/><path d="M'+x+' 8h14l0 26z" fill="'+c[2]+'" opacity=".5"/><path d="M'+x+' 8h28l-14 26z" fill="none" stroke="'+c[1]+'" stroke-width="1.6" stroke-linejoin="round"/>'}).join('')+'</svg>'}
+function beltPrev(b){return'<span class="bp" style="background:'+b.frame+';border-color:'+b.edge+'"><i style="background:'+b.bed+'"></i>'+('<b style="background:'+b.dot+'"></b>').repeat(6)+'</span>'}
+function shopCard(kind,it){const own=it.price===0||prog.own.includes(it.id),on=kind==='skin'?skinId===it.id:kind==='belt'?(prog.beltS||'glass')===it.id:false,arm=shopArm===kind+':'+it.id;
+  const cnt=kind==='boost'?(it.id==='shield'?prog.shield:prog.boost):0;
+  const tag=kind==='boost'?(arm?'Tap to buy':GEMI+fmtN(it.price)):on?'In use':own?'Use':arm?'Tap to buy':GEMI+fmtN(it.price);
+  const pv=kind==='skin'?skinPrev(it):kind==='belt'?beltPrev(it):'<span class="bx">'+(it.id==='shield'?ICONS.cal:ICONS.brk)+'</span>';
+  return'<button class="sc wood'+(on?' on':'')+(arm?' arm':'')+'" data-a="buy" data-k="'+kind+'" data-n="'+it.id+'">'+pv+'<b>'+it.n+(cnt?' <em>×'+cnt+'</em>':'')+'</b>'+(it.d?'<small>'+it.d+'</small>':'')+'<span class="pt">'+tag+'</span></button>'}
+function shop(msg){show('<div class="page"><div class="ph"><button class="rb wood" data-a="home" aria-label="Back">'+ICONS.back+'</button><h2>Shop</h2><span class="pill wood wal">'+GEMI+'<span>'+fmtN(prog.wal||0)+'</span></span></div>'+
+  (msg?'<p class="smsg">'+msg+'</p>':'')+
+  '<h3 class="sh">Gem styles</h3><div class="sgrid">'+SKINS.map(k=>shopCard('skin',k)).join('')+'</div>'+
+  '<h3 class="sh">Belt styles</h3><div class="sgrid">'+BELTS.map(b=>shopCard('belt',b)).join('')+'</div>'+
+  '<h3 class="sh">Boosts</h3><div class="sgrid one">'+BOOSTS.map(b=>shopCard('boost',b)).join('')+'</div>'+
+  '<p class="snote">Spending gems never lowers your rank.</p></div>','pg')}
+function buy(kind,id){const list=kind==='skin'?SKINS:kind==='belt'?BELTS:BOOSTS,it=list.find(x=>x.id===id);if(!it)return;const key=kind+':'+id;
+  const own=it.price===0||prog.own.includes(id);
+  if(kind!=='boost'&&own){if(kind==='skin'){prog.skin=id;useSkin(id)}else prog.beltS=id;shopArm=null;save();sfx.swp();return shop()}
+  if((prog.wal||0)<it.price){shopArm=null;sfx.no();return shop('You need '+fmtN(it.price-(prog.wal||0))+' more gems')}
+  if(shopArm!==key){shopArm=key;sfx.ui();return shop()}
+  prog.wal-=it.price;shopArm=null;
+  if(kind==='boost'){if(id==='shield')prog.shield++;else prog.boost++}
+  else{prog.own.push(id);if(kind==='skin'){prog.skin=id;useSkin(id)}else prog.beltS=id}
+  save();sfx.gain();shop(it.n+(kind==='boost'?' added':' unlocked')+'!')}
 function vaults(){const cur=lvN(prog.unl),n=Math.max(10,cur+2);
   const cards=Array.from({length:n},(_,j)=>{const base=j*CH,m=theme(base),lock=base>prog.unl;let s=0;for(let i=0;i<CH;i++)s+=prog.stars[base+i]||0;
     return'<button class="lc wood'+(j+1===cur?' cur':'')+'" data-a="vault" data-n="'+j+'"'+(lock?' disabled':'')+'><span class="sw" style="background:linear-gradient(160deg,'+m.sky[0]+','+m.sky[1]+')">'+(lock?ICONS.lock:(j+1))+'</span><small>'+STAR(1)+s+' / '+CH*3+'</small></button>'}).join('');
@@ -1019,12 +1083,12 @@ function complete(){st='done';setHintText('');
   if(daily){dailyPage(fmtT(cutT-lvlT));sfx.win();return}
   const crown=board.boss,stars=crown?3:continued?1:usedN===0?3:usedN===1?2:1,lvUp=(lvl+1)%CH===0;
   if(stars===3&&lvl>=7&&!prog.askedReview){const G=nativeG();if(G){prog.askedReview=true;setTimeout(()=>G.requestReview().catch(()=>{}),1500)}}
-  prog.stars[lvl]=Math.max(prog.stars[lvl]||0,stars);prog.unl=Math.max(prog.unl,lvl+1);prog.xp+=score;prog.best=Math.max(prog.best,score);save();
+  prog.stars[lvl]=Math.max(prog.stars[lvl]||0,stars);prog.unl=Math.max(prog.unl,lvl+1);prog.wal=(prog.wal||0)+score;prog.xp+=score;prog.best=Math.max(prog.best,score);save();
   show('<div class="card wood"><h2>'+(lvUp?'Level done!':'Stage clear!')+'</h2><div class="stars">'+[0,1,2].map(j=>crown?CROWNI:STAR(j<stars)).join('')+'</div>'+(crown?'<p class="cr">'+board.name+' set!</p>':'')+'<div class="score">'+GEMI+'<span id="cs"></span></div><button class="btn gold" data-a="next">Next</button><div class="row"><button class="rb wood" data-a="again" aria-label="Replay">'+ICONS.replay+'</button><button class="rb wood" data-a="home" aria-label="Home">'+ICONS.home+'</button></div></div>');
   setVal('cs',score);sfx.win()}
 function gameOver(){mode=null;sfx.jam();buzz([60,40,60]);shake=10;setHintText('');
   if(daily){const p=pct();abandonDaily();st='over';dailyPage(p+'%');return}
-  st='over';prog.xp+=Math.round(score/2);save();
+  st='over';prog.wal=(prog.wal||0)+Math.round(score/2);prog.xp+=Math.round(score/2);save();
   show('<div class="card wood"><h2>Belt jammed!</h2>'+(board.boss?'<p class="cr">Crown stages need a perfect run</p>':'')+(continued||board.boss?'':'<button class="btn gold" data-a="cont"><span>Keep going</span><small>Watch an ad</small></button>')+'<div class="row"><button class="rb wood" data-a="retry" aria-label="Retry">'+ICONS.replay+'</button><button class="rb wood" data-a="home" aria-label="Home">'+ICONS.home+'</button></div></div>')}
 function pause(){if(st!=='play')return;st='paused';
   if(daily){show('<div class="card wood"><h2>Paused</h2><button class="btn gold" data-a="resume">Resume</button><button class="btn wood" data-a="dquit">Give up</button></div>');return}
@@ -1036,6 +1100,8 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disa
   else if(a==='go')begin(prog.unl,false);
   else if(a==='home')home();
   else if(a==='vaults')vaults(Math.floor(prog.unl/(CH*METALS.length)));
+  else if(a==='shop'){shopArm=null;shop()}
+  else if(a==='buy')buy(b.dataset.k,b.dataset.n);
   else if(a==='tier')vaults(+b.dataset.n);
   else if(a==='vault')vault(+b.dataset.n);
   else if(a==='lv')begin(+b.dataset.n,false);
@@ -1067,6 +1133,7 @@ function start(d){
   try{const s=JSON.parse(localStorage.getItem('gemset-v1')||'{}');if(s.prog)prog=Object.assign(prog,s.prog);tutDone=!!s.tutDone;muted=!!s.muted;if(s.musicOn===false)musicOn=false}catch(e){}
   if(d&&d.prog&&d.prog.unl>prog.unl){prog=Object.assign(prog,d.prog);tutDone=true}
   if(prog.brk==null)prog.brk=1;if(prog.brkP==null)prog.brkP=0;
+  if(prog.wal==null)prog.wal=prog.xp|0;prog.own=prog.own||['classic','glass'];prog.shield=prog.shield|0;prog.boost=prog.boost|0;useSkin(prog.skin||'classic');
   /* a daily run left open last time counts as submitted */
   const dr=prog.dRun;if(dr&&dr.active){dr.active=false;const c=dr.cur||{pct:0,score:0,ms:0};dr.best=better(dr.best,{done:false,ms:c.ms,pct:c.pct,score:c.score});save();if(dr.day===todayKey())submitBest()}
   caps();home();if(!DEMO){requestAnimationFrame(frame);au(true);for(const ev of['touchend','click','keydown'])document.addEventListener(ev,()=>{if(!ac||ac.state!=='running')au()},true)}
