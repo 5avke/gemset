@@ -973,17 +973,17 @@ function setHintText(t,warn,cls){hintEl.textContent=t;hintEl.hidden=!t;hintEl.cl
 let EL=null;const RMOT=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
 const SCENES=['buddies','garden','crystal','mushroom','butterfly','firefly','birds'];
 function elBuild(){const{s,bx,by}=L,ed=edgesOf(board.cells).map(([P,Q])=>[[bx+P[0]*s,by+P[1]*s],[bx+Q[0]*s,by+Q[1]*s]]),key=q=>Math.round(q[0]*4)+','+Math.round(q[1]*4),adj=new Map();
+  const BP=new Path2D();for(const[r,c]of board.cells){const t=tri(r,c);BP.moveTo(bx+t[0][0]*s,by+t[0][1]*s);BP.lineTo(bx+t[1][0]*s,by+t[1][1]*s);BP.lineTo(bx+t[2][0]*s,by+t[2][1]*s);BP.closePath()}
+  const hx=(elBuild.hc||(elBuild.hc=document.createElement('canvas').getContext('2d'))),inB=(x,y)=>hx.isPointInPath(BP,x,y);
   ed.forEach((e,i)=>{for(const q of e){const k=key(q);if(!adj.has(k))adj.set(k,[]);adj.get(k).push(i)}});
   const used=new Set(),loops=[];for(let i=0;i<ed.length;i++){if(used.has(i))continue;used.add(i);const lp=[ed[i][0]];let end=ed[i][1];
     for(let g=0;g<4000;g++){lp.push(end);const k=key(end),nx=(adj.get(k)||[]).find(j=>!used.has(j));if(nx==null)break;used.add(nx);const e=ed[nx];end=key(e[0])===k?e[1]:e[0]}
     if(lp.length>3){if(key(lp[lp.length-1])===key(lp[0]))lp.pop();loops.push(lp)}}
   const info=lp=>{let A=0,P=0;const seg=[];for(let i=0;i<lp.length;i++){const a=lp[i],b=lp[(i+1)%lp.length];A+=a[0]*b[1]-b[0]*a[1];const l=Math.hypot(b[0]-a[0],b[1]-a[1]);seg.push({a,b,l,o:P});P+=l}
-    const sg=A>0?1:-1;for(const q of seg){const dx=(q.b[0]-q.a[0])/q.l,dy=(q.b[1]-q.a[1])/q.l;q.dx=dx;q.dy=dy;q.nx=sg*dy;q.ny=-sg*dx}return{lp,seg,P,A:Math.abs(A)/2}};
+    for(const q of seg){const dx=(q.b[0]-q.a[0])/q.l,dy=(q.b[1]-q.a[1])/q.l;q.dx=dx;q.dy=dy;q.nx=dy;q.ny=-dx;const mx=(q.a[0]+q.b[0])/2,my=(q.a[1]+q.b[1])/2;if(inB(mx+q.nx*2.5,my+q.ny*2.5)){q.nx=-q.nx;q.ny=-q.ny}}return{lp,seg,P,A:Math.abs(A)/2}};
   const all=loops.map(info).sort((a,b)=>b.A-a.A);const outers=[];for(const q of all){if(!outers.length||q.A>all[0].A*.08)outers.push(q)}
   const R=rng32(board.cells.length*97+lvl*13+(daily?5:0)),z=Math.max(11,Math.min(18,s*.36)),cols=GEMS.map(g=>g.base);
   const scene=st==='title'?['buddies','garden','butterfly'][Math.floor(R()*3)]:SCENES[Math.floor(R()*SCENES.length)];
-  const BP=new Path2D();for(const[r,c]of board.cells){const t=tri(r,c);BP.moveTo(bx+t[0][0]*s,by+t[0][1]*s);BP.lineTo(bx+t[1][0]*s,by+t[1][1]*s);BP.lineTo(bx+t[2][0]*s,by+t[2][1]*s);BP.closePath()}
-  const hx=(elBuild.hc||(elBuild.hc=document.createElement('canvas').getContext('2d'))),inB=(x,y)=>hx.isPointInPath(BP,x,y);
   const top=st==='title'?L.sT+150:L.sT+104,bot=Math.min(H-20,L.beltY-110),okPt=(x,y)=>x>12&&x<W-12&&y>top&&y<bot&&!inB(x,y),okSp=(x,y)=>x>10&&x<W-10&&y>L.sT+74&&y<bot&&!inB(x,y);
   /* corner spots pointing out into open space (vines, crystals) */
   const corners=[];for(const o of outers.slice(0,2))for(let i=0;i<o.seg.length;i++){const a=o.seg[(i-1+o.seg.length)%o.seg.length],b=o.seg[i],nx=a.nx+b.nx,ny=a.ny+b.ny,nl=Math.hypot(nx,ny);if(nl<1.2)continue;
@@ -997,7 +997,7 @@ function elBuild(){const{s,bx,by}=L,ed=edgesOf(board.cells).map(([P,Q])=>[[bx+P[
   const vine=n=>{for(const c of pick(corners,n,s*2.2)){c.bend=(R()<.5?-1:1)*(.18+R()*.18);c.ph=R()*6;c.col=cols[Math.floor(R()*cols.length)];c.t0=-99;c.tend=R()<.6;E.vines.push(c)}};
   if(scene==='buddies'){walk('gem',2,18);vine(2)}
   else if(scene==='garden'){walk('bug',2,12);vine(3)}
-  else if(scene==='crystal'){walk('gem',1,16);for(const c of pick(corners,3,s*2)){E.crystals.push({x:c.x,y:c.y,ux:c.ux,uy:c.uy,t0:-99,col:cols[Math.floor(R()*cols.length)],n:2+Math.floor(R()*2),ph:R()*6,len:s*(.7+R()*.4)})}}
+  else if(scene==='crystal'){walk('gem',1,16);for(const c of pick(spots,3,s*1.8).map(q=>({x:q.x,y:q.y,ux:q.nx,uy:q.ny}))){E.crystals.push({x:c.x,y:c.y,ux:c.ux,uy:c.uy,t0:-99,col:cols[Math.floor(R()*cols.length)],n:2+Math.floor(R()*2),ph:R()*6,len:s*(.6+R()*.3)})}}
   else if(scene==='mushroom'){walk('snail',1,6);for(const sp of pick(spots.filter(q=>q.ny<.3),4,s*1.6))E.shrooms.push({x:sp.x,y:sp.y,nx:sp.nx,ny:sp.ny,t0:-99,col:['#ff4f5e','#ff8a3d','#b46bff','#ffcf3f'][Math.floor(R()*4)],h:s*(.32+R()*.18),ph:R()*6})}
   else if(scene==='butterfly'){vine(2);for(let k=0;k<2;k++){const c=E.vines[k]||corners[k];if(!c)break;E.flies.push({type:'bf',cx:c.x+c.ux*c.len,cy:c.y+c.uy*c.len,ph:R()*6,col:cols[(k*3+1)%cols.length],r:s*(.7+R()*.4)})}}
   else if(scene==='firefly'){walk('gem',1,10);const o=outers[0];for(let k=0;k<7;k++)E.flies.push({type:'ff',o,u:R()*o.P,sp:(R()<.5?-1:1)*(8+R()*10),ph:R()*6,off:s*(.35+R()*.6)})}
@@ -1013,10 +1013,12 @@ function edgeLife(){if(!board||board.vs)return;if(!EL||EL.b!==board||EL.k!==L.s+
   for(const w of EL.walkers){if(!RMOT){if(w.pause>0)w.pause-=dt;else{w.u=(w.u+w.dir*w.sp*dt+w.o.P)%w.o.P;if(Math.random()<dt*.06){w.pause=1+Math.random()*1.5;if(Math.random()<.35)w.dir*=-1}}if(w.hop>0)w.hop-=dt;w.blink-=dt;if(w.blink<-.12)w.blink=2+Math.random()*3}drawWalker(w,z)}
   for(const f of EL.flies)f.type==='bf'?drawFly(f,z):drawFire(f,z,dt);
   ctx.restore()}
-function wPos(w){const o=w.o;let q=o.seg[0];for(const g of o.seg)if(w.u>=g.o&&w.u<g.o+g.l){q=g;break}const t=(w.u-q.o)/q.l;return{x:q.a[0]+(q.b[0]-q.a[0])*t,y:q.a[1]+(q.b[1]-q.a[1])*t,q}}
+function wPos(w){const o=w.o,sg=o.seg,n=sg.length;let k=0;for(let i=0;i<n;i++){const g=sg[i];if(w.u>=g.o&&w.u<g.o+g.l){k=i;break}}const q=sg[k],t=(w.u-q.o)/q.l,d=w.u-q.o,bl=Math.min(q.l*.5,(EL&&EL.z||14)*1.1);
+  let nx=q.nx,ny=q.ny,dx=q.dx,dy=q.dy;if(q.l-d<bl){const nq=sg[(k+1)%n],f=.5*(1-(q.l-d)/bl);nx=nx*(1-f)+nq.nx*f;ny=ny*(1-f)+nq.ny*f;dx=dx*(1-f)+nq.dx*f;dy=dy*(1-f)+nq.dy*f}else if(d<bl){const pq=sg[(k-1+n)%n],f=.5*(1-d/bl);nx=nx*(1-f)+pq.nx*f;ny=ny*(1-f)+pq.ny*f;dx=dx*(1-f)+pq.dx*f;dy=dy*(1-f)+pq.dy*f}
+  const nl=Math.hypot(nx,ny)||1,dl=Math.hypot(dx,dy)||1;return{x:q.a[0]+(q.b[0]-q.a[0])*t,y:q.a[1]+(q.b[1]-q.a[1])*t,q:{nx:nx/nl,ny:ny/nl,dx:dx/dl,dy:dy/dl}}}
 const INKC='#2a1838';
 function drawWalker(w,z){const P=wPos(w),q=P.q,walk=w.pause>0||RMOT?0:Math.sin(now*(w.type==='snail'?5:14)+w.ph),hop=w.hop>0?Math.sin((1-w.hop/.45)*Math.PI)*z*.9:0,X=ctx;
-  X.save();X.translate(P.x+q.nx*(z*.15+hop),P.y+q.ny*(z*.15+hop));X.rotate(Math.atan2(q.ny,q.nx)+Math.PI/2);if(w.dir<0)X.scale(-1,1);X.strokeStyle=INKC;X.lineWidth=Math.max(1.2,z*.11);
+  X.save();X.translate(P.x+q.nx*(z*.15+hop),P.y+q.ny*(z*.15+hop));X.rotate(Math.atan2(q.ny,q.nx)+Math.PI/2);if(((-q.ny)*q.dx+q.nx*q.dy)*w.dir<0)X.scale(-1,1);X.strokeStyle=INKC;X.lineWidth=Math.max(1.2,z*.11);
   if(w.type==='bug'){const k=1.15,Z=z*k;X.lineWidth=Math.max(1.2,Z*.09);
     for(const lx of[-.34,0,.34]){const sw=walk*Z*.12*(lx===0?-1:1);X.beginPath();X.moveTo(lx*Z,-Z*.22);X.quadraticCurveTo(lx*Z+sw*.5,-Z*.08,lx*Z+sw+Z*.06*Math.sign(lx||1),0);X.stroke()}
     /* head with antennae */
@@ -1064,11 +1066,11 @@ function drawVine(v){const X=ctx,S=L.s;X.save();X.translate(v.x,v.y);const sway=
   X.fillStyle='#ffd23f';X.beginPath();X.arc(0,0,pr*.42,0,7);X.fill();X.stroke();X.fillStyle='#ff9f1a';for(let i=0;i<5;i++){X.beginPath();X.arc(Math.cos(i*1.26)*pr*.2,Math.sin(i*1.26)*pr*.2,pr*.06,0,7);X.fill()}
   X.restore();X.restore()}
 function drawCrystal(c){const X=ctx,S=L.s;X.save();X.translate(c.x,c.y);X.rotate(Math.atan2(c.uy,c.ux)+Math.PI/2);
-  const base=hxc(c.col),lite=rgbc(mxc(base,[255,255,255],.5)),mid=c.col,dark=rgbc(mxc(base,[30,10,50],.35)),pulse=RMOT?.5:.5+.5*Math.sin(now*1.6+c.ph);
+  const base=hxc(c.col),lite=rgbc(mxc(base,[255,255,255],.5)),mid=c.col,dark=rgbc(mxc(base,[30,10,50],.35)),pulse=.5;
   /* glow */
   const gr=X.createRadialGradient(0,-c.len*.5,0,0,-c.len*.5,c.len*.9);gr.addColorStop(0,'rgba('+base.join(',')+','+(.25+.15*pulse)+')');gr.addColorStop(1,'rgba('+base.join(',')+',0)');X.fillStyle=gr;X.beginPath();X.arc(0,-c.len*.5,c.len*.9,0,7);X.fill();
   const shards=[[-.5,.62,-.55],[0,1,0],[.48,.72,.5],[.85,.42,.9]].slice(0,c.n+1);
-  for(const[ox,hk,ang]of shards){const h=c.len*hk,w=S*.12;X.save();X.translate(ox*S*.22,0);X.rotate(ang*.42);
+  for(const[ox,hk,ang]of shards){const h=c.len*hk,w=S*.12;X.save();X.translate(ox*S*.2,0);X.rotate(ang*.28);
     const P=[[-w,0],[-w,-h*.72],[0,-h],[w,-h*.72],[w,0]];
     X.beginPath();X.moveTo(P[0][0],P[0][1]);for(const q of P)X.lineTo(q[0],q[1]);X.closePath();X.fillStyle=mid;X.fill();
     X.beginPath();X.moveTo(-w,0);X.lineTo(-w,-h*.72);X.lineTo(0,-h);X.lineTo(-w*.15,-h*.6);X.lineTo(-w*.3,0);X.closePath();X.fillStyle=lite;X.fill();
