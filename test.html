@@ -917,6 +917,68 @@ function setHint(i){hintStep=i;setHintText(HINTS[i])}
 function setHintText(t,warn,cls){hintEl.textContent=t;hintEl.hidden=!t;hintEl.classList.toggle('warn',!!warn);hintEl.classList.toggle('mode',cls==='mode')}
 
 /* draw */
+
+/* ===== life around the board: little gem buddies stroll the outline and vines grow from the corners.
+   Everything sits just outside the cells, never under a finger, and costs a few draw calls a frame. ===== */
+let EL=null;const RMOT=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
+function elBuild(){const{s,bx,by}=L,ed=edgesOf(board.cells).map(([P,Q])=>[[bx+P[0]*s,by+P[1]*s],[bx+Q[0]*s,by+Q[1]*s]]),key=q=>Math.round(q[0]*4)+','+Math.round(q[1]*4),adj=new Map();
+  ed.forEach((e,i)=>{for(const q of e){const k=key(q);if(!adj.has(k))adj.set(k,[]);adj.get(k).push(i)}});
+  const used=new Set(),loops=[];for(let i=0;i<ed.length;i++){if(used.has(i))continue;used.add(i);const lp=[ed[i][0]];let end=ed[i][1];
+    for(let g=0;g<4000;g++){lp.push(end);const k=key(end),nx=(adj.get(k)||[]).find(j=>!used.has(j));if(nx==null)break;used.add(nx);const e=ed[nx];end=key(e[0])===k?e[1]:e[0]}
+    if(lp.length>3){if(key(lp[lp.length-1])===key(lp[0]))lp.pop();loops.push(lp)}}
+  const info=lp=>{let A=0,P=0;const seg=[];for(let i=0;i<lp.length;i++){const a=lp[i],b=lp[(i+1)%lp.length];A+=a[0]*b[1]-b[0]*a[1];const l=Math.hypot(b[0]-a[0],b[1]-a[1]);seg.push({a,b,l,o:P});P+=l}
+    const sg=A>0?1:-1;for(const q of seg){const dx=(q.b[0]-q.a[0])/q.l,dy=(q.b[1]-q.a[1])/q.l;q.dx=dx;q.dy=dy;q.nx=sg*dy;q.ny=-sg*dx}return{lp,seg,P,A:Math.abs(A)/2}};
+  const all=loops.map(info).sort((a,b)=>b.A-a.A);const outers=[];for(const q of all){if(!outers.length||q.A>all[0].A*.08)outers.push(q)}
+  const R=rng32(board.cells.length*97+lvl*13+(board.vs?7:0)),z=Math.max(11,Math.min(18,s*.36)),cols=GEMS.map(g=>g.base);
+  const BP=new Path2D();for(const[r,c]of board.cells){const t=tri(r,c);BP.moveTo(bx+t[0][0]*s,by+t[0][1]*s);BP.lineTo(bx+t[1][0]*s,by+t[1][1]*s);BP.lineTo(bx+t[2][0]*s,by+t[2][1]*s);BP.closePath()}
+  const hx=(elBuild.hc||(elBuild.hc=document.createElement('canvas').getContext('2d'))),inB=(x,y)=>hx.isPointInPath(BP,x,y);
+  /* walkers: one per decent-sized outline, two on the main one */
+  const walkers=[];outers.slice(0,3).forEach((o,i)=>{const n=i===0&&o.P>700?2:1;for(let k=0;k<n;k++)walkers.push({o,u:R()*o.P,dir:R()<.5?1:-1,sp:14+R()*10,col:cols[(i*2+k)%cols.length],hop:0,blink:R()*4,pause:0,ph:R()*6})});
+  /* vines: from outward-pointing corners, aimed at open space */
+  const vines=[],top=st==='title'?L.sT+150:L.sT+104,bot=Math.min(H-20,L.beltY-(board.vs?96:110));
+  for(const o of outers.slice(0,2)){const cand=[];for(let i=0;i<o.seg.length;i++){const a=o.seg[(i-1+o.seg.length)%o.seg.length],b=o.seg[i],cr=a.dx*b.dy-a.dy*b.dx,turn=(o.A>0?1:-1);
+      const nx=a.nx+b.nx,ny=a.ny+b.ny,nl=Math.hypot(nx,ny);if(nl<1.2)continue;const ux=nx/nl,uy=ny/nl,len=s*(1.1+R()*.7),tx=b.a[0]+ux*len,ty=b.a[1]+uy*len;
+      if(tx<14||tx>W-14||ty<top||ty>bot)continue;
+      let clear=true;for(const t of[.18,.35,.5,.65,.8,1,1.18]){for(const off of[-1,0,1]){const px=b.a[0]+ux*len*t-uy*off*s*.32,py=b.a[1]+uy*len*t+ux*off*s*.32;if(inB(px,py)){clear=false;break}}if(!clear)break}
+      if(clear)cand.push({x:b.a[0],y:b.a[1],ux,uy,len})}
+    for(let k=0;k<3&&cand.length;k++){const c=cand.splice(Math.floor(R()*cand.length),1)[0];if(vines.some(v=>Math.hypot(v.x-c.x,v.y-c.y)<s*2.2)){k--;if(!cand.length)break;continue}
+      c.bend=(R()<.5?-1:1)*(.18+R()*.18);c.ph=R()*6;c.col=cols[Math.floor(R()*cols.length)];c.t0=now+R()*.8;vines.push(c);if(vines.length>=3)break}}
+  return{b:board,k:s+'|'+bx+'|'+by+'|'+W+'|'+H,walkers,vines,z,pl:placed.length}}
+function edgeLife(){if(!board||board.vs)return;if(!EL||EL.b!==board||EL.k!==L.s+'|'+L.bx+'|'+L.by+'|'+W+'|'+H)EL=elBuild();const z=EL.z,dt=Math.min(.05,now-(EL.last||now));EL.last=now;
+  /* a buddy near a fresh placement hops with joy */
+  if(placed.length>EL.pl){const pp=placed[placed.length-1];if(pp&&pp.cells){const[cx,cy]=centerOf(pp.cells);for(const w of EL.walkers){const P=wPos(w);if(Math.hypot(P.x-cx,P.y-cy)<L.s*3.2&&w.hop<=0)w.hop=.45}}}EL.pl=placed.length;
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  for(const v of EL.vines)drawVine(v);
+  for(const w of EL.walkers){if(!RMOT){if(w.pause>0)w.pause-=dt;else{w.u=(w.u+w.dir*w.sp*dt+w.o.P)%w.o.P;if(Math.random()<dt*.06){w.pause=1+Math.random()*1.5;if(Math.random()<.35)w.dir*=-1}}if(w.hop>0)w.hop-=dt;w.blink-=dt;if(w.blink<-.12)w.blink=2+Math.random()*3}drawWalker(w,z)}
+  ctx.restore()}
+function wPos(w){const o=w.o;let q=o.seg[0];for(const g of o.seg)if(w.u>=g.o&&w.u<g.o+g.l){q=g;break}const t=(w.u-q.o)/q.l;return{x:q.a[0]+(q.b[0]-q.a[0])*t,y:q.a[1]+(q.b[1]-q.a[1])*t,q}}
+function drawWalker(w,z){const P=wPos(w),q=P.q,walk=w.pause>0||RMOT?0:Math.sin(now*14+w.ph),hop=w.hop>0?Math.sin((1-w.hop/.45)*Math.PI)*z*.9:0,X=ctx;
+  X.save();X.translate(P.x+q.nx*(z*.15+hop),P.y+q.ny*(z*.15+hop));X.rotate(Math.atan2(q.ny,q.nx)+Math.PI/2);if(w.dir<0)X.scale(-1,1);
+  /* legs */
+  X.strokeStyle='#2a1838';X.lineWidth=Math.max(1.4,z*.13);for(const sx of[-1,1]){const sw=walk*sx*z*.18;X.beginPath();X.moveTo(sx*z*.2,-z*.3);X.lineTo(sx*z*.22+sw,0);X.stroke()}
+  /* body: a little cut gem */
+  const bh=z*1.05,y0=-z*.3;X.beginPath();X.moveTo(0,y0-bh);X.lineTo(z*.55,y0-bh*.62);X.lineTo(z*.42,y0);X.lineTo(-z*.42,y0);X.lineTo(-z*.55,y0-bh*.62);X.closePath();X.fillStyle=w.col;X.fill();
+  X.fillStyle='rgba(255,255,255,.35)';X.beginPath();X.moveTo(0,y0-bh);X.lineTo(-z*.55,y0-bh*.62);X.lineTo(-z*.1,y0-bh*.55);X.closePath();X.fill();X.fillStyle='rgba(0,0,0,.14)';X.beginPath();X.moveTo(z*.55,y0-bh*.62);X.lineTo(z*.42,y0);X.lineTo(z*.12,y0);X.lineTo(z*.18,y0-bh*.55);X.closePath();X.fill();
+  X.strokeStyle='#2a1838';X.lineWidth=Math.max(1.2,z*.11);X.beginPath();X.moveTo(0,y0-bh);X.lineTo(z*.55,y0-bh*.62);X.lineTo(z*.42,y0);X.lineTo(-z*.42,y0);X.lineTo(-z*.55,y0-bh*.62);X.closePath();X.stroke();
+  /* face */
+  const ey=y0-bh*.45;if(w.blink<0){X.lineWidth=Math.max(1,z*.08);for(const sx of[-1,1]){X.beginPath();X.moveTo(sx*z*.2-z*.07,ey);X.lineTo(sx*z*.2+z*.07,ey);X.stroke()}}
+  else{for(const sx of[-1,1]){X.fillStyle='#2a1838';X.beginPath();X.ellipse(sx*z*.2+z*.04,ey,z*.075,z*.1,0,0,7);X.fill();X.fillStyle='#fff';X.beginPath();X.arc(sx*z*.2+z*.02,ey-z*.04,z*.03,0,7);X.fill()}}
+  X.strokeStyle='#2a1838';X.lineWidth=Math.max(1,z*.07);X.beginPath();X.arc(z*.04,ey+z*.1,z*.09,.2,Math.PI-.2);X.stroke();
+  if(w.hop>.2){X.fillStyle='#ffd23f';star4(X,z*.55,y0-bh*1.05,z*.22,'#fff27a')}
+  X.restore()}
+function drawVine(v){const g=RMOT?1:Math.max(0,Math.min(1,(now-v.t0)/4.5)),e=1-(1-g)*(1-g),X=ctx;if(e<=0)return;
+  X.save();X.translate(v.x,v.y);const sway=RMOT?0:Math.sin(now*1.1+v.ph)*.06*e;X.rotate(Math.atan2(v.uy,v.ux)+sway);
+  const Lv=v.len*e,bx=v.len*.5,by=v.bend*v.len*.35,pt=t=>{const u=1-t;return[2*u*t*bx+t*t*Lv,2*u*t*by*e]};
+  /* stem, thick at the base and thin at the tip */
+  const n=12;for(let i=0;i<n;i++){const a=pt(i/n*e),b=pt((i+1)/n*e);X.strokeStyle=i<n/2?'#3f8f2a':'#5cb83a';X.lineWidth=Math.max(1.2,L.s*.09*(1-i/n*.75));X.beginPath();X.moveTo(a[0],a[1]);X.lineTo(b[0],b[1]);X.stroke()}
+  /* leaves pop out as the stem passes them */
+  [.3,.52,.74].forEach((t,i)=>{if(e<t+.05)return;const k=Math.min(1,(e-t-.05)/.15),[x,y]=pt(t),side=i%2?1:-1,ls=L.s*.26*k;X.save();X.translate(x,y);X.rotate(side*.9+(RMOT?0:Math.sin(now*1.6+v.ph+i)*.12));
+    const lg=X.createLinearGradient(0,0,ls*1.6,0);lg.addColorStop(0,'#4aa52f');lg.addColorStop(1,'#9fe36a');X.fillStyle=lg;X.beginPath();X.moveTo(0,0);X.quadraticCurveTo(ls*.8,-ls*.7,ls*1.7,0);X.quadraticCurveTo(ls*.8,ls*.7,0,0);X.fill();
+    X.strokeStyle='rgba(255,255,255,.45)';X.lineWidth=1;X.beginPath();X.moveTo(ls*.15,0);X.lineTo(ls*1.4,0);X.stroke();X.restore()});
+  /* a flower opens at the tip */
+  if(e>.85){const k=Math.min(1,(e-.85)/.15),[x,y]=pt(1*e),pr=L.s*.17*k;X.save();X.translate(x,y);X.rotate(RMOT?0:now*.3+v.ph);for(let i=0;i<5;i++){X.rotate(Math.PI*2/5);X.fillStyle=v.col;X.beginPath();X.ellipse(0,-pr,pr*.55,pr*.85,0,0,7);X.fill();X.fillStyle='rgba(255,255,255,.35)';X.beginPath();X.ellipse(0,-pr*1.1,pr*.2,pr*.35,0,0,7);X.fill()}
+    X.fillStyle='#ffd23f';X.beginPath();X.arc(0,0,pr*.42,0,7);X.fill();X.strokeStyle='rgba(120,70,0,.4)';X.lineWidth=1;X.stroke();X.restore()}
+  X.restore()}
 function draw(){
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.drawImage(bg,0,0,W,H);
   ctx.save();if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
@@ -927,6 +989,7 @@ function draw(){
     for(const pp of placed){if(pp.bk)continue;const k=Math.min(1,(now-pp.t)/.22),sc=1+.14*(1-k)*(1-k);
       if(sc>1.001){const[cx,cy]=centerOf(pp.cells);ctx.save();ctx.translate(cx,cy);ctx.scale(sc,sc);ctx.translate(-cx,-cy)}
       for(const[r,c]of pp.cells)drawCell(r,c,bx,by,s,pp.g);outline(pp.cells,bx,by,s,null,pp.g);if(sc>1.001)ctx.restore()}
+    if(st==='play'||st==='title'||st==='cut')edgeLife();
     if(drag&&drag.ghost){const[AR,AC]=drag.ghost;ctx.save();ctx.globalAlpha=.38;for(const[r,c]of drag.p.cells)drawCell(r+AR,c+AC,bx,by,s,drag.p.g);ctx.restore();ctx.beginPath();for(const[r,c]of drag.p.cells)cellPath(ctx,r+AR,c+AC,bx,by,s);ctx.strokeStyle='rgba(255,246,220,.9)';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([])}
     if(st==='cut'||st==='title')shine(st==='cut'?(now-cutT)/1.1:((now%5)/1.6));
     if(st==='play'&&!tut&&now-lvlT<1.8)intro((now-lvlT)/1.8)}
