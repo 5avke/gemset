@@ -368,16 +368,16 @@ function ring(R,tgt){const opts=[];
 function twin(R,n,tgt){let A=bestK(famPick(R,n),Math.max(5,tgt/2));A=normCells(rotN(A,Math.floor(R()*6))).cells;
   let w=0;for(const[,c]of A)w=Math.max(w,c);const B=normCells(A.map(([r,c])=>[r,w-c])).cells,apart=R()<.5;
   const U=new Set(A.map(([r,c])=>K(r,c)));
-  for(let dc=w+8;dc>=2;dc-=2){let ok=true,adj=0;for(const[r,c]of B){const k=K(r,c+dc);if(U.has(k)){ok=false;break}for(const[x,y]of nb(r,c+dc))if(U.has(K(x,y)))adj++}
-    if(!ok)break;if(apart?(adj===0&&dc<=w+4):adj>0){for(const[r,c]of B)U.add(K(r,c+dc));return toCells(U)}}
-  for(const[r,c]of B)U.add(K(r,c+w+4));return toCells(U)}
+  const tst=dc=>{let adj=0;for(const[r,c]of B){if(U.has(K(r,c+dc)))return-1;for(const[x,y]of nb(r,c+dc))if(U.has(K(x,y)))adj++}return adj};
+  let t=w+8;for(let dc=w+8;dc>=2;dc-=2){const a=tst(dc);if(a<0)break;t=dc;if(a>0)break}
+  if(apart)while(tst(t)!==0)t+=2;for(const[r,c]of B)U.add(K(r,c+t));return toCells(U)}
 /* wide halves stack top and bottom (turned half a circle), so the pair fills a phone screen */
 const connectedish=cs=>cs&&cs.length>=6;
 function twinV(R,n,tgt){let A=null,best=1e9;for(let k=0;k<6;k++){const X=normCells(rotN(bestK(famPick(R,n),Math.max(5,tgt/2)),k)).cells;let w=0,h=0;for(const[r,c]of X){w=Math.max(w,c);h=Math.max(h,r)}const a=(h+1)*H3/((w/2)+1);if(Math.abs(a-.55)<best){best=Math.abs(a-.55);A=X}}
   let h=0;for(const[r]of A)h=Math.max(h,r);const B=normCells(rotN(A,3)).cells,apart=R()<.5,U=new Set(A.map(([r,c])=>K(r,c)));
-  for(let dr=h+6;dr>=2;dr-=2){let ok=true,adj=0;for(const[r,c]of B){const k=K(r+dr,c);if(U.has(k)){ok=false;break}for(const[x,y]of nb(r+dr,c))if(U.has(K(x,y)))adj++}
-    if(!ok)break;if(apart?(adj===0&&dr<=h+3):adj>0){for(const[r,c]of B)U.add(K(r+dr,c));return toCells(U)}}
-  for(const[r,c]of B)U.add(K(r+h+3+((h+3)%2),c));return toCells(U)}
+  const tst=dr=>{let adj=0;for(const[r,c]of B){if(U.has(K(r+dr,c)))return-1;for(const[x,y]of nb(r+dr,c))if(U.has(K(x,y)))adj++}return adj};
+  let t=h+6+((h+6)%2);for(let dr=t;dr>=2;dr-=2){const a=tst(dr);if(a<0)break;t=dr;if(a>0)break}
+  if(apart)while(tst(t)!==0)t+=2;for(const[r,c]of B)U.add(K(r+t,c));return toCells(U)}
 /* flower: a center with petals around it, 3- or 6-fold. Crowns use 3, dailies use 6 */
 const PETALS=[['h1',hexP(1),0],['h2',hexP(2),0],['l2',lozP(2),0],['l4',lozP(4),0],['l3',lozP(3),0]];
 const CENTERS=[['n',null],['h1',hexP(1)],['h2',hexP(2)],['h3',hexP(3)]];
