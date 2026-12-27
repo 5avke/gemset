@@ -1026,9 +1026,9 @@ function wPos(w){const o=w.o,sg=o.seg,n=sg.length;let k=0;for(let i=0;i<n;i++){c
   let nx=q.nx,ny=q.ny,dx=q.dx,dy=q.dy;if(q.l-d<bl){const nq=sg[(k+1)%n],f=.5*(1-(q.l-d)/bl);nx=nx*(1-f)+nq.nx*f;ny=ny*(1-f)+nq.ny*f;dx=dx*(1-f)+nq.dx*f;dy=dy*(1-f)+nq.dy*f}else if(d<bl){const pq=sg[(k-1+n)%n],f=.5*(1-d/bl);nx=nx*(1-f)+pq.nx*f;ny=ny*(1-f)+pq.ny*f;dx=dx*(1-f)+pq.dx*f;dy=dy*(1-f)+pq.dy*f}
   const nl=Math.hypot(nx,ny)||1,dl=Math.hypot(dx,dy)||1;return{x:q.a[0]+(q.b[0]-q.a[0])*t,y:q.a[1]+(q.b[1]-q.a[1])*t,q:{nx:nx/nl,ny:ny/nl,dx:dx/dl,dy:dy/dl}}}
 const INKC='#2a1838';
-function drawWalker(w,z){const P=wPos(w),q=P.q,fp=[[.5,0],[1,0],[.55,.7],[.55,-.7],[1.05,.5],[1.05,-.5],[1.25,.9],[1.25,-.9],[.4,1.05],[.4,-1.05],[1.3,0]],clip=EL&&EL.inB&&fp.some(([a,b])=>EL.inB(P.x+q.nx*(z*a+3)+q.dx*z*b,P.y+q.ny*(z*a+3)+q.dy*z*b));w.vis=Math.max(0,Math.min(1,(w.vis==null?1:w.vis)+(clip?-1:1)*.2));if(w.vis<=0)return;ctx.globalAlpha=w.vis;
+function drawWalker(w,z){const P=wPos(w),q=P.q,fp=[[.5,0],[1,0],[.55,.7],[.55,-.7],[1.05,.5],[1.05,-.5],[1.25,.9],[1.25,-.9],[.4,1.05],[.4,-1.05],[1.3,0]],clip=EL&&EL.inB&&fp.some(([a,b])=>EL.inB(P.x+q.nx*z*(a+.1)+q.dx*z*b,P.y+q.ny*z*(a+.1)+q.dy*z*b));w.vis=Math.max(0,Math.min(1,(w.vis==null?1:w.vis)+(clip?-1:1)*.2));if(w.vis<=0)return;ctx.globalAlpha=w.vis;
   const walk=w.pause>0||RMOT?0:Math.sin(now*(w.type==='snail'?5:14)+w.ph),hop=w.hop>0?Math.sin((1-w.hop/.45)*Math.PI)*z*.9:0,X=ctx;
-  X.save();X.translate(P.x+q.nx*(z*.15+3+hop),P.y+q.ny*(z*.15+3+hop));X.rotate(Math.atan2(q.ny,q.nx)+Math.PI/2);if(((-q.ny)*q.dx+q.nx*q.dy)*w.dir<0)X.scale(-1,1);X.strokeStyle=INKC;X.lineWidth=Math.max(1.2,z*.11);
+  X.save();X.translate(P.x+q.nx*hop,P.y+q.ny*hop);X.rotate(Math.atan2(q.ny,q.nx)+Math.PI/2);if(((-q.ny)*q.dx+q.nx*q.dy)*w.dir<0)X.scale(-1,1);X.strokeStyle=INKC;X.lineWidth=Math.max(1.2,z*.11);
   if(w.type==='bug'){const k=1.15,Z=z*k;X.lineWidth=Math.max(1.2,Z*.09);
     for(const lx of[-.34,0,.34]){const sw=walk*Z*.12*(lx===0?-1:1);X.beginPath();X.moveTo(lx*Z,-Z*.22);X.quadraticCurveTo(lx*Z+sw*.5,-Z*.08,lx*Z+sw+Z*.06*Math.sign(lx||1),0);X.stroke()}
     /* head with antennae */
@@ -1112,7 +1112,7 @@ let FFS=null;function drawFire(f,z,dt){if(!RMOT)f.u=(f.u+f.sp*dt+f.o.P)%f.o.P;co
   const r=z*1.1;ctx.globalAlpha=a;ctx.drawImage(FFS,x-r,y-r,r*2,r*2);ctx.globalAlpha=1}
 function drawBird(b,z,dt){const X=ctx;if(b.fly>0&&!RMOT)b.fly-=dt;const away=b.fly>0?Math.min(1,(4.5-b.fly)/1.2)*(b.fly>1.2?1:b.fly/1.2):0;
   if(!RMOT&&b.fly<=0&&Math.random()<dt*.25)b.hop=.3;if(b.hop>0)b.hop-=dt;const hop=b.hop>0?Math.sin((1-b.hop/.3)*Math.PI)*z*.35:0;
-  const x=b.x+b.dir*away*W*.6,y=b.y-z*.1-3-hop-away*H*.35,fl=away>0?Math.sin(now*22):0;if(away>.98)return;
+  const x=b.x+b.dir*away*W*.6,y=b.y-hop-away*H*.35,fl=away>0?Math.sin(now*22):0;if(away>.98)return;
   X.save();X.translate(x,y);X.scale(b.dir,1);X.strokeStyle=INKC;X.lineWidth=Math.max(1,z*.08);
   X.fillStyle=b.col;X.beginPath();X.ellipse(0,-z*.42,z*.46,z*.36,0,0,7);X.fill();X.stroke();X.beginPath();X.arc(z*.32,-z*.78,z*.26,0,7);X.fill();X.stroke();
   X.fillStyle='#ffb238';X.beginPath();X.moveTo(z*.55,-z*.8);X.lineTo(z*.78,-z*.74);X.lineTo(z*.55,-z*.68);X.closePath();X.fill();X.fillStyle=INKC;X.beginPath();X.arc(z*.4,-z*.84,z*.055,0,7);X.fill();
