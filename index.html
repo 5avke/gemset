@@ -873,9 +873,12 @@ function turnStage(cells,k){if(!k)return cells.map(c=>c.slice());const a=k*Math.
   for(const[r,c]of cells){const[x0,y]=cen(r,c),x=x0-.5,X=x*ca-y*sa+.5,Y=x*sa+y*ca,rr=Math.floor(Y/H3+1e-6);let best=null,bd=1e9;for(let cc=Math.round(2*X-1)-2;cc<=Math.round(2*X-1)+2;cc++){for(const r2 of[rr-1,rr,rr+1]){const q=cen(r2,cc),d=Math.hypot(q[0]-X,q[1]-Y);if(d<bd){bd=d;best=[r2,cc]}}}if(bd>.05)return null;out.push(best)}
   let mr=Math.min(...out.map(q=>q[0])),mc=Math.min(...out.map(q=>q[1]));if((mr+mc)%2)mc-=1;return out.map(([r,c])=>[r-mr,c-mc])}
 /* pick the turn that lets the stage fill the play area best (portrait phones hate wide stages) */
-function fitStage(g){if(!W||!H||!L||!L.beltY)return g;const aw=W-28,ah=Math.max(120,(L.beltY-114)-(L.sT+(daily?124:84)));let best=0,bs=0,res=null;
-  for(const k of[0,1,2,5]){const cs=turnStage(g.cells,k);if(!cs||new Set(cs.map(q=>K(q[0],q[1]))).size!==g.cells.length)continue;const b=bounds(cs),sc=Math.min(aw/(b.Mx-b.mx),ah/(b.My-b.my),104);if(k===0)bs=sc;if(sc>best*1.0001){best=sc;res=[k,cs]}}
-  if(!res||res[0]===0||best<bs*1.12)return g;const k=res[0],cells=g.cells;const map=new Map();const rc=turnStage(cells,k);cells.forEach((c,i)=>map.set(K(c[0],c[1]),rc[i]));
+function fitStage(g){if(!W||!H||!L||!L.beltY)return g;const crown=!!(g.boss&&!daily&&!tut),aw=W-28,ah=Math.max(120,(L.beltY-(crown?26:114))-(L.sT+(daily?124:84)));let bs=0,pick=null;
+  const opts=[];for(const k of[0,1,2,5]){const cs=turnStage(g.cells,k);if(!cs||new Set(cs.map(q=>K(q[0],q[1]))).size!==g.cells.length)continue;const b=bounds(cs),bw=b.Mx-b.mx,bh=b.My-b.my,sc=Math.min(aw/bw,ah/bh,104),fill=bw*bh*sc*sc/(aw*ah);if(k===0)bs=sc;opts.push({k,cs,sc,fill})}
+  const o0=opts.find(o=>o.k===0);if(!o0)return g;
+  /* gems never get smaller; among the rest, take the turn that leaves the least empty space */
+  for(const o of opts){if(o.k===0||o.sc<bs*.99)continue;if(o.fill>o0.fill*1.15&&(!pick||o.fill*o.sc>pick.fill*pick.sc))pick=o}
+  if(!pick)return g;const k=pick.k,rc=pick.cs,map=new Map();g.cells.forEach((c,i)=>map.set(K(c[0],c[1]),rc[i]));
   const studs=new Set();if(g.studs)for(const key of g.studs){const m=map.get(key);if(m)studs.add(K(m[0],m[1]))}return Object.assign({},g,{cells:rc,studs})}
 function setup(i,t,dl){
   tut=t;lvl=i;daily=!!dl;TH=t?METALS[0]:daily?METALS[todayKey()%METALS.length]:theme(i);
