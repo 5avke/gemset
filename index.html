@@ -712,7 +712,7 @@ function layout(){
   const beltH=Math.round(Math.max(112,Math.min(138,H*.15))),beltY=H-sB-30-beltH;
   L={sT,sB,beltH,beltY,beltL:36,beltR:W-36};
   const pwB=H-beltY+32;pwEl.style.bottom=pwB+'px';vsBar.style.bottom=pwB+'px';hintEl.style.bottom=(pwB+98)+'px';
-  let top=st==='title'?sT+H*.2:sT+(board&&board.vs?60+(Math.round(Math.max(112,Math.min(138,H*.15)))+24)*VSK+10:daily?140:100),bot=st==='title'?H*.56:beltY-(crownRun()?26:board&&board.vs?96:114);
+  let top=st==='title'?sT+H*.2:sT+(board&&board.vs?60+(Math.round(Math.max(112,Math.min(138,H*.15)))+24)*VSK+10:daily?140:100),bot=st==='title'?H*.56:beltY-(crownRun()?26:board&&board.vs?96:114);if(st!=='title'&&!crownRun()){const pe=board&&board.vs?vsBar:pwEl,ph=Math.max(64,pe.offsetHeight||0);bot=Math.min(bot,H-pwB-ph-18)}
   if(st==='title'&&!ov.hidden){const a=ov.querySelector('.tt'),b=ov.querySelector('.bt');if(a&&b){top=a.getBoundingClientRect().bottom+40;bot=b.getBoundingClientRect().top-30}}
   L.zone=[top-24,bot+24];
   if(board){const b=bounds(board.vsAll||board.cells),aw=W-(st==='title'?64:28),ah=Math.max(100,bot-top);const s=Math.min(aw/(b.Mx-b.mx),ah/(b.My-b.my),st==='title'?66:104);
