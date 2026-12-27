@@ -271,6 +271,8 @@ img.av,.sc img.avi,.vcol img.vav,img.vfa,#toast img.ta,.vp img.vav,.vsp img.vav{
 @keyframes chp{50%{box-shadow:0 0 0 2px #ffd23f,0 0 16px rgba(255,210,63,.8)}}
 .vfi .pt.go,#toast .tb button.go{background:linear-gradient(#7af59a,#2fbf5a);color:#fff;text-shadow:0 1px 0 #17692f}
 .pid .pidt{display:grid;text-align:left;min-width:0}.pid .pidt b{font-size:24px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pid button{flex:none}.vfi .pt.go{background:linear-gradient(#7af59a,#2fbf5a)!important;color:#fff!important;text-shadow:0 1px 0 #17692f}
+.vsq .vsc{margin-top:auto;background:rgba(28,16,48,.35);border-radius:26px;padding:22px 14px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.vsq .vp{display:grid;justify-items:center;gap:2px;color:#fff;text-align:center;min-width:0}.vsq .vp img.vav{width:104px;height:104px;margin:0 0 6px}.vsq .vp b{font-size:18px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vsq .vp small{opacity:.8;font-weight:700}.vsq .vq{width:84px;height:84px;border-radius:50%;margin:10px 10px 16px}.vsq .vvs{font-size:30px;font-weight:900;color:#ffd23f;text-shadow:0 3px 0 #1c1030}.vsq #vsfind{margin-top:18px}.vsq .vtip{margin:14px 0 0;text-align:center;color:#fff;font-weight:700;opacity:.9}.vsq .vcan{margin:14px auto auto;width:min(220px,100%)}
+.page.vsq{display:flex;flex-direction:column;min-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 40px)}.vsq .vsc{margin-top:auto}.vsq .vcan{margin-bottom:auto}
 </style>
 </head>
 <body>
@@ -1573,13 +1575,13 @@ function frAccept(code){const f=(prog.friends||[]).find(x=>x.code===code);if(!f)
   toast('<div><b>Joining '+esc(f.name||('#'+code))+'…</b><small>Connecting</small></div>','<div class="tb"><button data-iv="stop">Cancel</button></div>',30000);
   netFind(pairGroup(code),why=>toast('<div><b>Couldn\'t join</b><small>'+(why==='signin'?'Sign in to Game Center first':'They may have left. Try again.')+'</small></div>',null,2600));
   const w=setInterval(()=>{if(!NET.busy){clearInterval(w);if(NET.on){toastEl.classList.remove('in');setTimeout(()=>toastEl.hidden=true,200)}}},300)}
-function vsLobby(){vsFound=null;if(qmT){clearTimeout(qmT);qmT=0}if(NET.on||NET.busy)netLeave();const me=skinOf(prog.skin).id,w=prog.vsW|0,l=prog.vsL|0;
-  show('<div class="page vsp"><div class="ph"><button class="rb wood" data-a="home" aria-label="Back">'+ICONS.back+'</button><h2>1v1</h2><span>'+(w+l?w+'W · '+l+'L':'')+'</span></div>'+
-    '<div class="vsc wood"><div class="vp"><canvas class="pv" data-sk="'+me+'"></canvas><b>You</b><small>Lv '+lvN(prog.unl)+' · '+rankName(rankOf(prog.xp))+'</small></div><div class="vvs">VS</div><div class="vp" id="vopp"><div class="vq">?</div><b>Rival</b><small>Tap Find match</small></div></div>'+
-    '<button class="btn big gold" data-a="vsfind" id="vsfind"><span>Find match</span><small>Quick 1v1</small></button>'+
-    '<div class="vhow wood"><p><b>One big board, two players.</b> Whoever sets more of it wins.</p><p>Your gems show in your style, theirs in theirs.</p><p>Every gem you set charges a power:</p><p>'+ICONS.frz+'<b>Freeze</b> stops your rival\'s belt for 2 seconds</p><p>'+ICONS.brk+'<b>Break</b> smashes one of their gems so you can take the spot</p><p class="dim">If a belt jams, that player is out and the other keeps filling.</p></div>'+
-    '</div>','pg');
-  for(const c of ov.querySelectorAll('canvas[data-sk]'))paintSkin(c,c.dataset.sk)}
+function vsLobby(){vsFound=null;if(qmT){clearTimeout(qmT);qmT=0}if(NET.on||NET.busy)netLeave();const w=prog.vsW|0,l=prog.vsL|0;
+  show('<div class="page vsp vsq"><div class="ph"><button class="rb wood" data-a="home" aria-label="Back">'+ICONS.back+'</button><h2>1v1</h2><span>'+(w+l?w+'W · '+l+'L':'')+'</span></div>'+
+    '<div class="vsc"><div class="vp"><img class="vav" alt="" src="'+avatarURL(prog.av||'ruby',prog.ring||'simple',200)+'"><b>'+esc(playerName())+'</b><small>Lv '+lvN(prog.unl)+'</small></div><div class="vvs">VS</div><div class="vp" id="vopp"><div class="vq spin"></div><b>Searching</b><small>&nbsp;</small></div></div>'+
+    '<button class="btn big gold" id="vsfind" disabled><span>Finding a rival…</span></button>'+
+    '<p class="vtip">Set more of the shared board to win. Freeze their belt, Break their gems.</p>'+
+    '<button class="btn wood vcan" data-a="home">Cancel</button></div>','pg');
+  setTimeout(()=>{if($('vsfind'))vsFind()},250)}
 function vsPickRival(name){const R=Math.random,lv=3+Math.floor(R()*30),xp=Math.round(lv*(250+R()*450));
   return{name:name||BOTS[Math.floor(R()*BOTS.length)],sk:SKINS[1+Math.floor(R()*(SKINS.length-1))].id,bl:BELTS[1+Math.floor(R()*(BELTS.length-1))].id,av:AVATARS[Math.floor(R()*AVATARS.length)].id,ring:RINGS[Math.floor(R()*10)].id,xp,lv}}
 const vsWho=f=>'Lv '+f.lv+' · '+rankName(rankOf(f.xp));
