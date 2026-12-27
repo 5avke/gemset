@@ -1125,8 +1125,12 @@ let FFS=null;function drawFire(f,z,dt){if(!RMOT)f.u=(f.u+f.sp*dt+f.o.P)%f.o.P;co
   const r=z*1.1;ctx.globalAlpha=a;ctx.drawImage(FFS,x-r,y-r,r*2,r*2);ctx.globalAlpha=1}
 function drawBird(b,z,dt){const X=ctx;if(b.fly>0&&!RMOT)b.fly-=dt;const away=b.fly>0?Math.min(1,(4.5-b.fly)/1.2)*(b.fly>1.2?1:b.fly/1.2):0;
   if(!RMOT&&b.fly<=0&&Math.random()<dt*.25)b.hop=.3;if(b.hop>0)b.hop-=dt;const hop=b.hop>0?Math.sin((1-b.hop/.3)*Math.PI)*z*.35:0;
-  const x=b.x+b.dir*away*W*.6,y=b.y-hop-away*H*.35,fl=away>0?Math.sin(now*22):0;if(away>.98)return;
-  X.save();X.translate(x,y);X.scale(b.dir,1);X.strokeStyle=INKC;X.lineWidth=Math.max(1,z*.08);
+  if(b.fly<=0)b.rt=null;else if(!b.rt){/* plan a curved flight that never crosses the board: rise first, then glide off to a side */
+    const path=(d,lk,sw,side)=>side?a=>[b.x+d*W*sw*(1-Math.pow(1-a,2)),b.y-z*.3*Math.sin(Math.min(1,a*3)*Math.PI/2)-H*lk*Math.pow(a,1.8)]:a=>[b.x+d*W*sw*Math.pow(a,1.6)+Math.sin(a*Math.PI)*d*z*.8,b.y-H*lk*(1-Math.pow(1-a,2.2))];let best=null,bh=1e9;
+    for(const side of[0,1])for(const d of[b.dir,-b.dir])for(const lk of[.55,.8,.38,1,.2])for(const sw of[.8,.55,1]){if(bh===0)break;const f=path(d,lk,sw,side);let h=0;for(let a=.02;a<=1;a+=.02){const[px,py]=f(a);if(EL&&EL.inB&&(EL.inB(px,py-z*.4)||EL.inB(px+d*z*.5,py-z*.4)||EL.inB(px-d*z*.5,py-z*.2)))h++}if(h<bh){bh=h;best={f,d}}}
+    b.rt=bh===0?best:{f:a=>[b.x,b.y-z*.22*Math.abs(Math.sin(a*Math.PI*3))],d:b.dir}}
+  const fp=b.rt&&away>0?b.rt.f(away):[b.x,b.y],x=fp[0],y=fp[1]-hop,fl=away>0?Math.sin(now*22):0,fd=b.rt&&away>0?b.rt.d:b.dir;if(away>.98)return;
+  X.save();X.translate(x,y);if(away>0)X.rotate(-fd*.25*Math.sin(away*Math.PI));X.scale(fd,1);X.strokeStyle=INKC;X.lineWidth=Math.max(1,z*.08);
   X.fillStyle=b.col;X.beginPath();X.ellipse(0,-z*.42,z*.46,z*.36,0,0,7);X.fill();X.stroke();X.beginPath();X.arc(z*.32,-z*.78,z*.26,0,7);X.fill();X.stroke();
   X.fillStyle='#ffb238';X.beginPath();X.moveTo(z*.55,-z*.8);X.lineTo(z*.78,-z*.74);X.lineTo(z*.55,-z*.68);X.closePath();X.fill();X.fillStyle=INKC;X.beginPath();X.arc(z*.4,-z*.84,z*.055,0,7);X.fill();
   X.fillStyle=rgbc(mxc(hxc(b.col),[30,10,50],.25));X.beginPath();X.ellipse(-z*.08,-z*.45-fl*z*.2,z*.28,z*.16*(1-Math.abs(fl)*.5),-.3-fl*.6,0,7);X.fill();X.stroke();
