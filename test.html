@@ -994,7 +994,8 @@ function elBuild(){const{s,bx,by}=L,ed=edgesOf(board.cells).map(([P,Q])=>[[bx+P[
   const pick=(arr,n,gap)=>{const out=[];const c=arr.slice();while(out.length<n&&c.length){const v=c.splice(Math.floor(R()*c.length),1)[0];if(out.every(o=>Math.hypot(o.x-v.x,o.y-v.y)>gap))out.push(v)}return out};
   /* edge spots facing up or sideways (mushrooms, birds) */
   const spots=[];for(const o of outers.slice(0,2))for(const q of o.seg){if(q.l<s*.6)continue;const mx=(q.a[0]+q.b[0])/2,my=(q.a[1]+q.b[1])/2;if([.3,.65,1].every(t=>okSp(mx+q.nx*s*t,my+q.ny*s*t)&&okSp(mx+q.nx*s*t+q.dx*s*.28,my+q.ny*s*t+q.dy*s*.28)&&okSp(mx+q.nx*s*t-q.dx*s*.28,my+q.ny*s*t-q.dy*s*.28)))spots.push({x:mx,y:my,nx:q.nx,ny:q.ny,q})}
-  const E={inB,b:board,k:s+'|'+bx+'|'+by+'|'+W+'|'+H,scene,z,pl:placed.length,walkers:[],vines:[],crystals:[],shrooms:[],flies:[],birds:[]};
+  const OUT=new Path2D();OUT.rect(-50,-50,W+100,H+100);OUT.addPath(BP);
+  const E={OUT,inB,b:board,k:s+'|'+bx+'|'+by+'|'+W+'|'+H,scene,z,pl:placed.length,walkers:[],vines:[],crystals:[],shrooms:[],flies:[],birds:[]};
   const walk=(type,n,sp)=>{outers.slice(0,2).forEach((o,i)=>{const m=i===0?n:Math.min(1,n);for(let k=0;k<m;k++)E.walkers.push({type,o,u:R()*o.P,dir:R()<.5?1:-1,sp:sp*(.8+R()*.4),col:cols[(i*2+k)%cols.length],hop:0,blink:R()*4,pause:0,ph:R()*6})})};
   /* a vine is only kept if its whole drawing (stem, every leaf, bud and flower) clears the board */
   const vineOK=c=>{const a=Math.atan2(c.uy,c.ux),ca=Math.cos(a),sa=Math.sin(a),Lv=c.len,b=c.bend*Lv,pt=t=>[t*Lv,Math.sin(t*Math.PI)*b*.6+Math.sin(t*Math.PI*2)*b*.18],W2=(lx,ly)=>[c.x+ca*lx-sa*ly,c.y+sa*lx+ca*ly],ok=(lx,ly)=>{const[x,y]=W2(lx,ly);return okPt(x,y)};
@@ -1016,7 +1017,7 @@ function elBuild(){const{s,bx,by}=L,ed=edgesOf(board.cells).map(([P,Q])=>[[bx+P[
 function edgeLife(){if(!board||board.vs)return;if(!EL||EL.b!==board||EL.k!==L.s+'|'+L.bx+'|'+L.by+'|'+W+'|'+H)EL=elBuild();const z=EL.z,dt=Math.min(.05,now-(EL.last||now));EL.last=now;
   if(placed.length>EL.pl){const pp=placed[placed.length-1];if(pp&&pp.cells){const[cx,cy]=centerOf(pp.cells);for(const w of EL.walkers){const P=wPos(w);if(Math.hypot(P.x-cx,P.y-cy)<L.s*3.2&&w.hop<=0)w.hop=.45}
       for(const b of EL.birds)if(Math.hypot(b.x-cx,b.y-cy)<L.s*3&&b.fly<=0)b.fly=4.5}}EL.pl=placed.length;
-  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';if(EL.OUT)ctx.clip(EL.OUT,'evenodd');
   for(const t of EL.tufts||[])drawTuft(t);for(const v of EL.vines)drawVine(v);for(const c of EL.crystals)drawCrystal(c);for(const m of EL.shrooms)drawShroom(m);for(const b of EL.birds)drawBird(b,z,dt);
   for(const w of EL.walkers){if(!RMOT){if(w.pause>0)w.pause-=dt;else{w.u=(w.u+w.dir*w.sp*dt+w.o.P)%w.o.P;if(Math.random()<dt*.06){w.pause=1+Math.random()*1.5;if(Math.random()<.35)w.dir*=-1}}if(w.hop>0)w.hop-=dt;w.blink-=dt;if(w.blink<-.12)w.blink=2+Math.random()*3}drawWalker(w,z)}
   for(const f of EL.flies)f.type==='bf'?drawFly(f,z):drawFire(f,z,dt);
@@ -1055,7 +1056,7 @@ function drawWalker(w,z){const P=wPos(w),q=P.q,fp=[[.5,0],[1,0],[.55,.7],[.55,-.
     X.lineWidth=Math.max(1,z*.07);X.beginPath();X.arc(z*.04,ey+z*.1,z*.09,.2,Math.PI-.2);X.stroke();if(w.hop>.2)star4(X,z*.55,y0-bh*1.05,z*.22,'#fff27a')}
   X.restore();ctx.globalAlpha=1}
 function grow(t0,d){return RMOT?1:Math.max(0,Math.min(1,(now-t0)/d))}
-function drawVine(v){const X=ctx,S=L.s;X.save();X.translate(v.x+v.ux*(4+S*.05),v.y+v.uy*(4+S*.05));const sway=RMOT?0:Math.sin(now*1.1+v.ph)*.06;X.rotate(Math.atan2(v.uy,v.ux)+sway);
+function drawVine(v){const X=ctx,S=L.s;X.save();X.translate(v.x-v.ux*S*.08,v.y-v.uy*S*.08);const sway=RMOT?0:Math.sin(now*1.1+v.ph)*.06;X.rotate(Math.atan2(v.uy,v.ux)+sway);
   const Lv=v.len,b=v.bend*Lv,pt=t=>[t*Lv,Math.sin(t*Math.PI)*b*.6+Math.sin(t*Math.PI*2)*b*.18];
   /* soft shadow then stem */
   for(const pass of[0,1]){X.beginPath();for(let i=0;i<=14;i++){const[x,y]=pt(i/14);i?X.lineTo(x,y+(pass?0:S*.05)):X.moveTo(x,y+(pass?0:S*.05))}X.strokeStyle=pass?'#3f8f2a':'rgba(20,40,10,.18)';X.lineWidth=Math.max(2,S*.1);X.stroke()}
@@ -1074,7 +1075,7 @@ function drawVine(v){const X=ctx,S=L.s;X.save();X.translate(v.x+v.ux*(4+S*.05),v
   for(let i=0;i<6;i++){X.save();X.rotate(i*Math.PI/3+Math.PI/6);X.fillStyle=c1;X.beginPath();X.ellipse(0,-pr*.6,pr*.3,pr*.5,0,0,7);X.fill();X.restore()}
   X.fillStyle='#ffd23f';X.beginPath();X.arc(0,0,pr*.42,0,7);X.fill();X.stroke();X.fillStyle='#ff9f1a';for(let i=0;i<5;i++){X.beginPath();X.arc(Math.cos(i*1.26)*pr*.2,Math.sin(i*1.26)*pr*.2,pr*.06,0,7);X.fill()}
   X.restore();X.restore()}
-function drawCrystal(c){const X=ctx,S=L.s;X.save();X.translate(c.x+c.ux*(3+S*.03),c.y+c.uy*(3+S*.03));X.rotate(Math.atan2(c.uy,c.ux)+Math.PI/2);
+function drawCrystal(c){const X=ctx,S=L.s;X.save();X.translate(c.x-c.ux*S*.03,c.y-c.uy*S*.03);X.rotate(Math.atan2(c.uy,c.ux)+Math.PI/2);
   const base=hxc(c.col),lite=rgbc(mxc(base,[255,255,255],.5)),mid=c.col,dark=rgbc(mxc(base,[30,10,50],.35)),pulse=.5;
   /* glow */
   const gr=X.createRadialGradient(0,-c.len*.5,0,0,-c.len*.5,c.len*.9);gr.addColorStop(0,'rgba('+base.join(',')+','+(.25+.15*pulse)+')');gr.addColorStop(1,'rgba('+base.join(',')+',0)');X.fillStyle=gr;X.beginPath();X.arc(0,-c.len*.5,c.len*.9,0,7);X.fill();
@@ -1090,7 +1091,7 @@ function drawCrystal(c){const X=ctx,S=L.s;X.save();X.translate(c.x+c.ux*(3+S*.03
   X.fillStyle='#8c7f9e';X.strokeStyle=INKC;X.lineWidth=Math.max(1,S*.03);for(const[ox,r]of[[-.34,.12],[.3,.14],[0,.1]]){X.beginPath();X.ellipse(ox*S,0,r*S,r*S*.7,0,Math.PI,0);X.closePath();X.fill();X.stroke()}
   if(!RMOT){const tw=(Math.sin(now*2.2+c.ph)+1)/2;if(tw>.8)star4(X,S*.1,-c.len*.98,S*.2*(tw-.8)/.2,'#fff')}
   X.restore()}
-function drawShroom(m){const X=ctx,S=L.s;X.save();X.translate(m.x+m.nx*(3+S*.03),m.y+m.ny*(3+S*.03));X.rotate(Math.atan2(m.ny,m.nx)+Math.PI/2+(RMOT?0:Math.sin(now*1.4+m.ph)*.05));
+function drawShroom(m){const X=ctx,S=L.s;X.save();X.translate(m.x-m.nx*S*.03,m.y-m.ny*S*.03);X.rotate(Math.atan2(m.ny,m.nx)+Math.PI/2+(RMOT?0:Math.sin(now*1.4+m.ph)*.05));
   const h=m.h,cw=m.h*.95,c0=hxc(m.col),dk=rgbc(mxc(c0,[60,10,40],.35)),lt=rgbc(mxc(c0,[255,255,255],.35));X.strokeStyle=INKC;X.lineWidth=Math.max(1.2,S*.035);
   X.fillStyle='#fff3e0';X.beginPath();X.moveTo(-cw*.22,0);X.quadraticCurveTo(-cw*.32,-h*.5,-cw*.18,-h);X.lineTo(cw*.18,-h);X.quadraticCurveTo(cw*.32,-h*.5,cw*.22,0);X.closePath();X.fill();
   X.fillStyle='rgba(200,150,110,.35)';X.beginPath();X.moveTo(cw*.05,0);X.quadraticCurveTo(cw*.2,-h*.5,cw*.1,-h);X.lineTo(cw*.18,-h);X.quadraticCurveTo(cw*.32,-h*.5,cw*.22,0);X.closePath();X.fill();
@@ -1099,7 +1100,7 @@ function drawShroom(m){const X=ctx,S=L.s;X.save();X.translate(m.x+m.nx*(3+S*.03)
   cap();X.fillStyle=m.col;X.fill();X.save();cap();X.clip();X.fillStyle=dk;X.beginPath();X.ellipse(cw*.25,-h*.9,cw*.6,cw*.22,0,0,7);X.fill();X.fillStyle=lt;X.beginPath();X.ellipse(-cw*.25,-h-cw*.5,cw*.28,cw*.12,-.3,0,7);X.fill();
   X.fillStyle='rgba(255,255,255,.95)';for(const[dx,dy,r]of[[-.32,-.28,.12],[.16,-.44,.15],[.4,-.16,.09],[-.05,-.12,.07]]){X.beginPath();X.arc(dx*cw,-h-cw*.22+dy*cw,r*cw,0,7);X.fill()}X.restore();cap();X.stroke();
   X.restore()}
-function drawTuft(t){const X=ctx,S=L.s;X.save();X.translate(t.x+t.nx*2.5,t.y+t.ny*2.5);X.rotate(Math.atan2(t.ny,t.nx)+Math.PI/2);const sw=RMOT?0:Math.sin(now*1.8+t.ph)*.12;
+function drawTuft(t){const X=ctx,S=L.s;X.save();X.translate(t.x-t.nx*S*.02,t.y-t.ny*S*.02);X.rotate(Math.atan2(t.ny,t.nx)+Math.PI/2);const sw=RMOT?0:Math.sin(now*1.8+t.ph)*.12;
   for(let i=0;i<t.n;i++){const ox=(i-(t.n-1)/2)*S*.07,a=(i-(t.n-1)/2)*.28+sw,h=t.h*(i%2?1:.78);X.fillStyle=i%2?'#5cb83a':'#4aa52f';X.beginPath();X.moveTo(ox-S*.035,0);X.quadraticCurveTo(ox+Math.sin(a)*h*.5,-h*.6,ox+Math.sin(a)*h,-h);X.quadraticCurveTo(ox+Math.sin(a)*h*.4,-h*.5,ox+S*.035,0);X.closePath();X.fill()}
   X.restore()}
 function drawFly(f,z){const t=now*.6+f.ph,x=f.cx+Math.sin(t)*f.r+Math.sin(t*2.3)*f.r*.25,y=f.cy+Math.cos(t*1.3)*f.r*.55,fl=RMOT?1:Math.abs(Math.sin(now*14+f.ph)),X=ctx;if(x<10||x>W-10)return;
