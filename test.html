@@ -986,6 +986,15 @@ function setHintText(t,warn,cls){hintEl.textContent=t;hintEl.hidden=!t;hintEl.cl
    Scenes: garden (vines, ladybugs), crystal cave (crystals, gem buddies), mushroom patch (mushrooms, a snail),
    butterflies, fireflies, birds and the gem buddies. Nothing ever sits on a cell or under a finger. ===== */
 let EL=null;const RMOT=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
+const SEASONS={summer:{leaf:['#6cc644','#55ae34'],ink:'#2f6e1c',stem:'#3f8f2a',tuft:['#5cb83a','#4aa52f'],flow:null,part:null},
+  spring:{leaf:['#8ddc62','#6cc644'],ink:'#2f6e1c',stem:'#4f9e34',tuft:['#7fd357','#5cb83a'],flow:['#ff9ec8','#ffc2dc','#ff7aa8','#fff0f6'],part:'petal'},
+  autumn:{leaf:['#ffb03a','#e8702a'],ink:'#7a3410',stem:'#8a5a2a',tuft:['#d9a640','#b8862e'],flow:['#ff7a3d','#ffcf3f','#d94a2a'],part:'leaf'},
+  winter:{leaf:['#bfe3d8','#98cdbf'],ink:'#3d6e64',stem:'#5e8f86',tuft:['#e8f4f2','#c9e2de'],flow:['#ffffff','#bfe6ff','#9fd4ff'],part:'snow'},
+  night:{leaf:['#4fae6a','#3d8f56'],ink:'#1d4a2c',stem:'#2f6e3e',tuft:['#3f9a50','#2f7d40'],flow:['#b98bff','#7ad7ff','#ffe27a'],part:'star'}};
+let SEA=SEASONS.summer;
+/* the home gem's garden: what appears after how many cleared stages (never announced, it just grows) */
+const GROW=[[1,'tuft'],[4,'buddy'],[6,'tuft'],[8,'vine'],[11,'bf'],[14,'shroom'],[17,'bird'],[20,'buddy'],[24,'vine'],[28,'shroom'],[32,'bf'],[36,'bf'],[40,'bug'],[45,'bird'],[50,'ff'],[56,'shroom'],[62,'snail'],[70,'vine'],[70,'tuft'],[75,'tuft'],[80,'buddy'],[85,'ff']];
+const ERA0=90,ERAN=50,SEAORDER=['spring','summer','autumn','winter','night'];
 const SCENES=['buddies','garden','crystal','mushroom','butterfly','firefly','birds'];
 function elBuild(){const{s,bx,by}=L,ed=edgesOf(board.cells).map(([P,Q])=>[[bx+P[0]*s,by+P[1]*s],[bx+Q[0]*s,by+Q[1]*s]]),key=q=>Math.round(q[0]*4)+','+Math.round(q[1]*4),adj=new Map();
   const BP=new Path2D();for(const[r,c]of board.cells){const t=tri(r,c);BP.moveTo(bx+t[0][0]*s,by+t[0][1]*s);BP.lineTo(bx+t[1][0]*s,by+t[1][1]*s);BP.lineTo(bx+t[2][0]*s,by+t[2][1]*s);BP.closePath()}
@@ -999,7 +1008,7 @@ function elBuild(){const{s,bx,by}=L,ed=edgesOf(board.cells).map(([P,Q])=>[[bx+P[
   const all=loops.map(info).sort((a,b)=>b.A-a.A);const outers=[];for(const q of all){if(!outers.length||q.A>all[0].A*.08)outers.push(q)}
   const R=rng32(board.cells.length*97+lvl*13+(daily?5:0)),z=Math.max(11,Math.min(18,s*.36)),cols=GEMS.map(g=>g.base);
   const scene=st==='title'?['buddies','garden','butterfly'][Math.floor(R()*3)]:SCENES[Math.floor(R()*SCENES.length)];
-  const top=st==='title'?L.sT+150:L.sT+104,bot=Math.min(H-20,L.beltY-110),okPt=(x,y)=>x>12&&x<W-12&&y>top&&y<bot&&!inB(x,y),okSp=(x,y)=>x>10&&x<W-10&&y>L.sT+74&&y<bot&&!inB(x,y);
+  const top=st==='title'?L.sT+150:L.sT+104,bot=Math.min(H-20,L.beltY-110),top0=top,bot0=bot,okPt=(x,y)=>x>12&&x<W-(st==='title'?50:12)&&y>top&&y<bot&&!inB(x,y),okSp=(x,y)=>x>10&&x<W-10&&y>L.sT+74&&y<bot&&!inB(x,y);
   /* corner spots pointing out into open space (vines, crystals) */
   const corners=[];for(const o of outers.slice(0,2))for(let i=0;i<o.seg.length;i++){const a=o.seg[(i-1+o.seg.length)%o.seg.length],b=o.seg[i],nx=a.nx+b.nx,ny=a.ny+b.ny,nl=Math.hypot(nx,ny);if(nl<1.2)continue;
     const ux=nx/nl,uy=ny/nl,len=s*(1.1+R()*.6);let clear=true;for(const t of[.18,.35,.5,.65,.8,1,1.18]){for(const off of[-1,0,1]){if(!okPt(b.a[0]+ux*len*t-uy*off*s*.32,b.a[1]+uy*len*t+ux*off*s*.32)){clear=false;break}}if(!clear)break}
@@ -1008,7 +1017,7 @@ function elBuild(){const{s,bx,by}=L,ed=edgesOf(board.cells).map(([P,Q])=>[[bx+P[
   /* edge spots facing up or sideways (mushrooms, birds) */
   const spots=[];for(const o of outers.slice(0,2))for(const q of o.seg){if(q.l<s*.6)continue;const mx=(q.a[0]+q.b[0])/2,my=(q.a[1]+q.b[1])/2;if([.3,.65,1].every(t=>okSp(mx+q.nx*s*t,my+q.ny*s*t)&&okSp(mx+q.nx*s*t+q.dx*s*.28,my+q.ny*s*t+q.dy*s*.28)&&okSp(mx+q.nx*s*t-q.dx*s*.28,my+q.ny*s*t-q.dy*s*.28)))spots.push({x:mx,y:my,nx:q.nx,ny:q.ny,q})}
   const OUT=new Path2D();OUT.rect(-50,-50,W+100,H+100);OUT.addPath(BP);
-  const E={OUT,inB,b:board,k:s+'|'+bx+'|'+by+'|'+W+'|'+H,scene,z,pl:placed.length,walkers:[],vines:[],crystals:[],shrooms:[],flies:[],birds:[]};
+  const E={OUT,inB,b:board,k:s+'|'+bx+'|'+by+'|'+W+'|'+H,scene,z,pl:placed.length,walkers:[],vines:[],crystals:[],shrooms:[],flies:[],birds:[],tufts:[],parts:[]};
   const walk=(type,n,sp)=>{outers.slice(0,2).forEach((o,i)=>{const m=i===0?n:Math.min(1,n);for(let k=0;k<m;k++)E.walkers.push({type,o,u:R()*o.P,dir:R()<.5?1:-1,sp:sp*(.8+R()*.4),col:cols[(i*2+k)%cols.length],hop:0,blink:R()*4,pause:0,ph:R()*6})})};
   /* a vine is only kept if its whole drawing (stem, every leaf, bud and flower) clears the board */
   const vineOK=c=>{const a=Math.atan2(c.uy,c.ux),ca=Math.cos(a),sa=Math.sin(a),Lv=c.len,b=c.bend*Lv,pt=t=>[t*Lv,Math.sin(t*Math.PI)*b*.6+Math.sin(t*Math.PI*2)*b*.18],W2=(lx,ly)=>[c.x+ca*lx-sa*ly,c.y+sa*lx+ca*ly],ok=(lx,ly)=>{const[x,y]=W2(lx,ly);return okPt(x,y)};
@@ -1017,6 +1026,28 @@ function elBuild(){const{s,bx,by}=L,ed=edgesOf(board.cells).map(([P,Q])=>[[bx+P[
     {const q=pt(.42),an=-1.1*Math.sign(c.bend||1);if(!ok(q[0]+Math.cos(an)*s*.5,q[1]+Math.sin(an)*s*.5))return false}
     const f=pt(1);for(let k=0;k<8;k++){const an=k*Math.PI/4;if(!ok(f[0]+Math.cos(an)*s*.42,f[1]+Math.sin(an)*s*.42))return false}return true};
   const vine=n=>{let got=0;for(const c of pick(corners,corners.length,s*2.2)){if(got>=n)break;let ok2=false;for(const bd of[.27,-.27,.15,-.15]){c.bend=bd;c.len=s*1.35;if(vineOK(c)){ok2=true;break}c.len=s*1.05;if(vineOK(c)){ok2=true;break}}if(!ok2)continue;c.ph=R()*6;c.col=cols[Math.floor(R()*cols.length)];c.t0=-99;c.tend=R()<.6;E.vines.push(c);got++}};
+  if(st==='title'){const n=Math.max(0,prog.unl|0),seen=prog.homeN==null?n:prog.homeN,era=n<ERA0?0:1+Math.floor((n-ERA0)/ERAN);
+    SEA=era?SEASONS[SEAORDER[(era-1)%SEAORDER.length]]:SEASONS.summer;E.season=era?SEAORDER[(era-1)%SEAORDER.length]:'summer';E.era=era;
+    const RR=rng32(era*7919+11),fl=SEA.flow,fcol=()=>fl?fl[Math.floor(RR()*fl.length)]:cols[Math.floor(R()*cols.length)];
+    const top=pick(spots.filter(q=>q.ny<-.85),99,s*.78),side=pick(spots.filter(q=>q.ny<-.45&&q.ny>=-.85),99,s*1.5).concat(top.slice().reverse());const usedSp=new Set();
+    const takeTop=()=>{while(top.length){const q=top.shift();if(!usedSp.has(q)){usedSp.add(q);return q}}return null},takeSide=()=>{while(side.length){const q=side.shift();if(!usedSp.has(q)){usedSp.add(q);return q}}return null};
+    const vpool=pick(corners,corners.length,s*2.2);let bud=0;
+    const mark=(th,o)=>{if(th>seen&&th<=n){o.g0=now+.6+Math.random()*.5;o.vis=0}return o};
+    for(const[th,kind]of GROW){if(th>n)break;
+      if(kind==='tuft'){const q=takeTop();if(q)E.tufts.push(mark(th,{x:q.x,y:q.y,nx:q.nx,ny:q.ny,ph:R()*6,n:3+Math.floor(R()*2),h:s*(.22+R()*.12)}))}
+      else if(kind==='buddy'||kind==='bug'||kind==='snail'){const o=outers[bud%Math.min(2,outers.length)]||outers[0];if(!o)continue;E.walkers.push(mark(th,{type:kind==='buddy'?'gem':kind,o,u:R()*o.P,dir:R()<.5?1:-1,sp:(kind==='snail'?6:kind==='bug'?12:18)*(.8+R()*.4),col:cols[(bud*2+1)%cols.length],hop:0,blink:R()*4,pause:0,ph:R()*6}));bud++}
+      else if(kind==='vine'){while(vpool.length){const c=vpool.shift();let ok2=false;for(const bd of[.27,-.27,.15,-.15]){c.bend=bd;c.len=s*1.35;if(vineOK(c)){ok2=true;break}c.len=s*1.05;if(vineOK(c)){ok2=true;break}}if(!ok2)continue;c.ph=R()*6;c.col=fcol();c.t0=-99;c.tend=R()<.6;E.vines.push(mark(th,c));break}}
+      else if(kind==='bf'){const k=E.flies.filter(f=>f.type==='bf').length,c=E.vines[k%Math.max(1,E.vines.length)]||corners[k];const cx=c?c.x+c.ux*(c.len||s):W/2,cy=c?c.y+c.uy*(c.len||s):L.sT+200;E.flies.push(mark(th,{type:'bf',cx,cy,ph:R()*6,col:fl?fl[k%fl.length]:cols[(k*3+1)%cols.length],r:s*(.7+R()*.4)}))}
+      else if(kind==='shroom'){const q=takeTop();if(q)E.shrooms.push(mark(th,{x:q.x,y:q.y,nx:q.nx,ny:q.ny,t0:-99,col:fl&&E.season!=='summer'?fl[Math.floor(RR()*fl.length)]:['#ff4f5e','#ff8a3d','#b46bff','#ffcf3f'][Math.floor(R()*4)],h:s*(.32+R()*.18),ph:R()*6}))}
+      else if(kind==='bird'){const q=takeTop();if(q)E.birds.push(mark(th,{x:q.x,y:q.y,col:['#5fb8ff','#ff7a9c','#ffcf3f','#7ae05f'][Math.floor(R()*4)],ph:R()*6,hop:0,fly:0,dir:R()<.5?1:-1}))}
+      else if(kind==='crystal'){const q=takeSide();if(q)E.crystals.push(mark(th,{x:q.x,y:q.y,ux:q.nx,uy:q.ny,t0:-99,col:cols[Math.floor(R()*cols.length)],n:2+Math.floor(R()*2),ph:R()*6,len:s*(.6+R()*.3)}))}
+      else if(kind==='ff'){const o=outers[0];if(o)for(let k=0;k<3;k++)E.flies.push(mark(th,{type:'ff',o,u:R()*o.P,sp:(R()<.5?-1:1)*(8+R()*10),ph:R()*6,off:s*(.35+R()*.6)}))}}
+    /* every season after the full garden adds its own weather and more fireflies at night */
+    E.parts=[];if(era&&SEA.part){const cnt=SEA.part==='star'?14:10;for(let k=0;k<cnt;k++)E.parts.push({x:R()*W,y:top0+R()*(bot0-top0),vx:(R()-.5)*14,vy:SEA.part==='star'?0:10+R()*14,r:R()*6,vr:(R()-.5)*2,sz:.6+R()*.6,ph:R()*6})}
+    E.top0=top0;E.bot0=bot0;
+    if(era&&E.season==='night'){const o=outers[0];if(o)for(let k=0;k<4;k++)E.flies.push({type:'ff',o,u:R()*o.P,sp:(R()<.5?-1:1)*(8+R()*10),ph:R()*6,off:s*(.35+R()*.6)})}
+    if(prog.homeN!==n){prog.homeN=n;try{save()}catch(e){}}
+    return E}
   if(scene==='buddies'){walk('gem',2,18);vine(2)}
   else if(scene==='garden'){walk('bug',2,12);vine(3)}
   else if(scene==='crystal'){walk('gem',1,16);for(const c of pick(spots.filter(q=>q.ny<-.45),3,s*1.8).map(q=>({x:q.x,y:q.y,ux:q.nx,uy:q.ny}))){E.crystals.push({x:c.x,y:c.y,ux:c.ux,uy:c.uy,t0:-99,col:cols[Math.floor(R()*cols.length)],n:2+Math.floor(R()*2),ph:R()*6,len:s*(.6+R()*.3)})}}
@@ -1027,14 +1058,24 @@ function elBuild(){const{s,bx,by}=L,ed=edgesOf(board.cells).map(([P,Q])=>[[bx+P[
   E.tufts=[];if(['garden','mushroom','birds','butterfly','buddies'].includes(scene))for(const sp of pick(spots.filter(q=>q.ny<-.85),5,s*1.1))E.tufts.push({x:sp.x,y:sp.y,nx:sp.nx,ny:sp.ny,ph:R()*6,n:3+Math.floor(R()*2),h:s*(.22+R()*.12)});
   if(!E.walkers.length&&!E.flies.length&&!E.birds.length)walk('gem',2,18);
   return E}
-function edgeLife(){if(!board||board.vs)return;if(!EL||EL.b!==board||EL.k!==L.s+'|'+L.bx+'|'+L.by+'|'+W+'|'+H)EL=elBuild();const z=EL.z,dt=Math.min(.05,now-(EL.last||now));EL.last=now;
+function edgeLife(){if(!board||board.vs||st!=='title')return;if(!EL||EL.b!==board||EL.k!==L.s+'|'+L.bx+'|'+L.by+'|'+W+'|'+H)EL=elBuild();const z=EL.z,dt=Math.min(.05,now-(EL.last||now));EL.last=now;
   if(placed.length>EL.pl){const pp=placed[placed.length-1];if(pp&&pp.cells){const[cx,cy]=centerOf(pp.cells);for(const w of EL.walkers){const P=wPos(w);if(Math.hypot(P.x-cx,P.y-cy)<L.s*3.2&&w.hop<=0)w.hop=.45}
       for(const b of EL.birds)if(Math.hypot(b.x-cx,b.y-cy)<L.s*3&&b.fly<=0)b.fly=4.5}}EL.pl=placed.length;
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';if(EL.OUT)ctx.clip(EL.OUT,'evenodd');
-  for(const t of EL.tufts||[])drawTuft(t);for(const v of EL.vines)drawVine(v);for(const c of EL.crystals)drawCrystal(c);for(const m of EL.shrooms)drawShroom(m);for(const b of EL.birds)drawBird(b,z,dt);
-  for(const w of EL.walkers){if(!RMOT){if(w.pause>0)w.pause-=dt;else{w.u=(w.u+w.dir*w.sp*dt+w.o.P)%w.o.P;if(Math.random()<dt*.06){w.pause=1+Math.random()*1.5;if(Math.random()<.35)w.dir*=-1}}if(w.hop>0)w.hop-=dt;w.blink-=dt;if(w.blink<-.12)w.blink=2+Math.random()*3}drawWalker(w,z)}
-  for(const f of EL.flies)f.type==='bf'?drawFly(f,z):drawFire(f,z,dt);
+  const GK=o=>{if(!o.g0)return 1;const t=(now-o.g0)/.85;if(t>=1){o.g0=0;return 1}if(t<=0)return 0;const c=1.7;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)},
+    GD=(o,x,y,fn)=>{const k=GK(o);if(k<=0)return;if(k===1)return fn();ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.translate(-x,-y);fn();ctx.restore()};
+  for(const t of EL.tufts||[])GD(t,t.x,t.y,()=>drawTuft(t));for(const v of EL.vines)GD(v,v.x,v.y,()=>drawVine(v));for(const c of EL.crystals)GD(c,c.x,c.y,()=>drawCrystal(c));for(const m of EL.shrooms)GD(m,m.x,m.y,()=>drawShroom(m));for(const b of EL.birds)GD(b,b.x,b.y,()=>drawBird(b,z,dt));
+  for(const w of EL.walkers){if(w.g0&&now<w.g0)continue;if(w.g0)w.g0=0;if(!RMOT){if(w.pause>0)w.pause-=dt;else{w.u=(w.u+w.dir*w.sp*dt+w.o.P)%w.o.P;if(Math.random()<dt*.06){w.pause=1+Math.random()*1.5;if(Math.random()<.35)w.dir*=-1}}if(w.hop>0)w.hop-=dt;w.blink-=dt;if(w.blink<-.12)w.blink=2+Math.random()*3}drawWalker(w,z)}
+  for(const f of EL.flies){if(f.g0&&now<f.g0)continue;f.type==='bf'?drawFly(f,z):drawFire(f,z,dt)}
+  if(EL.parts&&EL.parts.length)drawParts(EL,dt);
   ctx.restore()}
+function drawParts(E,dt){const X=ctx,t0=E.top0,t1=E.bot0,kind=SEA.part;for(const p of E.parts){if(!RMOT){p.x+=(p.vx+Math.sin(now*.9+p.ph)*8)*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;if(p.y>t1){p.y=t0;p.x=Math.random()*W}if(p.x<-10)p.x=W+10;if(p.x>W+10)p.x=-10}
+    X.save();X.translate(p.x,p.y);X.rotate(p.r);const k=p.sz;
+    if(kind==='petal'){X.fillStyle='rgba(255,170,205,.85)';X.beginPath();X.ellipse(0,0,5*k,3*k,0,0,7);X.fill();X.fillStyle='rgba(255,255,255,.5)';X.beginPath();X.ellipse(-1.5*k,-.8*k,2*k,1*k,0,0,7);X.fill()}
+    else if(kind==='leaf'){X.fillStyle=['#ffb03a','#e8702a','#d94a2a'][Math.floor(p.ph)%3];X.beginPath();X.moveTo(-6*k,0);X.quadraticCurveTo(0,-5*k,6*k,0);X.quadraticCurveTo(0,5*k,-6*k,0);X.fill();X.strokeStyle='rgba(120,50,10,.5)';X.lineWidth=1;X.beginPath();X.moveTo(-5*k,0);X.lineTo(5*k,0);X.stroke()}
+    else if(kind==='snow'){X.fillStyle='rgba(255,255,255,.95)';X.beginPath();X.arc(0,0,3.2*k,0,7);X.fill();X.fillStyle='rgba(190,220,255,.5)';X.beginPath();X.arc(.8*k,.8*k,1.6*k,0,7);X.fill()}
+    else if(kind==='star'){const a=.35+.65*Math.abs(Math.sin(now*1.7+p.ph));X.globalAlpha=a;star4(X,0,0,6*k,'#fff6b8')}
+    X.restore()}}
 function wPos(w){const o=w.o,sg=o.seg,n=sg.length;let k=0;for(let i=0;i<n;i++){const g=sg[i];if(w.u>=g.o&&w.u<g.o+g.l){k=i;break}}const q=sg[k],t=(w.u-q.o)/q.l,d=w.u-q.o,bl=Math.min(q.l*.5,(EL&&EL.z||14)*1.1);
   let nx=q.nx,ny=q.ny,dx=q.dx,dy=q.dy;if(q.l-d<bl){const nq=sg[(k+1)%n],f=.5*(1-(q.l-d)/bl);nx=nx*(1-f)+nq.nx*f;ny=ny*(1-f)+nq.ny*f;dx=dx*(1-f)+nq.dx*f;dy=dy*(1-f)+nq.dy*f}else if(d<bl){const pq=sg[(k-1+n)%n],f=.5*(1-d/bl);nx=nx*(1-f)+pq.nx*f;ny=ny*(1-f)+pq.ny*f;dx=dx*(1-f)+pq.dx*f;dy=dy*(1-f)+pq.dy*f}
   const nl=Math.hypot(nx,ny)||1,dl=Math.hypot(dx,dy)||1;return{x:q.a[0]+(q.b[0]-q.a[0])*t,y:q.a[1]+(q.b[1]-q.a[1])*t,q:{nx:nx/nl,ny:ny/nl,dx:dx/dl,dy:dy/dl}}}
@@ -1072,11 +1113,11 @@ function grow(t0,d){return RMOT?1:Math.max(0,Math.min(1,(now-t0)/d))}
 function drawVine(v){const X=ctx,S=L.s;X.save();X.translate(v.x-v.ux*S*.08,v.y-v.uy*S*.08);const sway=RMOT?0:Math.sin(now*1.1+v.ph)*.06;X.rotate(Math.atan2(v.uy,v.ux)+sway);
   const Lv=v.len,b=v.bend*Lv,pt=t=>[t*Lv,Math.sin(t*Math.PI)*b*.6+Math.sin(t*Math.PI*2)*b*.18];
   /* soft shadow then stem */
-  for(const pass of[0,1]){X.beginPath();for(let i=0;i<=14;i++){const[x,y]=pt(i/14);i?X.lineTo(x,y+(pass?0:S*.05)):X.moveTo(x,y+(pass?0:S*.05))}X.strokeStyle=pass?'#3f8f2a':'rgba(20,40,10,.18)';X.lineWidth=Math.max(2,S*.1);X.stroke()}
+  for(const pass of[0,1]){X.beginPath();for(let i=0;i<=14;i++){const[x,y]=pt(i/14);i?X.lineTo(x,y+(pass?0:S*.05)):X.moveTo(x,y+(pass?0:S*.05))}X.strokeStyle=pass?SEA.stem:'rgba(20,40,10,.18)';X.lineWidth=Math.max(2,S*.1);X.stroke()}
   X.beginPath();for(let i=0;i<=14;i++){const[x,y]=pt(i/14);i?X.lineTo(x,y-S*.02):X.moveTo(x,y-S*.02)}X.strokeStyle='rgba(180,240,140,.55)';X.lineWidth=Math.max(1,S*.03);X.stroke();
   /* leaves */
   [.18,.34,.5,.66,.8].forEach((t,i)=>{const[x,y]=pt(t),side=i%2?1:-1,ls=S*(.3-.03*i);X.save();X.translate(x,y);X.rotate(side*(.85+.1*i)+(RMOT?0:Math.sin(now*1.6+v.ph+i)*.12));
-    X.fillStyle=i%2?'#6cc644':'#55ae34';X.strokeStyle='#2f6e1c';X.lineWidth=Math.max(1,S*.025);X.beginPath();X.moveTo(0,0);X.quadraticCurveTo(ls*.85,-ls*.72,ls*1.75,0);X.quadraticCurveTo(ls*.85,ls*.72,0,0);X.fill();X.stroke();
+    X.fillStyle=i%2?SEA.leaf[0]:SEA.leaf[1];X.strokeStyle=SEA.ink;X.lineWidth=Math.max(1,S*.025);X.beginPath();X.moveTo(0,0);X.quadraticCurveTo(ls*.85,-ls*.72,ls*1.75,0);X.quadraticCurveTo(ls*.85,ls*.72,0,0);X.fill();X.stroke();
     X.strokeStyle='rgba(255,255,255,.55)';X.lineWidth=1;X.beginPath();X.moveTo(ls*.1,0);X.lineTo(ls*1.45,0);X.moveTo(ls*.6,0);X.lineTo(ls*.85,-ls*.25);X.moveTo(ls*.95,0);X.lineTo(ls*1.15,ls*.22);X.stroke();X.restore()});
   /* curly tendril */
   if(v.tend){const[x,y]=pt(.58);X.save();X.translate(x,y);X.rotate(-v.bend*2);X.strokeStyle='#4f9e30';X.lineWidth=Math.max(1,S*.03);X.beginPath();for(let a=0;a<4.6*Math.PI;a+=.3){const r=S*.24*(1-a/(4.8*Math.PI));const px=S*.12+Math.cos(a)*r,py=-S*.12+Math.sin(a)*r;a?X.lineTo(px,py):X.moveTo(px,py)}X.stroke();X.restore()}
@@ -1114,7 +1155,7 @@ function drawShroom(m){const X=ctx,S=L.s;X.save();X.translate(m.x-m.nx*S*.03,m.y
   X.fillStyle='rgba(255,255,255,.95)';for(const[dx,dy,r]of[[-.32,-.28,.12],[.16,-.44,.15],[.4,-.16,.09],[-.05,-.12,.07]]){X.beginPath();X.arc(dx*cw,-h-cw*.22+dy*cw,r*cw,0,7);X.fill()}X.restore();cap();X.stroke();
   X.restore()}
 function drawTuft(t){const X=ctx,S=L.s;X.save();X.translate(t.x-t.nx*S*.02,t.y-t.ny*S*.02);X.rotate(Math.atan2(t.ny,t.nx)+Math.PI/2);const sw=RMOT?0:Math.sin(now*1.8+t.ph)*.12;
-  for(let i=0;i<t.n;i++){const ox=(i-(t.n-1)/2)*S*.07,a=(i-(t.n-1)/2)*.28+sw,h=t.h*(i%2?1:.78);X.fillStyle=i%2?'#5cb83a':'#4aa52f';X.beginPath();X.moveTo(ox-S*.035,0);X.quadraticCurveTo(ox+Math.sin(a)*h*.5,-h*.6,ox+Math.sin(a)*h,-h);X.quadraticCurveTo(ox+Math.sin(a)*h*.4,-h*.5,ox+S*.035,0);X.closePath();X.fill()}
+  for(let i=0;i<t.n;i++){const ox=(i-(t.n-1)/2)*S*.07,a=(i-(t.n-1)/2)*.28+sw,h=t.h*(i%2?1:.78);X.fillStyle=i%2?SEA.tuft[0]:SEA.tuft[1];X.beginPath();X.moveTo(ox-S*.035,0);X.quadraticCurveTo(ox+Math.sin(a)*h*.5,-h*.6,ox+Math.sin(a)*h,-h);X.quadraticCurveTo(ox+Math.sin(a)*h*.4,-h*.5,ox+S*.035,0);X.closePath();X.fill()}
   X.restore()}
 function drawFly(f,z){const t=now*.6+f.ph,x=f.cx+Math.sin(t)*f.r+Math.sin(t*2.3)*f.r*.25,y=f.cy+Math.cos(t*1.3)*f.r*.55,fl=RMOT?1:Math.abs(Math.sin(now*14+f.ph)),X=ctx;if(x<10||x>W-10)return;
   X.save();X.translate(x,y);X.rotate(Math.cos(t)*.3);for(const sx of[-1,1]){X.save();X.scale(sx*(.25+.75*fl),1);X.fillStyle=f.col;X.strokeStyle=INKC;X.lineWidth=Math.max(1,z*.07);X.beginPath();X.ellipse(z*.38,-z*.18,z*.42,z*.3,-.4,0,7);X.fill();X.stroke();X.beginPath();X.ellipse(z*.3,z*.2,z*.26,z*.2,.4,0,7);X.fill();X.stroke();
