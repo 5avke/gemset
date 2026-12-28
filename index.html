@@ -959,7 +959,7 @@ function swapAt(x,y){const p=beltHit(x,y);if(!p||p.x>L.beltR-p.wU*p.bs)return fa
 function beltHit(x,y){if(y<L.beltY-24||y>L.beltY+L.beltH+24)return null;let best=null,bd=1e9;for(const p of belt){const a=p.x-16,b=p.x+p.wU*p.bs+16;if(x>=a&&x<=b){const d=Math.abs(x-(p.x+p.wU*p.bs/2));if(d<bd){bd=d;best=p}}}return best}
 
 /* belt */
-function spawnPiece(){const p=nextPiece();if(!p)return false;p.bs=pieceBs(p);p.x=L.beltR+4;belt.push(p);return true}
+function spawnPiece(){let p=null;if(vs&&board&&board.vs&&!vs.over){if(now<vs.myTiny)p=mkPiece([[0,0]],false);else if(now<vs.myJumbo){const sh=vsBotPiece(4+Math.floor(Math.random()*2));if(sh&&sh.length>=3)p=mkPiece(sh,true)}}if(!p)p=nextPiece();if(!p)return false;p.bs=pieceBs(p);p.x=L.beltR+4;belt.push(p);return true}
 function beltStep(dt){if(vs&&board&&board.vs&&(vs.out||now<vs.myFrz))return;if(vs&&board&&board.vs&&now<vs.mySlow)dt*=.5;
   if(daily){const tt=fmtT(now-lvlT),te=$('timer');if(te.textContent!==tt)te.textContent=tt}
   if(frozen())return;
@@ -1586,8 +1586,9 @@ function netRx(m){if(!NET.on){if(NET.busy){NET.q=NET.q||[];NET.q.push(m)}return}
   else if(m.t==='frz'){if(!vs.over){vs.myFrz=Math.max(now,vs.myFrz)+2;sfx.frz();if(drag&&!drag.moved)drag=null}}
   else if(m.t==='bl'){netBelt(m)}
   else if(m.t==='pu'){vs.pu={c:m.c,k:m.k,id:m.id,t0:now}}
-  else if(m.t==='puc'){if(vs.pu&&vs.pu.id===m.id){const[x,y]=cen(vs.pu.c[0],vs.pu.c[1]);floats.push({x:L.bx+x*L.s,y:L.by+y*L.s,t:now,txt:PUN[vs.pu.k],col:'#ffd2d2'});vs.pu=null;vs.puNext=now+9+Math.random()*4}}
+  else if(m.t==='puc'){if(vs.pu&&vs.pu.id===m.id){const[x,y]=cen(vs.pu.c[0],vs.pu.c[1]);floats.push({x:L.bx+x*L.s,y:L.by+y*L.s,t:now,txt:PUN[vs.pu.k],col:'#ffd2d2'});if(vs.pu.k==='jumbo')vs.oJumbo=now+7;vs.pu=null;vs.puNext=now+4.5+Math.random()*2}}
   else if(m.t==='slw'){if(!vs.over){vs.mySlow=now+5;sfx.frz()}}
+  else if(m.t==='tny'){if(!vs.over){vs.myTiny=now+7;sfx.frz();belt=vsTinyBelt(belt)}}
   else if(m.t==='jam'){sfx.jam();vs.ob=[];if(m.n>=2)vs.oOut=true;else{vs.oJam=1;vs.oWarn=now+2.4}if(vs.out&&vs.oOut&&NET.host)netEnd()}
   else if(m.t==='end'){vs.final=[m.c,m.h];vsEnd()}}
 function netLost(){const was=NET.on;netLeave();if(!was)return;
@@ -1684,7 +1685,7 @@ function vsShapeN(){for(let k=0;k<30;k++){const n=(3+Math.floor(Math.random()*9)
 function vsShape(){return genLevel(vsShapeN()).cells}
 function vsStart(n,online){begin(VSC.lv,false);const cells=n?genLevel(n).cells:vsShape();
   board=mkBoard(cells,null,'1v1');board.vs=true;noRot=false;mode=null;
-  const F=vsFound||vsPickRival();vs={name:F.name,av:F.av,ring:F.ring,skin:F.sk,bl:F.bl||'neon',lv:F.lv||1,xp:F.xp||0,frz:0,myFrz:0,ch:0,meter:0,oCh:0,oMeter:0,oNext:now+10,nextT:now+2.6,oSpawn:.6,ob:[],off:0,out:false,oOut:false,over:false,pu:null,puNext:now+6,mySlow:0,oSlow:0,online:!!(online&&NET.on)};if(!vs.online&&NET.on)netLeave();
+  const F=vsFound||vsPickRival();vs={name:F.name,av:F.av,ring:F.ring,skin:F.sk,bl:F.bl||'neon',lv:F.lv||1,xp:F.xp||0,frz:0,myFrz:0,ch:0,meter:0,oCh:0,oMeter:0,oNext:now+10,nextT:now+2.6,oSpawn:.6,ob:[],off:0,out:false,oOut:false,over:false,pu:null,puNext:now+4,mySlow:0,oSlow:0,myTiny:0,oTiny:0,myJumbo:0,oJumbo:0,online:!!(online&&NET.on)};if(!vs.online&&NET.on)netLeave();
   placed=[];belt=[];queue=[];spawnT=.8;layout();pwEl.hidden=true;vsBar.hidden=true;hud();setHintText('')}
 const vsLast=()=>vs?{name:vs.name,av:vs.av,ring:vs.ring,sk:vs.skin,bl:vs.bl,lv:vs.lv,xp:vs.xp}:vsFound;
 const vsCount=w=>{let n=0;for(const pp of placed)if(pp.own===w)n+=pp.cells.length;return n};
@@ -1698,19 +1699,24 @@ function vsFire(k){if(!vs||st!=='play'||vs.out||vs.ch<1)return;
   vsUI()}
 /* the rival takes a small gem that fits somewhere in the open slots */
 /* ===== 1v1 board power-ups: one at a time on an open spot, first to cover it fires it at the other player ===== */
-const PUN={frz:'Freeze!',slow:'Slow!',smash:'Smash!'},PUC={frz:'#4fb8ff',slow:'#ffb238',smash:'#ff4f6e'};
-function vsPuTick(){if(!vs||vs.over||vs.out||vs.oOut)return;if(vs.pu&&now-vs.pu.t0>14){vs.pu=null;vs.puNext=now+4}
+const PUN={frz:'Freeze!',slow:'Slow!',smash:'Smash!',tiny:'Tiny!',jumbo:'Jumbo!'},PUC={frz:'#4fb8ff',slow:'#ffb238',smash:'#ff4f6e',tiny:'#a974ff',jumbo:'#2fc48f'},PUK=['slow','smash','tiny','jumbo'];
+function vsTinyBelt(arr){return arr.map(p=>{if(p.cells.length===1)return p;const q=mkPiece([[0,0]],false);q.g=p.g;q.bs=pieceBs(q);q.x=p.x;if(p.nid)q.nid=p.nid;return q})}
+function vsPuTick(){if(!vs||vs.over||vs.out||vs.oOut)return;if(vs.pu&&now-vs.pu.t0>10){vs.pu=null;vs.puNext=now+2.5}
   if(vs.pu||now<vs.puNext)return;const open=board.cells.filter(([r,c])=>!board.fill.has(K(r,c)));if(open.length<4)return;
-  const c=open[Math.floor(Math.random()*open.length)],k=['frz','slow','smash'][Math.floor(Math.random()*3)],id='u'+(++NET.uid);vs.pu={c,k,id,t0:now};sfx.gain();if(vs.online)netSend({t:'pu',c,k,id})}
-function vsPuClaim(cells,who){const u=vs&&vs.pu;if(!u||!cells.some(([r,c])=>r===u.c[0]&&c===u.c[1]))return;vs.pu=null;vs.puNext=now+9+Math.random()*4;
+  const c=open[Math.floor(Math.random()*open.length)],k=PUK[Math.floor(Math.random()*PUK.length)],id='u'+(++NET.uid);vs.pu={c,k,id,t0:now};sfx.gain();if(vs.online)netSend({t:'pu',c,k,id})}
+function vsPuClaim(cells,who){const u=vs&&vs.pu;if(!u||!cells.some(([r,c])=>r===u.c[0]&&c===u.c[1]))return;vs.pu=null;vs.puNext=now+4.5+Math.random()*2;
   const[x,y]=cen(u.c[0],u.c[1]),fx=L.bx+x*L.s,fy=L.by+y*L.s;burst(fx,fy,PUC[u.k],12,1.6);floats.push({x:fx,y:fy,t:now,txt:PUN[u.k],col:who==='me'?'#fff6c2':'#ffd2d2'});
-  let k=u.k;const theirs=placed.filter(pp=>pp.own===(who==='me'?'bot':'me'));if(k==='smash'&&!theirs.length)k='frz';
+  let k=u.k;const theirs=placed.filter(pp=>pp.own===(who==='me'?'bot':'me'));if(k==='smash'&&!theirs.length)k='slow';
   if(who==='me'){if(vs.online)netSend({t:'puc',id:u.id});
     if(k==='frz'){vs.frz=Math.max(now,vs.frz)+2;sfx.frz();if(vs.online)netSend({t:'frz'})}
     else if(k==='slow'){vs.oSlow=now+5;sfx.frz();if(vs.online)netSend({t:'slw'})}
+    else if(k==='tiny'){vs.oTiny=now+7;sfx.frz();if(vs.online)netSend({t:'tny'});else vs.ob=vsTinyBelt(vs.ob)}
+    else if(k==='jumbo'){vs.myJumbo=now+7;sfx.gain()}
     else{const gone=theirs.sort(()=>Math.random()-.5).slice(0,2);if(vs.online)netSend({t:'rm',ids:gone.map(pp=>pp.id),brk:1});for(const pp of gone)vsSmash(pp);shake=4}}
   else{if(k==='frz'){vs.myFrz=Math.max(now,vs.myFrz)+2;sfx.frz();if(drag&&!drag.moved)drag=null}
     else if(k==='slow'){vs.mySlow=now+5;sfx.frz()}
+    else if(k==='tiny'){vs.myTiny=now+7;sfx.frz();belt=vsTinyBelt(belt)}
+    else if(k==='jumbo'){vs.oJumbo=now+7}
     else{for(const pp of theirs.sort(()=>Math.random()-.5).slice(0,2))vsSmash(pp);shake=6;buzz([30,30,30])}}}
 function vsPuDraw(){if(!vs||!board||!board.vs||!vs.pu||vs.over)return;const u=vs.pu,{s,bx,by}=L,t=tri(u.c[0],u.c[1]),[cx0,cy0]=cen(u.c[0],u.c[1]),cx=bx+cx0*s,cy=by+cy0*s,col=PUC[u.k],pl=.5+.5*Math.sin(now*5),ap=Math.min(1,(now-u.t0)/.35);
   ctx.save();ctx.globalAlpha=ap;ctx.beginPath();ctx.moveTo(bx+t[0][0]*s,by+t[0][1]*s);ctx.lineTo(bx+t[1][0]*s,by+t[1][1]*s);ctx.lineTo(bx+t[2][0]*s,by+t[2][1]*s);ctx.closePath();
@@ -1719,10 +1725,12 @@ function vsPuDraw(){if(!vs||!board||!board.vs||!vs.pu||vs.over)return;const u=vs
   ctx.fillStyle=col;ctx.beginPath();ctx.arc(0,0,r*.82,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.fillStyle='#fff';ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=r*.16;const q=r*.48;
   if(u.k==='frz'){for(let i=0;i<3;i++){ctx.save();ctx.rotate(i*Math.PI/3);ctx.beginPath();ctx.moveTo(0,-q);ctx.lineTo(0,q);ctx.moveTo(-q*.3,-q*.75);ctx.lineTo(0,-q*.45);ctx.lineTo(q*.3,-q*.75);ctx.moveTo(-q*.3,q*.75);ctx.lineTo(0,q*.45);ctx.lineTo(q*.3,q*.75);ctx.stroke();ctx.restore()}}
   else if(u.k==='slow'){ctx.beginPath();ctx.moveTo(-q*.7,-q);ctx.lineTo(q*.7,-q);ctx.lineTo(-q*.7,q);ctx.lineTo(q*.7,q);ctx.closePath();ctx.stroke();ctx.beginPath();ctx.moveTo(-q*.35,q*.7);ctx.lineTo(q*.35,q*.7);ctx.lineTo(0,q*.25);ctx.closePath();ctx.fill()}
+  else if(u.k==='tiny'){ctx.beginPath();ctx.moveTo(0,-q*.55);ctx.lineTo(q*.55,q*.4);ctx.lineTo(-q*.55,q*.4);ctx.closePath();ctx.fill()}
+  else if(u.k==='jumbo'){const a=q*1.2;ctx.beginPath();ctx.moveTo(0,-a*.9);ctx.lineTo(a,a*.75);ctx.lineTo(-a,a*.75);ctx.closePath();ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=r*.1;ctx.beginPath();ctx.moveTo(-a*.5,-a*.075);ctx.lineTo(a*.5,-a*.075);ctx.lineTo(0,a*.75);ctx.closePath();ctx.stroke()}
   else{ctx.beginPath();ctx.moveTo(q*.25,-q*1.05);ctx.lineTo(-q*.55,q*.1);ctx.lineTo(-q*.02,q*.1);ctx.lineTo(-q*.25,q*1.05);ctx.lineTo(q*.6,-q*.15);ctx.lineTo(q*.05,-q*.15);ctx.closePath();ctx.fill()}
   ctx.restore()}
-function vsBotPiece(){const open=board.cells.filter(([r,c])=>!board.fill.has(K(r,c)));if(!open.length)return null;
-  const want=2+Math.floor(Math.random()*3);for(let t=0;t<12;t++){const[r0,c0]=open[Math.floor(Math.random()*open.length)],got=[[r0,c0]],seen=new Set([K(r0,c0)]);
+function vsBotPiece(wantN){const open=board.cells.filter(([r,c])=>!board.fill.has(K(r,c)));if(!open.length)return null;
+  const want=wantN||2+Math.floor(Math.random()*3);for(let t=0;t<12;t++){const[r0,c0]=open[Math.floor(Math.random()*open.length)],got=[[r0,c0]],seen=new Set([K(r0,c0)]);
     while(got.length<want){const fr=[];for(const[r,c]of got)for(const[x,y]of nb(r,c)){const k=K(x,y);if(!seen.has(k)&&board.cellSet.has(k)&&!board.fill.has(k))fr.push([x,y])}if(!fr.length)break;const q=fr[Math.floor(Math.random()*fr.length)];seen.add(K(q[0],q[1]));got.push(q)}
     if(got.length>=Math.min(want,2)||open.length<3)return got}return[open[0]]}
 /* where a shape fits on the shared board (any turn), or null */
@@ -1735,10 +1743,10 @@ function vsTick(dt){if(!vs||vs.over)return;const fast=vs.out?.35:1;dt=dt||.016;i
   if(!vs.oOut&&now>=vs.frz){const sd=now<vs.oSlow?.5:1,v=speed()*sd;dt*=sd;vs.off+=v*dt;
     for(let i=0;i<vs.ob.length;i++){const q=vs.ob[i],pr=vs.ob[i-1],min=pr?pr.x+pr.wU*pr.bs+GAP:L.beltL+4;q.x=q.x>min?Math.max(min,q.x-v*dt):min}
     vs.oSpawn-=dt;if(vs.oSpawn<=0){const lp=vs.ob[vs.ob.length-1],room=!lp||lp.x+lp.wU*lp.bs<L.beltR-GAP;
-      if(room){const sh=vsBotPiece();if(sh){const q=mkPiece(sh,true),gs=gemsFor(vs.skin);q.g=gs[q.g.i%gs.length];q.bs=pieceBs(q);q.x=L.beltR+4;vs.ob.push(q)}vs.oSpawn=interval()*fast}
+      if(room){const sh=now<vs.oTiny?[[0,0]]:vsBotPiece(now<vs.oJumbo?4+Math.floor(Math.random()*2):0);if(sh){const q=mkPiece(sh,true),gs=gemsFor(vs.skin);q.g=gs[q.g.i%gs.length];q.bs=pieceBs(q);q.x=L.beltR+4;vs.ob.push(q)}vs.oSpawn=interval()*fast}
       else if(vs.oSpawn<-2.6){sfx.jam();if(!vs.oJam){vs.oJam=1;vsHalve('bot');vs.ob=[];vs.oSpawn=.4;vs.oWarn=now+2.4}else{vs.oOut=true;vs.ob=[]}}}}
   if(!vs.oOut&&now>=vs.frz&&now>=vs.nextT&&vs.ob.length){let done=null;
-    for(const q of vs.ob){const cells=vsFit(q.cells);if(cells){done=[q,cells];break}}
+    for(const q of vs.ob){if(q.x>L.beltR-q.wU*q.bs-(L.beltR-L.beltL)*.22)continue;const cells=vsFit(q.cells);if(cells){done=[q,cells];break}}
     if(done){const[q,cells]=done;vs.ob=vs.ob.filter(x=>x!==q);const bp={cells,g:q.g,t:now,own:'bot',id:'b'+(++NET.uid)};placed.push(bp);for(const[r,c]of cells)board.fill.set(K(r,c),1);vsPuClaim(cells,'bot');vs.oMeter+=cells.length;if(vs.oMeter>=VSC.every+3&&vs.oCh<1){vs.oMeter=0;vs.oCh=1}hud()}
     vs.nextT=now+VSC.gap*(.7+Math.random()*.5)*(done?done[0].cells.length/3:.5)*fast;
     if(board.fill.size>=board.total)return vsEnd()}
@@ -1758,14 +1766,16 @@ function vsDraw(){if(!vs||!board||!board.vs)return;
   const BS=beltOf(vs.bl),y=L.beltY,h=L.beltH;beltBody(ctx,BS,12,y-12,W-24,h+24,vs.off,false);
   const sp=22,o=vs.off%sp;ctx.fillStyle=BS.dot;for(let x=L.beltL-o;x<L.beltR+sp;x+=sp){if(x<26||x>W-26)continue;ctx.beginPath();ctx.arc(x,y+h+5,2,0,7);ctx.fill();ctx.beginPath();ctx.arc(x,y-5,2,0,7);ctx.fill()}
   ctx.save();rr(ctx,22,y-2,W-44,h+4,24);ctx.clip();for(const q of vs.ob){const[ox,oy]=beltOrigin(q);shadowPiece(q,ox+2,oy+5,q.bs,.5);drawPiece(q,ox,oy,q.bs)}ctx.restore();
-  if(vs.oOut)beltLabel('Jammed — out',true);else if(now<(vs.oWarn||0))beltLabel('Jammed! Lost half',true);else if(now<vs.frz)beltLabel('Frozen '+Math.ceil(vs.frz-now));else if(vs.online&&vs.oFrz)beltLabel('Frozen');else if(now<vs.oSlow)beltLabel('Slowed '+Math.ceil(vs.oSlow-now),'slow');
+  if(vs.oOut)beltLabel('Jammed — out',true);else if(now<(vs.oWarn||0))beltLabel('Jammed! Lost half',true);else if(now<vs.frz)beltLabel('Frozen '+Math.ceil(vs.frz-now));else if(vs.online&&vs.oFrz)beltLabel('Frozen');else if(now<vs.oSlow)beltLabel('Slowed '+Math.ceil(vs.oSlow-now),'slow');else if(now<vs.oTiny)beltLabel('Tiny pieces '+Math.ceil(vs.oTiny-now),'tiny');else if(now<vs.oJumbo)beltLabel('Jumbo pieces '+Math.ceil(vs.oJumbo-now),'jumbo');
   ctx.restore();
   vsNamePill(ex+14,ey+(L.beltH+24)*VSK-40)}
 /* ice + a clear pill label across a belt (drawn in that belt's own coordinates) */
-function beltLabel(txt,dark){const{beltY:y,beltH:h}=L;ctx.save();ctx.globalAlpha=.55;rr(ctx,12,y-12,W-24,h+24,32);ctx.fillStyle=dark==='slow'?'#ffe6b0':dark?'rgba(50,25,60,.6)':'#d8f3ff';ctx.fill();ctx.globalAlpha=1;if(!dark||dark==='slow'){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke()}
+function beltLabel(txt,dark){const{beltY:y,beltH:h}=L,EC={slow:['#ffe6b0','#c27a00'],tiny:['#eadcff','#7a3fd0'],jumbo:['#d2f7e6','#178a5c']}[dark];
+  if(EC){/* effects keep the belt visible: a coloured rim and a small tag on the top edge */ctx.save();rr(ctx,12,y-12,W-24,h+24,32);ctx.strokeStyle=EC[1];ctx.lineWidth=4;ctx.globalAlpha=.9;ctx.stroke();ctx.globalAlpha=1;ctx.font='800 15px "Baloo 2",system-ui,sans-serif';const w=ctx.measureText(txt).width+30;ctx.fillStyle=EC[1];rr(ctx,W/2-w/2,y-26,w,28,14);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,W/2,y-11);ctx.restore();return}
+  ctx.save();ctx.globalAlpha=.55;rr(ctx,12,y-12,W-24,h+24,32);const LBC={slow:['#ffe6b0','#c27a00'],tiny:['#eadcff','#7a3fd0'],jumbo:['#d2f7e6','#178a5c']}[dark];ctx.fillStyle=LBC?LBC[0]:dark?'rgba(50,25,60,.6)':'#d8f3ff';ctx.fill();ctx.globalAlpha=1;if(!dark||LBC){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke()}
   ctx.font='800 20px "Baloo 2",system-ui,sans-serif';const w=ctx.measureText(txt).width+54;ctx.fillStyle='#fff';rr(ctx,W/2-w/2,y+h/2-20,w,40,20);ctx.fill();
-  ctx.fillStyle=dark==='slow'?'#c27a00':dark?'#7a2a4a':'#3f9bd0';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText((dark?'':'❄ ')+txt,W/2,y+h/2+1);ctx.restore()}
-function vsBeltIce(){if(!vs||!board||!board.vs)return;if(vs.out)beltLabel('Jammed — out',true);else if(now<(vs.myWarn||0))beltLabel('Jammed! Lost half · last chance',true);else if(now<vs.myFrz)beltLabel('Frozen '+Math.ceil(vs.myFrz-now));else if(now<vs.mySlow)beltLabel('Slowed '+Math.ceil(vs.mySlow-now),'slow')}
+  ctx.fillStyle=LBC?LBC[1]:dark?'#7a2a4a':'#3f9bd0';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText((dark?'':'❄ ')+txt,W/2,y+h/2+1);ctx.restore()}
+function vsBeltIce(){if(!vs||!board||!board.vs)return;if(vs.out)beltLabel('Jammed — out',true);else if(now<(vs.myWarn||0))beltLabel('Jammed! Lost half · last chance',true);else if(now<vs.myFrz)beltLabel('Frozen '+Math.ceil(vs.myFrz-now));else if(now<vs.mySlow)beltLabel('Slowed '+Math.ceil(vs.mySlow-now),'slow');else if(now<vs.myTiny)beltLabel('Tiny pieces '+Math.ceil(vs.myTiny-now),'tiny');else if(now<vs.myJumbo)beltLabel('Jumbo pieces '+Math.ceil(vs.myJumbo-now),'jumbo')}
 function vsEnd(){if(!vs||vs.over)return;vs.over=true;st='over';mode=null;belt=[];setHintText('');vsBar.hidden=true;
   const me=vs.final?vs.final[0]:vsCount('me'),op=vs.final?vs.final[1]:vsCount('bot'),win=me>op||(!!vs.left&&me>=op),tie=me===op,prize=win?300:tie?150:60,xpG=me*10+(win?250:tie?100:0),r0=rankOf(prog.xp);prog.wal=(prog.wal||0)+prize;prog.xp+=xpG;const up=rankOf(prog.xp)>r0;prog.vsW=(prog.vsW||0)+(win?1:0);prog.vsL=(prog.vsL||0)+(win||tie?0:1);save();
   if(win){sfx.win();buzz([20,40,20])}else sfx.jam();
