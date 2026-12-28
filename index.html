@@ -1602,7 +1602,7 @@ function netEnd(){if(!vs||vs.over)return;if(NET.host){vs.final=[vsCount('me'),vs
 function netBelt(m){const W0=L.beltR-L.beltL,seen=new Set();for(const it of m.p||[]){const[id,cells,gi,fx]=it;seen.add(id);let q=vs.ob.find(x=>x.nid===id);
     if(!q){q=mkPiece(cells,false);const gs=gemsFor(vs.skin);q.g=gs[(gi|0)%gs.length];q.bs=pieceBs(q);q.nid=id;q.x=L.beltL+fx*W0;vs.ob.push(q)}q.tx=L.beltL+fx*W0}
   vs.ob=vs.ob.filter(q=>seen.has(q.nid));vs.oFrz=m.f|0}
-function netTick(dt){if(!vs||!vs.online||vs.over)return;if(!vs.oOut&&!vs.oFrz&&now>=vs.frz)vs.off+=speed()*dt;for(const q of vs.ob)if(q.tx!=null)q.x+=(q.tx-q.x)*Math.min(1,dt*9);
+function netTick(dt){if(!vs||!vs.online||vs.over)return;if(!vs.oOut&&!vs.oFrz&&now>=vs.frz)vs.off+=speed()*dt;{const v=vs.oFrz?0:speed()*(now<vs.oSlow?.5:1);for(const q of vs.ob)if(q.tx!=null){q.tx=Math.max(L.beltL+4,q.tx-v*dt);q.x+=(q.tx-q.x)*Math.min(1,dt*6)}}
   if(now-NET.lastBl>.22){NET.lastBl=now;const W0=L.beltR-L.beltL;netSend({t:'bl',f:now<vs.myFrz?1:0,p:belt.map(q=>{q.nid=q.nid||(NET.host?'h':'c')+'b'+(++NET.uid);return[q.nid,q.cells,q.g.i,+((q.x-L.beltL)/W0).toFixed(3)]})},true)}
   if(NET.host)vsPuTick();
   if(!NET.host&&vs.endWait&&now>vs.endWait){vs.final=null;vsEnd()}}
@@ -1721,7 +1721,7 @@ function vsPuClaim(cells,who){const u=vs&&vs.pu;if(!u||!cells.some(([r,c])=>r===
 function vsPuDraw(){if(!vs||!board||!board.vs||!vs.pu||vs.over)return;const u=vs.pu,{s,bx,by}=L,t=tri(u.c[0],u.c[1]),[cx0,cy0]=cen(u.c[0],u.c[1]),cx=bx+cx0*s,cy=by+cy0*s,col=PUC[u.k],pl=.5+.5*Math.sin(now*5),ap=Math.min(1,(now-u.t0)/.35);
   ctx.save();ctx.globalAlpha=ap;ctx.beginPath();ctx.moveTo(bx+t[0][0]*s,by+t[0][1]*s);ctx.lineTo(bx+t[1][0]*s,by+t[1][1]*s);ctx.lineTo(bx+t[2][0]*s,by+t[2][1]*s);ctx.closePath();
   ctx.fillStyle=col;ctx.globalAlpha=ap*(.22+.18*pl);ctx.fill();ctx.globalAlpha=ap;ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.stroke();
-  const r=Math.max(15,s*.36)*(1+.06*pl)*(.6+.4*ap);ctx.translate(cx,cy);ctx.shadowColor='rgba(30,10,50,.3)';ctx.shadowBlur=6;ctx.shadowOffsetY=2;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.shadowColor='transparent';
+  const r=Math.max(15,s*.36)*(1+.06*pl)*(.6+.4*ap);ctx.translate(cx,cy);ctx.fillStyle='rgba(30,10,50,.22)';ctx.beginPath();ctx.arc(0,2.5,r,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();
   ctx.fillStyle=col;ctx.beginPath();ctx.arc(0,0,r*.82,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.fillStyle='#fff';ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=r*.16;const q=r*.48;
   if(u.k==='frz'){for(let i=0;i<3;i++){ctx.save();ctx.rotate(i*Math.PI/3);ctx.beginPath();ctx.moveTo(0,-q);ctx.lineTo(0,q);ctx.moveTo(-q*.3,-q*.75);ctx.lineTo(0,-q*.45);ctx.lineTo(q*.3,-q*.75);ctx.moveTo(-q*.3,q*.75);ctx.lineTo(0,q*.45);ctx.lineTo(q*.3,q*.75);ctx.stroke();ctx.restore()}}
   else if(u.k==='slow'){ctx.beginPath();ctx.moveTo(-q*.7,-q);ctx.lineTo(q*.7,-q);ctx.lineTo(-q*.7,q);ctx.lineTo(q*.7,q);ctx.closePath();ctx.stroke();ctx.beginPath();ctx.moveTo(-q*.35,q*.7);ctx.lineTo(q*.35,q*.7);ctx.lineTo(0,q*.25);ctx.closePath();ctx.fill()}
@@ -1734,9 +1734,12 @@ function vsBotPiece(wantN){const open=board.cells.filter(([r,c])=>!board.fill.ha
     while(got.length<want){const fr=[];for(const[r,c]of got)for(const[x,y]of nb(r,c)){const k=K(x,y);if(!seen.has(k)&&board.cellSet.has(k)&&!board.fill.has(k))fr.push([x,y])}if(!fr.length)break;const q=fr[Math.floor(Math.random()*fr.length)];seen.add(K(q[0],q[1]));got.push(q)}
     if(got.length>=Math.min(want,2)||open.length<3)return got}return[open[0]]}
 /* where a shape fits on the shared board (any turn), or null */
-function vsFit(cells0){let cells=cells0;const opts=[];for(let k=0;k<6;k++){for(const[er,ec]of board.cells){if(board.fill.has(K(er,ec)))continue;for(const[pr,pc]of cells){const AR=er-pr,AC=ec-pc;if(((AR+AC)%2+2)%2)continue;if(validAt({cells},AR,AC))opts.push(cells.map(([r,c])=>[r+AR,c+AC]))}}cells=rotCells(cells)}
-  if(vs&&vs.pu&&!vs.online&&Math.random()<.5){const pk=K(vs.pu.c[0],vs.pu.c[1]),hit=opts.filter(o=>o.some(([r,c])=>K(r,c)===pk));if(hit.length)return hit[Math.floor(Math.random()*hit.length)]}
-  return opts.length?opts[Math.floor(Math.random()*opts.length)]:null}
+function vsFit(cells0){/* first fit found, random order, capped work so a bot move never stalls a frame */
+  const rots=[];let cs=cells0;for(let k=0;k<6;k++){rots.push(cs);cs=rotCells(cs)}rots.sort(()=>Math.random()-.5);
+  const open=board.cells.filter(([r,c])=>!board.fill.has(K(r,c)));for(let i=open.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[open[i],open[j]]=[open[j],open[i]]}
+  if(vs&&vs.pu&&!vs.online&&Math.random()<.5)open.unshift(vs.pu.c);let tries=0;
+  for(const[er,ec]of open){for(const cells of rots){for(const[pr,pc]of cells){const AR=er-pr,AC=ec-pc;if(((AR+AC)%2+2)%2)continue;if(++tries>600)return null;if(validAt({cells},AR,AC))return cells.map(([r,c])=>[r+AR,c+AC])}}}
+  return null}
 function vsTick(dt){if(!vs||vs.over)return;const fast=vs.out?.35:1;dt=dt||.016;if(vs.online){netTick(dt);return}
   /* the rival's belt runs exactly like yours: same speed, same spacing, same jam rule */
   vsPuTick();
@@ -1757,13 +1760,14 @@ function vsOut(){if(!vs||vs.out)return;drag=null;sfx.jam();buzz([60,40,60]);shak
   if(!vs.myJam){vs.myJam=1;if(vs.online)netSend({t:'jam',n:1});vsHalve('me');belt=[];spawnT=.4;vs.myWarn=now+2.4;vsUI();return}
   vs.out=true;belt=[];vsUI();if(vs.online){netSend({t:'jam',n:2});if(vs.oOut)netEnd();return}if(vs.oOut)vsEnd()}
 function vsPaint(b){}
-function vsNamePill(x,y){ctx.save();ctx.font='800 14px "Baloo 2",system-ui,sans-serif';const lv='  Lv '+vs.lv,w=ctx.measureText(vs.name+lv).width+48;ctx.fillStyle='rgba(255,255,255,.96)';ctx.shadowColor='rgba(40,20,60,.2)';ctx.shadowBlur=8;rr(ctx,x,y,w,26,13);ctx.fill();ctx.shadowBlur=0;
-  if(!vs.img){vs.img=new Image();vs.img.src=rivAv(vs)}if(vs.img.complete&&vs.img.naturalWidth)ctx.drawImage(vs.img,x+2,y-3,32,32);ctx.fillStyle=TH.accd;ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(vs.name,x+38,y+14);ctx.globalAlpha=.55;ctx.fillText(lv,x+38+ctx.measureText(vs.name).width,y+14);ctx.restore()}
+function vsNamePill(x,y){if(vs.npc){ctx.drawImage(vs.npc,x-8,y-8,vs.npw,42);return}if(!vs.img){vs.img=new Image();vs.img.src=rivAv(vs)}if(vs.img.complete&&vs.img.naturalWidth){const c=document.createElement('canvas');ctx.save();ctx.font='800 14px "Baloo 2",system-ui,sans-serif';const w=ctx.measureText(vs.name+'  Lv '+vs.lv).width+48;ctx.restore();c.width=Math.ceil((w+16)*dpr);c.height=Math.ceil(42*dpr);vs.npw=w+16;const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);vsNamePill0(g,8,8);vs.npc=c;ctx.drawImage(c,x-8,y-8,vs.npw,42);return}vsNamePill0(ctx,x,y)}
+function vsNamePill0(X,x,y){X.save();X.font='800 14px "Baloo 2",system-ui,sans-serif';const lv='  Lv '+vs.lv,w=X.measureText(vs.name+lv).width+48;X.fillStyle='rgba(255,255,255,.96)';X.shadowColor='rgba(40,20,60,.2)';X.shadowBlur=8;rr(X,x,y,w,26,13);X.fill();X.shadowBlur=0;
+  if(!vs.img){vs.img=new Image();vs.img.src=rivAv(vs)}if(vs.img.complete&&vs.img.naturalWidth)X.drawImage(vs.img,x+2,y-3,32,32);X.fillStyle=TH.accd;X.textBaseline='middle';X.textAlign='left';X.fillText(vs.name,x+38,y+14);X.globalAlpha=.55;X.fillText(lv,x+38+X.measureText(vs.name).width,y+14);X.restore()}
 function vsDraw(){if(!vs||!board||!board.vs)return;
   const tag=(txt,n,x,al,frozen)=>{ctx.save();ctx.font='800 15px "Baloo 2",system-ui,sans-serif';const t=n===''?txt:txt+'  '+n,w=ctx.measureText(t).width+28,X=al==='r'?x-w:x,y=L.sT+96;
     ctx.fillStyle=frozen?'#dff4ff':'rgba(255,255,255,.92)';rr(ctx,X,y-14,w,28,14);ctx.fill();ctx.fillStyle=TH.accd;ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(txt,X+14,y+1);ctx.globalAlpha=.6;ctx.fillText(String(n),X+14+ctx.measureText(txt+'  ').width,y+1);ctx.restore()};
   const ex=(W-(W-24)*VSK)/2,ey=L.sT+60;ctx.save();ctx.translate(ex,ey);ctx.scale(VSK,VSK);ctx.translate(-12,-(L.beltY-12));
-  const BS=beltOf(vs.bl),y=L.beltY,h=L.beltH;beltBody(ctx,BS,12,y-12,W-24,h+24,vs.off,false);
+  const BS=beltOf(vs.bl),y=L.beltY,h=L.beltH,bk=vs.bl+'|'+W+'|'+h+'|'+y+'|'+dpr;if(vs.bbk!==bk){const c=vs.bbc||(vs.bbc=document.createElement('canvas'));c.width=Math.ceil(W*dpr);c.height=Math.ceil((h+32)*dpr);const x2=c.getContext('2d');x2.setTransform(dpr,0,0,dpr,0,0);x2.translate(0,-(y-16));beltBody(x2,BS,12,y-12,W-24,h+24,0,false);vs.bbk=bk}ctx.drawImage(vs.bbc,0,y-16,W,h+32);
   const sp=22,o=vs.off%sp;ctx.fillStyle=BS.dot;for(let x=L.beltL-o;x<L.beltR+sp;x+=sp){if(x<26||x>W-26)continue;ctx.beginPath();ctx.arc(x,y+h+5,2,0,7);ctx.fill();ctx.beginPath();ctx.arc(x,y-5,2,0,7);ctx.fill()}
   ctx.save();rr(ctx,22,y-2,W-44,h+4,24);ctx.clip();for(const q of vs.ob){const[ox,oy]=beltOrigin(q);shadowPiece(q,ox+2,oy+5,q.bs,.5);drawPiece(q,ox,oy,q.bs)}ctx.restore();
   if(vs.oOut)beltLabel('Jammed — out',true);else if(now<(vs.oWarn||0))beltLabel('Jammed! Lost half',true);else if(now<vs.frz)beltLabel('Frozen '+Math.ceil(vs.frz-now));else if(vs.online&&vs.oFrz)beltLabel('Frozen');else if(now<vs.oSlow)beltLabel('Slowed '+Math.ceil(vs.oSlow-now),'slow');else if(now<vs.oTiny)beltLabel('Tiny pieces '+Math.ceil(vs.oTiny-now),'tiny');else if(now<vs.oJumbo)beltLabel('Jumbo pieces '+Math.ceil(vs.oJumbo-now),'jumbo');
