@@ -366,7 +366,10 @@ img.av,.sc img.avi,.vcol img.vav,img.vfa,#toast img.ta,.vp img.vav,.vsp img.vav{
 #ov.home .hr1 .pill{height:34px;min-height:34px;padding:0 10px;font-size:16px;background:rgba(0,0,0,.2)!important;box-shadow:none!important}
 #ov.home .hr1 .shw{margin:0}
 #ov.home .htop>.rb{flex:none;margin-top:2px}
-#ov.home{padding-top:calc(env(safe-area-inset-top,0px) + 132px)!important}
+#ov.home{padding-top:calc(env(safe-area-inset-top,0px) + 116px)!important}
+#ov.home .hr1 .hset{margin-left:auto;width:36px;height:36px;min-width:36px;padding:0;background:rgba(0,0,0,.2)!important;box-shadow:none!important;border:0!important}
+#ov.home .hr1 .hset .ico{width:19px;height:19px}
+#ov.home .tt{height:0;margin:0;padding:0}
 @media (max-width:389px){#ov.home .pcardh{grid-template-columns:78px minmax(0,1fr);gap:8px;padding-right:10px}#ov.home .pcardh>.avb,#ov.home .pcardh>.avb img.av.sm{width:78px!important;height:78px!important}#ov.home .pinfo p{font-size:14px}#ov.home .pinfo p span{font-size:11px}#ov.home .hr1 .pill{padding:0 8px;font-size:15px}}
 </style>
 </head>
@@ -1589,9 +1592,8 @@ function fillRank(){setVal('rkn',rankName(rankOf(prog.xp)));setVal('rkx',totalSt
 function home(){
   if(NET.on||NET.busy)netLeave(true);vs=null;vsBar.hidden=true;decor();$('hud').hidden=true;setHintText('');resetArm=false;const sk=dRun().streak||0;
   show('<div class="top htop"><div class="pcardh">'+profBtn()+'<div class="pinfo"><p><b id="rkn"></b><span id="rkx"></span></p><div class="hbar"><i id="rkb"></i></div>'+
-    '<div class="hr1"><div class="pill wood">'+STAR(1)+'<span id="ts"></span></div><span class="shw"><button class="pill wood shopb" data-a="shop" aria-label="Shop">'+GEMI+'<span id="tw"></span><span class="plus">+</span></button>'+custBubble()+'</span></div></div></div>'+
-    '<button class="rb wood" data-a="settings" aria-label="Settings">'+ICONS.gear+'</button></div>'+
-    '<div class="tt"><h1>GemSet</h1></div><div class="hero"></div>'+
+    '<div class="hr1"><div class="pill wood">'+STAR(1)+'<span id="ts"></span></div><span class="shw"><button class="pill wood shopb" data-a="shop" aria-label="Shop">'+GEMI+'<span id="tw"></span><span class="plus">+</span></button>'+custBubble()+'</span><button class="rb wood hset" data-a="settings" aria-label="Settings">'+ICONS.gear+'</button></div></div></div></div>'+
+    '<div class="tt"></div><div class="hero"></div>'+
     '<div class="bt"><button class="btn big gold" data-a="play"><span>Play</span><small id="pbs"></small></button><div class="tiles">'+
     '<button class="tile wood" data-a="daily">'+ICONS.cal+'Daily'+(sk?'<i id="dst"></i>':'')+'</button>'+
     '<button class="tile wood" data-a="vaults">'+ICONS.grid+'Levels</button><button class="tile wood" data-a="vs">'+ICONS.swp+'1v1</button></div>'+
@@ -2061,7 +2063,7 @@ const RINGS=[
  {id:'pixel',n:'Obsidian',price:6500,st:260,mat:'obsidian',edge:'#e8b84a',brackets:1,d:'Black glass held in gold corners.'},
  {id:'neon',n:'Neon',price:7000,st:300,mat:'neon',glow:'rgba(255,63,210,.55)',d:'One glowing tube of pink light.'},
  {id:'galaxy',n:'Galaxy',price:8000,st:450,mat:'galaxy',glow:'rgba(140,90,255,.55)',d:'Deep space, nebula and stars.'},
- {id:'rainbow',n:'Prism',price:9000,st:600,mat:'prism',shape:'hex',bw:.12,glow:'rgba(180,170,255,.5)',d:'A hexagon of split light.'},
+ {id:'rainbow',n:'Prism',price:9000,st:600,mat:'prism',bw:.12,glow:'rgba(180,170,255,.5)',d:'A hexagon of split light.'},
  {id:'lavar',n:'Magma',price:11000,st:800,mat:'magma',orn:'horns',o:{t:.17,s:.05},glow:'rgba(255,100,0,.55)',d:'Molten rock with horns of fire.'},
  {id:'orbit',n:'Champion',price:13000,st:1000,mat:'gold',mill:1,orn:'champion',o:{t:.12,b:.1,s:.07},glow:'rgba(255,200,60,.6)',d:'Gold, a ruby star and a winner\u2019s ribbon.'},
  {id:'diamondr',n:'Diamond',price:15000,st:1200,mat:'diamond',pave:1,gem:'diamond',o:{t:.09},glow:'rgba(170,220,255,.7)',d:'Set with diamonds all the way round. The top frame.'}];
