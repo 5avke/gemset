@@ -479,6 +479,17 @@ img.av,.sc img.avi,.vcol img.vav,img.vfa,#toast img.ta,.vp img.vav,.vsp img.vav{
 .rrow2{display:flex;justify-content:center;gap:16px}
 .rrow2 .rbtn{width:72px;min-height:64px}
 @media (prefers-reduced-motion:reduce){.sci,.scgem{animation:none;opacity:1;transform:none}}
+
+/* belts as wide rows, like a cue shop */
+.shopp .sgrid.rows{grid-template-columns:minmax(0,1fr)!important;gap:12px}
+.shopp .sc.row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"pv pv" "info tag";align-items:center;justify-items:stretch;gap:8px 12px;padding:10px 12px 12px;text-align:left}
+.shopp .sc.row .pvw{grid-area:pv;height:84px;border-radius:14px;background:rgba(13,27,77,.25)}
+.shopp .sc.row .pvw::before{display:none}
+.shopp .sc.row .pv.bl.wide{width:100%!important;height:84px!important;filter:none}
+.shopp .sc.row .rinfo{grid-area:info;display:grid;gap:0;min-width:0}
+.shopp .sc.row .rinfo b{order:0;font-size:19px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0}
+.shopp .sc.row .rinfo .rar{position:static!important;inset:auto!important;transform:none!important;text-transform:none!important;letter-spacing:0!important;background:none!important;padding:0!important;width:auto!important;height:auto!important;display:block!important;margin:0;color:rgba(255,255,255,.88);font-size:13px;text-shadow:0 1px 0 rgba(13,27,77,.6)}
+.shopp .sc.row .pt{grid-area:tag;width:auto!important;min-width:128px;min-height:40px;font-size:18px}
 </style>
 </head>
 <body>
@@ -1742,12 +1753,17 @@ function paintSkin(cv,id,big){const gs=gemsFor(id),r=window.devicePixelRatio||1,
   const S=Math.min(w/2.1,h/(2*H3)*.94),ox=(w-S*2)/2-S/2,oy=(h-S*2*H3)/2,cells=[[0,2],[0,3],[0,4],[1,2],[1,3],[1,4]],pp=3*S/SPS();let k=0;
   for(const[rr2,c]of cells){const up=isUp(rr2,c),g=gs[(k++)%gs.length],sp=sprite(g,up,SPS());X.drawImage(sp,ox+(c-1)/2*S-pp,oy+rr2*H3*S-pp,S+2*pp,S*H3+2*pp)}}
 function paintBelt(cv,id){const r=window.devicePixelRatio||1,w=cv.clientWidth||cv.width,h=cv.clientHeight||cv.height;cv.width=w*r;cv.height=h*r;const X=cv.getContext('2d');X.scale(r,r);const BS=beltOf(id);
-  beltBody(X,BS,2,2,w-4,h-4,now*30,false);X.fillStyle=BS.dot;for(let x=16;x<w-12;x+=14){X.beginPath();X.arc(x,6,1.3,0,7);X.fill();X.beginPath();X.arc(x,h-6,1.3,0,7);X.fill()}}
+  beltBody(X,BS,2,2,w-4,h-4,now*30,false);X.fillStyle=BS.dot;for(let x=16;x<w-12;x+=14){X.beginPath();X.arc(x,6,1.3,0,7);X.fill();X.beginPath();X.arc(x,h-6,1.3,0,7);X.fill()}
+  if(w<h*2.6)return;const gs=gemsFor(skinOf(prog.skin).id),S=h*.34,pp=3*S/SPS(),cy=h/2,shapes=[[[0,0],[0,1],[0,2]],[[0,1],[1,0],[1,1],[1,2]],[[0,0],[0,1],[1,1],[1,2]],[[0,0],[0,1]]],n=Math.max(2,Math.min(4,Math.floor(w/(S*2.6))));
+  for(let i=0;i<n;i++){const cells=shapes[i%shapes.length],g=gs[(i*2+1)%gs.length],mr=Math.max(...cells.map(q=>q[0]))+1,mc=Math.max(...cells.map(q=>q[1])),pw=(mc+2)/2*S,ph=mr*H3*S,x0=w*(i+.5)/n-pw/2,y0=cy-ph/2;
+    X.save();X.globalAlpha=.25;X.fillStyle='#000';X.beginPath();X.ellipse(x0+pw/2,y0+ph+S*.12,pw*.45,S*.12,0,0,7);X.fill();X.restore();
+    for(const[r2,c]of cells){const sp=sprite(g,isUp(r2,c),SPS());X.drawImage(sp,x0+c/2*S-pp,y0+r2*H3*S-pp,S+2*pp,S*H3+2*pp)}}}
 const starLock=(k,it)=>!owns(k,it)&&(it.st||0)>totalStars();
 const RARN={common:'Common',rare:'Rare',epic:'Epic',legendary:'Legendary'};
 function rarity(it){const st=it.st||0,pr=it.price||0;return st>=600?'legendary':st>=200?'epic':(st>=40||pr>=4000)?'rare':'common'}
 function tagHTML(k,it){if(starLock(k,it))return'<span class="pt lk">'+ICONS.lock+STAR(1)+fmtN(it.st)+'</span>';return owns(k,it)?(inUse(k,it)?'<span class="pt on">Equipped</span>':'<span class="pt own">Owned</span>'):'<span class="pt buy">'+GEMI+fmtN(it.price)+'</span>'}
 function cardHTML(k,it,i){const cnt=k==='boost'?(it.id==='shield'?prog.shield:prog.boost):0;
+  if(k==='belt'){const r=rarity(it);return'<button class="sc row r-'+r+(inUse(k,it)?' on':'')+(starLock(k,it)?' lk':'')+'" style="--d:'+(i||0)+'" data-a="sel" data-k="belt" data-n="'+it.id+'"><span class="pvw"><canvas class="pv bl wide" data-bl="'+it.id+'"></canvas></span><span class="rinfo"><b>'+it.n+'</b><i class="rar">'+RARN[r]+'</i></span>'+tagHTML(k,it)+'</button>'}
   const pv=k==='av'?'<img class="pv avi" alt="" src="'+avatarURL(it.id,'simple',160)+'">':k==='ring'?'<img class="pv avi" alt="" src="'+avatarURL(myAv(),it.id,160)+'">':k==='skin'?'<canvas class="pv" data-sk="'+it.id+'"></canvas>':k==='belt'?'<canvas class="pv bl" data-bl="'+it.id+'"></canvas>':'<span class="bx">'+(it.id==='shield'?ICONS.cal:ICONS.brk)+'</span>';
   const r=rarity(it);return'<button class="sc r-'+r+(inUse(k,it)?' on':'')+(starLock(k,it)?' lk':'')+'" style="--d:'+(i||0)+'" data-a="sel" data-k="'+k+'" data-n="'+it.id+'"><span class="pvw">'+pv+'</span><b>'+it.n+(cnt?' <em>×'+cnt+'</em>':'')+'</b><i class="rar">'+RARN[r]+'</i>'+tagHTML(k,it)+'</button>'}
 function shop(){shopSel=null;shopRet=null;shopSeen();if(shopTab==='av')shopTab='skin';
@@ -1759,7 +1775,7 @@ function shop(){shopSel=null;shopRet=null;shopSeen();if(shopTab==='av')shopTab='
 function featHTML(k,LS){const c=LS.filter(it=>!owns(k,it));if(!c.length)return'';const top=c.filter(it=>{const r=rarity(it);return r==='legendary'||r==='epic'}),pool=top.length?top:c,it=pool[(Math.floor(Date.now()/864e5)*7+k.length)%pool.length],r=rarity(it);
   const pv=k==='av'?'<img class="pv avi fp" alt="" src="'+avatarURL(it.id,'simple',260)+'">':k==='ring'?'<img class="pv avi fp" alt="" src="'+avatarURL(myAv(),it.id,260)+'">':k==='skin'?'<canvas class="pv fp" data-sk="'+it.id+'"></canvas>':'<canvas class="pv bl fp" data-bl="'+it.id+'"></canvas>';
   return'<button class="sc feat r-'+r+'" data-a="sel" data-k="'+k+'" data-n="'+it.id+'"><span class="fst">'+pv+'</span><span class="fin"><i class="fl">Today\u2019s pick</i><b>'+it.n+'</b><span class="fr"><i></i>'+RARN[r]+'</span>'+tagHTML(k,it)+'</span></button>'}
-function shopGrid(){const g=$('sgrid');if(!g)return;g.className='sgrid'+(shopTab==='boost'?' one':'');const LS=shopList(shopTab),RO={common:0,rare:1,epic:2,legendary:3};
+function shopGrid(){const g=$('sgrid');if(!g)return;g.className='sgrid'+(shopTab==='boost'?' one':shopTab==='belt'?' rows':'');const LS=shopList(shopTab),RO={common:0,rare:1,epic:2,legendary:3};
   let h=shopTab==='boost'?'':featHTML(shopTab,LS),last='',n=0;
   for(const[it]of LS.map((it,i)=>[it,i]).sort((a,b)=>RO[rarity(a[0])]-RO[rarity(b[0])]||a[1]-b[1])){const r=rarity(it);h+=cardHTML(shopTab,it,n++)}
   g.innerHTML=h;
@@ -2209,7 +2225,7 @@ const RINGS=[
  {id:'orbit',n:'Champion',price:13000,st:1000,mat:'gold',mill:1,orn:'champion',o:{t:.12,b:.1,s:.07},glow:'rgba(255,200,60,.6)',d:'Gold, a ruby star and a winner\u2019s ribbon.'},
  {id:'diamondr',n:'Diamond',price:15000,st:1200,mat:'diamond',pave:1,gem:'diamond',o:{t:.09},glow:'rgba(170,220,255,.7)',d:'Set with diamonds all the way round. The top frame.'}];
 const avOf=id=>AVATARS.find(a=>a.id===id)||AVATARS[0],ringOf=id=>RINGS.find(r=>r.id===id)||RINGS[0];
-const AVK={},AVR={};
+const AVK={},AVR={},AVCV={};
 function hxc(h){h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
 function mxc(a,b,t){return a.map((v,i)=>Math.round(v+(b[i]-v)*t))}
 const rgbc=c=>'rgb('+c[0]+','+c[1]+','+c[2]+')';
@@ -2720,12 +2736,14 @@ function avatarURL(av,ring,px,fr){fr=fr||'';const key=av+'|'+ring+'|'+px+'|'+fr;
     if(G.orn==='crown')tw(S/2,F*.62-S*.21,S*.06*q);
     if(G.orn==='champion')tw(S/2,F*.1-S*.13,S*.07*q);
     if(G.orn==='shards')tw(S*.5,-S*.13,S*.05*q)}
-  X.restore();AVK[key]=cv.toDataURL('image/png');AVR[AVK[key]]={av,ring,px};return AVK[key]}
+  X.restore();AVCV[key]=cv;AVK[key]=cv.toDataURL('image/png');AVR[AVK[key]]={av,ring,px};return AVK[key]}
 /* frames come alive: each visible frame loops through 16 hand-timed steps; new steps are built a couple at a time so nothing stutters */
 const AVPLAY=new WeakMap(),AVMOVE=new Set(['wave','neon','galaxy','rainbow','lavar','diamondr','orbit','rubyr','frost']);
 function avPlay(){}
-(function avLoop(){try{if(!document.hidden&&!RMOT){let built=0;for(const im of document.querySelectorAll('img.av,img.avi')){const inf=AVR[im.src];if(!inf||im.offsetParent===null||!AVMOVE.has(inf.ring))continue;
-  const st=AVPLAY.get(im)||{k:0};const nk=(st.k+1)%16,key=inf.av+'|'+inf.ring+'|'+inf.px+'|f'+nk;if(!AVK[key]){if(built>=2)continue;built++}im.src=avatarURL(inf.av,inf.ring,inf.px,'f'+nk);st.k=nk;AVPLAY.set(im,st)}}}catch(e){}setTimeout(avLoop,85)})();
+(function avLoop(){try{if(!document.hidden&&!RMOT){let built=0;
+  for(const im of document.querySelectorAll('img.av,img.avi')){const inf=AVR[im.src];if(!inf||im.offsetParent===null||!AVMOVE.has(inf.ring)||!im.complete)continue;
+    const c=document.createElement('canvas'),cs=getComputedStyle(im);c.width=c.height=inf.px;c.className=im.className+' avcv';for(const k of['width','height','margin','filter','transform','borderRadius','verticalAlign','position','top','left'])c.style[k]=cs[k];if(cs.display==='inline')c.style.display='inline-block';else c.style.display=cs.display;c._inf=inf;c._k=0;c.getContext('2d').drawImage(im,0,0);im.replaceWith(c)}
+  for(const c of document.querySelectorAll('canvas.avcv')){if(c.offsetParent===null)continue;const inf=c._inf,nk=(c._k+1)%16,key=inf.av+'|'+inf.ring+'|'+inf.px+'|f'+nk;if(!AVCV[key]){if(built>=2)continue;built++;avatarURL(inf.av,inf.ring,inf.px,'f'+nk)}const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.drawImage(AVCV[key],0,0);c._k=nk}}}catch(e){}setTimeout(avLoop,85)})();
 /* ===== player profile: Game Center on iPhone, a nickname everywhere else ===== */
 let gcP=null,shopRet=null;
 const playerName=()=>prog.nick||(gcP&&gcP.name)||'Player';
