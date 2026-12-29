@@ -1729,9 +1729,16 @@ function drawHold(){if(!holdOn())return;const b=holdBox();ctx.save();rr(ctx,b.x,
   else{ctx.fillStyle='rgba(255,255,255,.9)';ctx.font='800 13px "Baloo 2",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('HOLD',b.x+b.w/2,b.y+b.h/2)}ctx.restore()}
 /* ===== 1v1 ownership: blue outline is yours, red is theirs; close a red gem in on every side and it turns blue ===== */
 const OWNC={me:'#2f8bff',bot:'#ff3f5a'};
-function vsOwnLines(){if(!board||!board.vs)return;const{s,bx,by}=L;ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
-  for(const pp of placed){if(!pp.own)continue;if(!pp.oe||pp.oeN!==pp.cells.length){pp.oe=edgesOf(pp.cells);pp.oeN=pp.cells.length}const fresh=pp.st&&now-pp.st<.6;
-    ctx.beginPath();for(const[P,Q]of pp.oe){ctx.moveTo(bx+P[0]*s,by+P[1]*s);ctx.lineTo(bx+Q[0]*s,by+Q[1]*s)}ctx.strokeStyle=OWNC[pp.own];ctx.lineWidth=fresh?6:3.5;ctx.stroke()}ctx.restore()}
+function vsOwnLines(){/* zones: one outline round everything you own (blue) and everything they own (red), inside each zone, plus a soft tint; empty slots darkened so open spots stand out */
+  if(!board||!board.vs)return;const{s,bx,by}=L,key=placed.map(p=>(p.own||'-')[0]+p.cells.length).join('')+'|'+s+'|'+bx+'|'+by;
+  if(vs.zk!==key){const Z={me:[],bot:[]};for(const pp of placed)if(Z[pp.own])Z[pp.own].push(...pp.cells);const tp=cs=>{const P=new Path2D();for(const[r,c]of cs){const t=tri(r,c);P.moveTo(bx+t[0][0]*s,by+t[0][1]*s);P.lineTo(bx+t[1][0]*s,by+t[1][1]*s);P.lineTo(bx+t[2][0]*s,by+t[2][1]*s);P.closePath()}return P};
+    const ep=P=>{const E=new Path2D();for(const[a,b]of P){E.moveTo(bx+a[0]*s,by+a[1]*s);E.lineTo(bx+b[0]*s,by+b[1]*s)}return E};
+    vs.zc={me:Z.me.length?{f:tp(Z.me),e:ep(edgesOf(Z.me))}:null,bot:Z.bot.length?{f:tp(Z.bot),e:ep(edgesOf(Z.bot))}:null,open:tp(board.cells.filter(([r,c])=>!board.fill.has(K(r,c))))};vs.zk=key}
+  const Zc=vs.zc;ctx.save();ctx.fillStyle='rgba(28,18,64,.24)';ctx.fill(Zc.open);
+  for(const w of['bot','me']){const z=Zc[w];if(!z)continue;ctx.fillStyle=w==='me'?'rgba(47,139,255,.16)':'rgba(255,63,90,.16)';ctx.fill(z.f);ctx.save();ctx.clip(z.f);ctx.strokeStyle=OWNC[w];ctx.lineWidth=Math.max(6,s*.15);ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke(z.e);ctx.restore()}
+  /* a quick flash on anything that just changed hands */
+  for(const pp of placed){if(!pp.st||now-pp.st>.7)continue;const a=1-(now-pp.st)/.7;ctx.fillStyle='rgba(255,255,255,'+(a*.55).toFixed(2)+')';ctx.beginPath();for(const[r,c]of pp.cells){const t=tri(r,c);ctx.moveTo(bx+t[0][0]*s,by+t[0][1]*s);ctx.lineTo(bx+t[1][0]*s,by+t[1][1]*s);ctx.lineTo(bx+t[2][0]*s,by+t[2][1]*s);ctx.closePath()}ctx.fill()}
+  ctx.restore()}
 function vsSteal(by0){if(!vs||vs.over)return[];if(vs.online&&!NET.host)return[];const out=[];
   for(let pass=0;pass<6;pass++){const om=new Map();for(const pp of placed)for(const[r,c]of pp.cells)om.set(K(r,c),pp);let any=false;
     for(const pp of placed){if(!pp.own||pp.own===by0)continue;const mine=new Set(pp.cells.map(([r,c])=>K(r,c)));let ok=true,touch=false;
