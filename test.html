@@ -2741,7 +2741,7 @@ function avatarURL(av,ring,px,fr){fr=fr||'';const key=av+'|'+ring+'|'+px+'|'+fr;
 const AVPLAY=new WeakMap(),AVMOVE=new Set(['wave','neon','galaxy','rainbow','lavar','diamondr','orbit','rubyr','frost']);
 function avPlay(){}
 (function avLoop(){try{if(!document.hidden&&!RMOT){let built=0;
-  for(const im of document.querySelectorAll('img.av,img.avi')){const inf=AVR[im.src];if(!inf||im.offsetParent===null||!AVMOVE.has(inf.ring)||!im.complete)continue;
+  for(const im of document.querySelectorAll('img.av,img.avi,img.vav')){const inf=AVR[im.src];if(!inf||im.offsetParent===null||!AVMOVE.has(inf.ring)||!im.complete)continue;
     const c=document.createElement('canvas'),cs=getComputedStyle(im);c.width=c.height=inf.px;c.className=im.className+' avcv';for(const k of['width','height','margin','filter','transform','borderRadius','verticalAlign','position','top','left'])c.style[k]=cs[k];if(cs.display==='inline')c.style.display='inline-block';else c.style.display=cs.display;c._inf=inf;c._k=0;c.getContext('2d').drawImage(im,0,0);im.replaceWith(c)}
   for(const c of document.querySelectorAll('canvas.avcv')){if(c.offsetParent===null)continue;const inf=c._inf,nk=(c._k+1)%16,key=inf.av+'|'+inf.ring+'|'+inf.px+'|f'+nk;if(!AVCV[key]){if(built>=2)continue;built++;avatarURL(inf.av,inf.ring,inf.px,'f'+nk)}const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);g.drawImage(AVCV[key],0,0);c._k=nk}}}catch(e){}setTimeout(avLoop,85)})();
 /* ===== player profile: Game Center on iPhone, a nickname everywhere else ===== */
