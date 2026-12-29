@@ -968,7 +968,8 @@ function beltStep(dt){if(vs&&board&&board.vs&&(vs.out||now<vs.myFrz))return;if(v
   if(frozen())return;
   if(frzEnd>0){frzEnd=-1;sfx.thaw();pwUI()}
   const v=speed()*(DEMO?2.2:1);beltOff+=v*dt;
-  for(let i=0;i<belt.length;i++){const p=belt[i],q=belt[i-1];const min=q?q.x+q.wU*q.bs+GAP:beltMinX();p.x=p.x>min?Math.max(min,p.x-v*dt):min}
+  if(board&&board.vs&&vs&&!vs.over){for(const p of belt)p.x-=v*dt;belt=belt.filter(p=>{if(p.x+p.wU*p.bs>L.beltL-6||(drag&&drag.p===p))return true;burst(L.beltL+6,L.beltY+L.beltH/2,p.g.base,5,.9);return false})}
+  else for(let i=0;i<belt.length;i++){const p=belt[i],q=belt[i-1];const min=q?q.x+q.wU*q.bs+GAP:beltMinX();p.x=p.x>min?Math.max(min,p.x-v*dt):min}
   spawnT-=dt;let warn=false;
   if(spawnT<=0){const lp=belt[belt.length-1],room=!lp||lp.x+lp.wU*lp.bs<L.beltR-GAP;
     if(room){spawnT=spawnPiece()?(DEMO?dm.spawn:interval()):.4;if(hintEl.classList.contains('warn'))restoreHint()}
@@ -1811,7 +1812,7 @@ function vsTick(dt){if(!vs||vs.over)return;if(vsClock()&&!vs.online)return vsEnd
   /* the rival's belt runs exactly like yours: same speed, same spacing, same jam rule */
   vsPuTick();
   if(!vs.oOut&&now>=vs.frz){const sd=now<vs.oSlow?.5:1,v=speed()*sd;dt*=sd;vs.off+=v*dt;
-    for(let i=0;i<vs.ob.length;i++){const q=vs.ob[i],pr=vs.ob[i-1],min=pr?pr.x+pr.wU*pr.bs+GAP:L.beltL+4;q.x=q.x>min?Math.max(min,q.x-v*dt):min}
+    for(const q of vs.ob)q.x-=v*dt;vs.ob=vs.ob.filter(q=>q.x+q.wU*q.bs>L.beltL-6);
     vs.oSpawn-=dt;if(vs.oSpawn<=0){const lp=vs.ob[vs.ob.length-1],room=!lp||lp.x+lp.wU*lp.bs<L.beltR-GAP;
       if(room){const sh=now<vs.oTiny?[[0,0]]:now<vs.oJumbo?vsBotPiece(4+Math.floor(Math.random()*2)):rndShape();if(sh){const q=mkPiece(sh,true),gs=gemsFor(vs.skin);q.g=gs[q.g.i%gs.length];q.bs=pieceBs(q);q.x=L.beltR+4;vs.ob.push(q)}vs.oSpawn=interval()*fast}
       else if(vs.oSpawn<-1.2){vs.ob.shift();vs.oSpawn=.15}}}
