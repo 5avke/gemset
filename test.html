@@ -340,6 +340,7 @@ img.av,.sc img.avi,.vcol img.vav,img.vfa,#toast img.ta,.vp img.vav,.vsp img.vav{
 .vault .spanel .btn:disabled,.vault .spanel .btn[disabled]{background:#0d1b4d!important;color:#ffe58a!important;box-shadow:none!important;border-color:#0d1b4d!important;opacity:1!important;text-shadow:none!important}
 @media (prefers-reduced-motion:reduce){.shopp .sc.feat .fp{animation:none}}
 .shopp .sc .pt.buy{background:#fff!important;color:#0d1b4d!important;text-shadow:none!important;border-color:#0d1b4d}
+.shopp .sc .pvw img.avi{width:76px!important;height:76px!important}
 .shopp .sc:not(.feat) b{width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px;padding:0 2px}
 
 .ppic{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:2px 0 12px}
@@ -2028,22 +2029,22 @@ const AVATARS=[
  {id:'ember',n:'Ember',price:8000,st:560,draw:'ember',d:'Lava blob with a very short fuse.'},
  {id:'king',n:'King Carat',price:12000,st:800,draw:'king',d:'Owns every gem. Wants yours too.'}];
 const RINGS=[
- {id:'simple',n:'Simple',price:0,kind:'plain',d:'A clean white frame.'},
- {id:'silver',n:'Silver',price:0,kind:'metal',c:['#ffffff','#b9c3d1','#6b7686'],d:'Brushed silver.'},
- {id:'gold',n:'Gold',price:2500,kind:'metal',c:['#fff6c2','#f2be2e','#a26c00'],d:'Polished gold.'},
- {id:'candy',n:'Candy',price:3000,kind:'candy',c:['#ffffff','#ff4f7e'],d:'Peppermint stripes all the way round.'},
- {id:'rubyr',n:'Ruby',price:3500,st:40,kind:'facet',c:['#ff4f6e','#a1173a','#ffc4d0'],d:'Cut rubies in a triangle setting.'},
- {id:'sakura',n:'Sakura',price:4000,st:60,kind:'sakura',d:'Pink blossoms all the way round.'},
- {id:'rainbow',n:'Rainbow',price:5000,st:120,kind:'rainbow',d:'Every gem colour in one frame.'},
- {id:'wave',n:'Ocean wave',price:5000,st:150,kind:'wave',d:'Rolling surf with white foam.'},
- {id:'frost',n:'Frost',price:6000,st:220,kind:'frost',d:'Icy blue with frozen crystals.'},
- {id:'sunburst',n:'Sunburst',price:6500,st:260,kind:'sunburst',d:'Golden rays shining out.'},
- {id:'pixel',n:'Pixel',price:6500,st:260,kind:'pixel',d:'Chunky retro pixels.'},
- {id:'neon',n:'Neon',price:7000,st:300,kind:'neon',d:'Two glowing tubes, pink and cyan.'},
- {id:'galaxy',n:'Galaxy',price:8000,st:450,kind:'galaxy',d:'A frame of deep space.'},
- {id:'lavar',n:'Magma',price:11000,st:800,kind:'lava',d:'Dark rock split by glowing magma.'},
- {id:'orbit',n:'Orbit',price:13000,st:1000,kind:'orbit',d:'Electrons racing round a glowing core.'},
- {id:'diamondr',n:'Diamond',price:15000,st:1200,kind:'diamond',d:'Pure white diamonds throwing rainbows. The top frame.'}];
+ {id:'simple',n:'Classic',price:0,mat:'enamel',d:'Clean white enamel.'},
+ {id:'silver',n:'Silver',price:0,mat:'silver',d:'Polished sterling silver.'},
+ {id:'gold',n:'Gold',price:2500,mat:'gold',d:'Polished gold with a bright edge.'},
+ {id:'candy',n:'Rose gold',price:3000,mat:'rose',d:'Warm rose gold, softly polished.'},
+ {id:'rubyr',n:'Ruby',price:3500,st:40,mat:'ruby',gem:'top',d:'A faceted ruby band with a cut ruby set on top.'},
+ {id:'wave',n:'Sapphire',price:4000,st:60,mat:'sapphire',gem:'top',d:'Deep blue sapphire, cut and set.'},
+ {id:'sunburst',n:'Emerald',price:5000,st:120,mat:'emerald',gem:'top',d:'Rich green emerald with a stone on top.'},
+ {id:'sakura',n:'Pearl',price:5000,st:150,mat:'pearl',d:'A ring of hand-matched pearls.'},
+ {id:'frost',n:'Frost',price:6000,st:220,mat:'frost',d:'Frosted ice, cut like crystal.'},
+ {id:'pixel',n:'Obsidian',price:6500,st:260,mat:'obsidian',d:'Black volcanic glass with gold edges.'},
+ {id:'neon',n:'Neon',price:7000,st:300,mat:'neon',d:'One clean glowing tube of light.'},
+ {id:'galaxy',n:'Galaxy',price:8000,st:450,mat:'galaxy',d:'Deep space, nebula and stars.'},
+ {id:'rainbow',n:'Prism',price:9000,st:600,mat:'prism',d:'Light split into every colour.'},
+ {id:'lavar',n:'Magma',price:11000,st:800,mat:'magma',d:'Black rock with molten cracks glowing through.'},
+ {id:'orbit',n:'Royal',price:13000,st:1000,mat:'royal',gem:'royal',d:'Engraved gold set with rubies and a sapphire.'},
+ {id:'diamondr',n:'Diamond',price:15000,st:1200,mat:'diamond',gem:'diamond',d:'Brilliant-cut diamond on an ice-white band. The top frame.'}];
 const avOf=id=>AVATARS.find(a=>a.id===id)||AVATARS[0],ringOf=id=>RINGS.find(r=>r.id===id)||RINGS[0];
 const AVK={},AVR={};
 function hxc(h){h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
@@ -2467,23 +2468,57 @@ function ringDeco(X,S,id,m){const INK='#1c1030',lw=Math.max(1.5,S*.016),L0=m,R1=
   else if(id==='orbit'){X.save();X.translate(cx,S*.5);X.rotate(-.45);X.beginPath();X.ellipse(0,0,S*.43,S*.12,0,0,7);X.strokeStyle='rgba(120,230,255,.9)';X.lineWidth=S*.014;X.stroke();X.restore();for(const a of[.6,3.6]){const x=cx+Math.cos(a)*S*.43*Math.cos(-.45)-Math.sin(a)*S*.12*Math.sin(-.45),y=S*.5+Math.cos(a)*S*.43*Math.sin(-.45)+Math.sin(a)*S*.12*Math.cos(-.45);ball(x,y,S*.03,'#5ff3ff')}}
   else if(id==='diamondr'){const y0=T0+S*.075,w=S*.17;X.beginPath();X.moveTo(cx-w,y0-S*.05);X.lineTo(cx-w*.55,y0-S*.11);X.lineTo(cx+w*.55,y0-S*.11);X.lineTo(cx+w,y0-S*.05);X.lineTo(cx,y0+S*.08);X.closePath();const g=X.createLinearGradient(cx-w,y0-S*.1,cx+w,y0+S*.08);['#ffffff','#cfefff','#ffe3f6','#ffffff'].forEach((c,i,A)=>g.addColorStop(i/(A.length-1),c));X.fillStyle=g;X.fill();ol();X.beginPath();X.moveTo(cx-w,y0-S*.05);X.lineTo(cx+w,y0-S*.05);X.moveTo(cx-w*.55,y0-S*.11);X.lineTo(cx-w*.3,y0-S*.05);X.lineTo(cx,y0+S*.08);X.lineTo(cx+w*.3,y0-S*.05);X.lineTo(cx+w*.55,y0-S*.11);X.strokeStyle='rgba(28,16,48,.45)';X.lineWidth=lw*.7;X.stroke();for(const[x,y]of[[L0+S*.05,S*.75],[R1-S*.04,S*.3]])star4(X,x,y,S*.04,'#ffffff')}
   X.restore()}
-function avatarURL(av,ring,px,fr){fr=fr||'';const key=av+'|'+ring+'|'+px+'|'+fr;if(AVK[key])return AVK[key];const cv=document.createElement('canvas');cv.width=cv.height=px;const X0=cv.getContext('2d'),PX=px,M=ring==='simple'?0:Math.round(px*.06);px=PX-2*M;X0.save();X0.translate(M,M);const X=X0,G=ringOf(ring),INK='#1c1030',
-    R0=px*.26,o=px*.018,F=px*.104,sq=(x,w,r)=>{X.beginPath();X.roundRect(x,x,w,w,r)};
-  if(M){X.save();X.translate(0,PX*.035);sq(0,px,R0);X.fillStyle=G.c?G.c[2]||INK:'#4a3a66';X.fill();sq(0,px,R0);X.lineWidth=PX*.012;X.strokeStyle=INK;X.stroke();X.restore()}
-  sq(0,px,R0);X.fillStyle=INK;X.fill();
-  X.save();sq(o,px-2*o,R0-o);X.clip();bandArt(X,px,G);
-  const bv=X.createLinearGradient(0,0,0,px);bv.addColorStop(0,'rgba(255,255,255,.55)');bv.addColorStop(.18,'rgba(255,255,255,0)');bv.addColorStop(.82,'rgba(0,0,0,0)');bv.addColorStop(1,'rgba(0,0,0,.3)');X.fillStyle=bv;X.fillRect(0,0,px,px);X.restore();
-  if(G.kind==='neon'){X.save();X.lineWidth=px*.012;for(const[col,ins]of[['#2bf6ff',o+F*.28],['#ff2bd6',o+F*.68]]){X.strokeStyle=col;X.shadowColor=col;X.shadowBlur=px*.03;sq(ins,px-2*ins,R0-ins);X.stroke()}X.restore()}
-  if(M){X.save();sq(o,px-2*o,R0-o);X.clip();X.beginPath();X.ellipse(px*.32,px*.06,px*.34,px*.07,-.15,0,7);X.fillStyle='rgba(255,255,255,.55)';X.fill();X.restore()}
-  sq(F-px*.016,px-2*F+px*.032,R0*.62+px*.01);X.fillStyle=INK;X.fill();
-  if(fr[0]==='s'){/* a bright sheen sweeping around the ring, then a twinkle */const k=+fr.slice(1),sx=px*(-.75+k*.17);X.save();sq(o,px-2*o,R0-o);X.clip();X.beginPath();X.rect(0,0,px,px);X.roundRect(F,F,px-2*F,px-2*F,R0*.62);X.clip('evenodd');const g=X.createLinearGradient(sx,0,sx+px*.4,px);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,.95)');g.addColorStop(1,'rgba(255,255,255,0)');X.fillStyle=g;X.fillRect(0,0,px,px);X.restore();}
-  {X.save();sq(F,px-2*F,R0*.62);X.clip();X.translate(F,F);portrait(X,px-2*F,String(av));X.restore()}
-  X.save();sq(F,px-2*F,R0*.62);X.strokeStyle='rgba(255,255,255,.35)';X.lineWidth=px*.006;X.stroke();X.restore();
-  if(fr[0]==='s'){const k=+fr.slice(1);if(k>=8){const t=Math.sin((k-7)/7*Math.PI);X.save();X.shadowColor='rgba(255,255,255,.9)';X.shadowBlur=px*.06;star4(X,px*.77,px*.23,px*.17*t,'rgba(40,20,70,.35)');star4(X,px*.77,px*.23,px*.14*t,'#ffffff');star4(X,px*.24,px*.78,px*.09*t,'#fff3b0');X.restore()}}
-  X0.restore();if(M)ringDeco(X0,PX,ring,M);px=PX;AVK[key]=cv.toDataURL('image/png');if(!fr)AVR[AVK[key]]={av,ring,px};return AVK[key]}
+/* ===== frames: clean materials, real bevels, set stones. No stickers, no outlines. ===== */
+function rrP(X,x,y,w,h,r){X.moveTo(x+r,y);X.arcTo(x+w,y,x+w,y+h,r);X.arcTo(x+w,y+h,x,y+h,r);X.arcTo(x,y+h,x,y,r);X.arcTo(x,y,x+w,y,r);X.closePath()}
+function rrPt(x,y,w,h,r,t){const sw=w-2*r,sh=h-2*r,q=Math.PI*r/2,L=2*sw+2*sh+4*q;let d=((t%1)+1)%1*L;
+  const seg=[[sw,u=>[x+r+u,y]],[q,u=>{const a=-Math.PI/2+u/r;return[x+w-r+Math.cos(a)*r,y+r+Math.sin(a)*r]}],[sh,u=>[x+w,y+r+u]],[q,u=>{const a=u/r;return[x+w-r+Math.cos(a)*r,y+h-r+Math.sin(a)*r]}],
+    [sw,u=>[x+w-r-u,y+h]],[q,u=>{const a=Math.PI/2+u/r;return[x+r+Math.cos(a)*r,y+h-r+Math.sin(a)*r]}],[sh,u=>[x,y+h-r-u]],[q,u=>{const a=Math.PI+u/r;return[x+r+Math.cos(a)*r,y+r+Math.sin(a)*r]}]];
+  for(const[l,f]of seg){if(d<=l)return f(d);d-=l}return[x+r,y]}
+const FMAT={enamel:['#ffffff','#f3f4f8','#d9dde6','#ffffff','#e4e7ee','#c3c8d3'],silver:['#fbfcfe','#cfd6e0','#8e98a8','#eef1f6','#aab4c2','#6d7787'],gold:['#fff6c9','#f4cb4f','#b27b0f','#ffe28c','#d69c1f','#87570a'],
+  rose:['#ffe9df','#eeb29b','#b36d58','#f9cdbb','#d38d77','#8c4e3f'],ruby:['#ff9bb0','#e3254d','#8b0d2b','#ff6383','#b9173c','#5c0618'],sapphire:['#a9d0ff','#3274e4','#0d2c8a','#64a0ff','#1c50c4','#081c5c'],
+  emerald:['#a8f3cb','#1fb46b','#085a33','#62e3a3','#118650','#053a21'],frost:['#ffffff','#d4f0fc','#8fcbec','#f0faff','#b2def4','#6fb2db'],diamond:['#ffffff','#e8f4fc','#b5d3e8','#ffffff','#d2e7f4','#93b8d4'],
+  obsidian:['#5a5568','#24212e','#050407','#3c3848','#15131b','#000000'],magma:['#5a3f37','#2c1d18','#0f0806','#46302a','#1d120e','#000000']};
+function fMetal(X,S,c){const g=X.createLinearGradient(0,0,S,S);[0,.2,.42,.58,.8,1].forEach((o,i)=>g.addColorStop(o,c[i]));X.fillStyle=g;X.fillRect(0,0,S,S)}
+function fFacets(X,o,i,n,la,da){for(let k=0;k<n;k++){const t0=k/n,t1=(k+1)/n,a=rrPt(...o,t0),b=rrPt(...o,t1),c=rrPt(...i,t1),d=rrPt(...i,t0);X.beginPath();X.moveTo(a[0],a[1]);X.lineTo(b[0],b[1]);X.lineTo(c[0],c[1]);X.lineTo(d[0],d[1]);X.closePath();X.fillStyle=k%2?'rgba(255,255,255,'+la+')':'rgba(0,0,0,'+da+')';X.fill()}}
+function fGem(X,x,y,r,c,bez){/* brilliant cut seen from above, in a gold bezel */const v=[];for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;v.push([x+Math.cos(a)*r,y+Math.sin(a)*r])}
+  X.save();X.shadowColor='rgba(0,0,0,.35)';X.shadowBlur=r*.5;X.shadowOffsetY=r*.15;X.beginPath();X.arc(x,y,r*1.24,0,7);const bg=X.createLinearGradient(x,y-r*1.3,x,y+r*1.3);bg.addColorStop(0,bez?'#fff3b8':'#ffffff');bg.addColorStop(.5,bez?'#e2a92a':'#c9d3df');bg.addColorStop(1,bez?'#8a5a0a':'#7d8898');X.fillStyle=bg;X.fill();X.restore();
+  const g=X.createRadialGradient(x-r*.3,y-r*.35,r*.1,x,y,r);g.addColorStop(0,c[0]);g.addColorStop(.55,c[1]);g.addColorStop(1,c[2]);X.beginPath();v.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.closePath();X.fillStyle=g;X.fill();
+  const tv=v.map(([px,py])=>[x+(px-x)*.5,y+(py-y)*.5]);X.strokeStyle='rgba(255,255,255,.55)';X.lineWidth=Math.max(.6,r*.05);X.beginPath();tv.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]));X.closePath();X.stroke();
+  X.beginPath();for(let i=0;i<8;i++){X.moveTo(tv[i][0],tv[i][1]);X.lineTo(v[i][0],v[i][1])}X.strokeStyle='rgba(255,255,255,.35)';X.stroke();
+  for(let i=0;i<8;i+=2){X.beginPath();X.moveTo(tv[i][0],tv[i][1]);X.lineTo(v[i][0],v[i][1]);X.lineTo(v[(i+1)%8][0],v[(i+1)%8][1]);X.lineTo(tv[(i+1)%8][0],tv[(i+1)%8][1]);X.closePath();X.fillStyle='rgba(255,255,255,.16)';X.fill()}
+  X.beginPath();X.ellipse(x-r*.32,y-r*.38,r*.26,r*.14,-.6,0,7);X.fillStyle='rgba(255,255,255,.85)';X.fill()}
+const FGEM={ruby:['#ffd0da','#e3254d','#6e0a22'],sapphire:['#d3e6ff','#2f6fe0','#0a2270'],emerald:['#d6ffe9','#1fb46b','#06462a'],diamond:['#ffffff','#cfe6f8','#4f84b8']};
+function avatarURL(av,ring,px,fr){const key=av+'|'+ring+'|'+px;if(AVK[key])return AVK[key];const cv=document.createElement('canvas');cv.width=cv.height=px;const X=cv.getContext('2d'),G=ringOf(ring),mt=G.mat||'enamel',m=Math.round(px*.06),S=px-2*m,R=S*.24,F=S*.105,Ri=R*.58;
+  const o=[0,0,S,S,R],ii=[F,F,S-2*F,S-2*F,Ri],mid=[F/2,F/2,S-F,S-F,R-F/2];X.save();X.translate(m,m);
+  X.save();X.shadowColor='rgba(12,14,50,.38)';X.shadowBlur=S*.06;X.shadowOffsetY=S*.03;X.beginPath();rrP(X,...o);X.fillStyle='#222';X.fill();X.restore();
+  /* the band */
+  X.save();X.beginPath();rrP(X,...o);rrP(X,...ii);X.clip('evenodd');
+  if(FMAT[mt])fMetal(X,S,FMAT[mt]);
+  if(['ruby','sapphire','emerald','frost','diamond'].includes(mt))fFacets(X,o,ii,40,.13,.08);
+  if(mt==='obsidian'||mt==='magma')fFacets(X,o,ii,24,.07,.2);
+  if(mt==='pearl'){const g=X.createLinearGradient(0,0,S,S);g.addColorStop(0,'#f6f1ea');g.addColorStop(.5,'#e8e2f0');g.addColorStop(1,'#d8d2e2');X.fillStyle=g;X.fillRect(0,0,S,S);const n=22;for(let k=0;k<n;k++){const[x,y]=rrPt(...mid,k/n),r=F*.47,gg=X.createRadialGradient(x-r*.35,y-r*.4,r*.05,x,y,r);gg.addColorStop(0,'#ffffff');gg.addColorStop(.45,'#f4eef8');gg.addColorStop(.8,'#dcd3e6');gg.addColorStop(1,'#b9aecb');X.beginPath();X.arc(x,y,r,0,7);X.fillStyle=gg;X.fill();X.beginPath();X.arc(x+r*.25,y+r*.3,r*.5,0,7);X.fillStyle='rgba(255,220,240,.18)';X.fill()}}
+  if(mt==='neon'){X.fillStyle='#14102a';X.fillRect(0,0,S,S);X.beginPath();rrP(X,...mid);X.lineJoin='round';X.shadowColor='#3ff0ff';X.shadowBlur=F*1.1;X.strokeStyle='#3ff0ff';X.lineWidth=F*.34;X.stroke();X.shadowBlur=F*.5;X.strokeStyle='#bffbff';X.lineWidth=F*.12;X.stroke();X.shadowBlur=0}
+  if(mt==='galaxy'){const g=X.createLinearGradient(0,0,S,S);g.addColorStop(0,'#2b1a66');g.addColorStop(1,'#0a0626');X.fillStyle=g;X.fillRect(0,0,S,S);for(const[x,y,r,c]of[[.15,.2,.3,'rgba(255,90,200,.45)'],[.85,.35,.28,'rgba(80,160,255,.5)'],[.4,.92,.3,'rgba(160,90,255,.45)'],[.9,.9,.22,'rgba(255,140,90,.35)']]){const gg=X.createRadialGradient(x*S,y*S,0,x*S,y*S,r*S);gg.addColorStop(0,c);gg.addColorStop(1,'rgba(0,0,0,0)');X.fillStyle=gg;X.fillRect(0,0,S,S)}for(let k=0;k<70;k++){const[x,y]=rrPt(...mid,(k*.6180339)%1),j=((k*37)%11-5)/5*F*.38;X.fillStyle='rgba(255,255,255,'+(.45+(k%4)*.15)+')';X.beginPath();X.arc(x+j*.7,y+j*.7,S*(.0035+(k%3)*.0025),0,7);X.fill()}}
+  if(mt==='prism'){let g;if(X.createConicGradient){g=X.createConicGradient(-.6,S/2,S/2);['#ff9cc4','#ffcf8c','#fff29a','#a6f2c4','#8fd3ff','#b9a6ff','#ff9cc4'].forEach((c,i,a)=>g.addColorStop(i/(a.length-1),c))}else{g=X.createLinearGradient(0,0,S,S);['#ff9cc4','#fff29a','#8fd3ff','#b9a6ff'].forEach((c,i,a)=>g.addColorStop(i/(a.length-1),c))}X.fillStyle=g;X.fillRect(0,0,S,S);fFacets(X,o,ii,40,.18,.04)}
+  if(mt==='magma'){X.save();X.lineCap='round';X.lineJoin='round';for(let k=0;k<9;k++){const t=(k+.3)/9;let[x,y]=rrPt(...o,t);const[ix,iy]=rrPt(...ii,t+.012);X.beginPath();X.moveTo(x,y);const mx=(x+ix)/2+((k%3)-1)*F*.25,my=(y+iy)/2+((k%2)-.5)*F*.3;X.lineTo(mx,my);X.lineTo(ix,iy);X.shadowColor='#ff6a00';X.shadowBlur=F*.6;X.strokeStyle='#ff7a1a';X.lineWidth=F*.16;X.stroke();X.shadowBlur=0;X.strokeStyle='#ffd37a';X.lineWidth=F*.06;X.stroke()}X.restore()}
+  if(mt==='royal'){fMetal(X,S,FMAT.gold);X.strokeStyle='rgba(120,70,0,.45)';X.lineWidth=Math.max(.7,S*.005);const n=30;for(let k=0;k<n;k++){const[x,y]=rrPt(...mid,k/n),d=F*.22;X.beginPath();X.moveTo(x,y-d);X.lineTo(x+d,y);X.lineTo(x,y+d);X.lineTo(x-d,y);X.closePath();X.stroke()}}
+  /* soft light across the band */
+  const sp=X.createLinearGradient(0,0,0,S);sp.addColorStop(0,'rgba(255,255,255,.35)');sp.addColorStop(.25,'rgba(255,255,255,0)');sp.addColorStop(.75,'rgba(0,0,0,0)');sp.addColorStop(1,'rgba(0,0,0,.22)');X.fillStyle=sp;X.fillRect(0,0,S,S);X.restore();
+  /* bevels: bright outer lip, recessed inner lip */
+  X.lineJoin='round';let g=X.createLinearGradient(0,0,0,S);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(.5,'rgba(255,255,255,.25)');g.addColorStop(1,'rgba(0,0,0,.35)');X.beginPath();rrP(X,S*.006,S*.006,S-S*.012,S-S*.012,R-S*.006);X.strokeStyle=g;X.lineWidth=S*.012;X.stroke();
+  g=X.createLinearGradient(0,F,0,S-F);g.addColorStop(0,'rgba(0,0,0,.5)');g.addColorStop(1,'rgba(255,255,255,.65)');X.beginPath();rrP(X,F-S*.006,F-S*.006,S-2*F+S*.012,S-2*F+S*.012,Ri+S*.006);X.strokeStyle=g;X.lineWidth=S*.012;X.stroke();
+  if(mt==='obsidian'){X.strokeStyle='#e8b84a';X.lineWidth=S*.008;X.beginPath();rrP(X,S*.014,S*.014,S-S*.028,S-S*.028,R-S*.014);X.stroke();X.beginPath();rrP(X,F-S*.014,F-S*.014,S-2*F+S*.028,S-2*F+S*.028,Ri+S*.014);X.stroke()}
+  /* the picture */
+  X.save();X.beginPath();rrP(X,...ii);X.clip();X.translate(F,F);portrait(X,S-2*F,String(av));X.restore();
+  X.save();X.beginPath();rrP(X,...ii);X.clip();g=X.createLinearGradient(0,F,0,F+S*.12);g.addColorStop(0,'rgba(0,0,0,.25)');g.addColorStop(1,'rgba(0,0,0,0)');X.fillStyle=g;X.fillRect(0,0,S,S);X.restore();
+  /* set stones */
+  if(G.gem==='top')fGem(X,S/2,F*.5,S*.07,FGEM[mt],true);
+  if(G.gem==='diamond')fGem(X,S/2,F*.45,S*.085,FGEM.diamond,false);
+  if(G.gem==='royal'){fGem(X,S/2,F*.5,S*.075,FGEM.sapphire,true);for(const[cx,cy]of[[0,0],[1,0],[0,1],[1,1]]){const a=Math.PI*(cx?(cy?.25:1.75):(cy?.75:1.25)),c0=R,cxp=cx?S-c0:c0,cyp=cy?S-c0:c0,rr=R-F/2;fGem(X,cxp+Math.cos(a)*rr,cyp+Math.sin(a)*rr,S*.042,FGEM.ruby,true)}}
+  X.restore();AVK[key]=cv.toDataURL('image/png');AVR[AVK[key]]={av,ring,px};return AVK[key]}
 /* avatars come alive: now and then one blinks, winks, lifts its glasses, or its ring catches the light */
 const AVPLAY=new WeakMap();
-function avPlay(){if(document.hidden||RMOT)return;const imgs=[...document.querySelectorAll('img')].filter(im=>AVR[im.src]&&im.offsetParent!==null&&!AVPLAY.get(im));if(!imgs.length)return;
+function avPlay(){return;const imgs=[...document.querySelectorAll('img')].filter(im=>AVR[im.src]&&im.offsetParent!==null&&!AVPLAY.get(im));if(!imgs.length)return;
   const im=imgs[Math.floor(Math.random()*imgs.length)],{av,ring,px}=AVR[im.src],base=im.src;if(ring==='simple')return;const seq=[...Array(15)].map((_,i)=>['s'+i,i<8?45:60]);
   AVPLAY.set(im,1);let t=0;for(const[f,d]of seq){setTimeout(()=>{if(im.isConnected)im.src=f?avatarURL(av,ring,px,f):base},t);t+=d}setTimeout(()=>{if(im.isConnected)im.src=base;AVPLAY.delete(im)},t)}
 (function avLoop(){avPlay();const o=document.getElementById('ov'),pgOpen=o&&!o.hidden&&o.classList.contains('pg')&&getComputedStyle(o).display!=='none';setTimeout(avLoop,pgOpen?380:1300)})();
