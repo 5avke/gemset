@@ -26,6 +26,10 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Pick a photo to use as your profile picture. It stays on your phone.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo to use as your profile picture. It stays on your phone.</string>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>This lets GemSet show ads that are more relevant to you. The game works the same either way.</string>
 	<key>SKAdNetworkItems</key>
