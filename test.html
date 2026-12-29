@@ -2555,7 +2555,6 @@ function avatarURL(av,ring,px,fr){fr=fr||'';const key=av+'|'+ring+'|'+px+'|'+fr;
   if(mt==='prism'){let g;if(X.createConicGradient){g=X.createConicGradient(-.6+ph*Math.PI*2,S/2,S/2);['#ff9cc4','#ffcf8c','#fff29a','#a6f2c4','#8fd3ff','#b9a6ff','#ff9cc4'].forEach((c,i,a)=>g.addColorStop(i/(a.length-1),c))}else{g=X.createLinearGradient(0,0,S,S);['#ff9cc4','#fff29a','#8fd3ff','#b9a6ff'].forEach((c,i,a)=>g.addColorStop(i/(a.length-1),c))}X.fillStyle=g;X.fillRect(0,0,S,S);fFacets(X,PO,PI,36,.22,.05)}
   if(mt==='magma'){X.save();X.lineCap='round';X.lineJoin='round';for(let k=0;k<10;k++){const t=(k+.3)/10,[x,y]=ptAt(PO,t),[ix,iy]=ptAt(PI,t+.012);X.beginPath();X.moveTo(x,y);X.lineTo((x+ix)/2+((k%3)-1)*F*.25,(y+iy)/2+((k%2)-.5)*F*.3);X.lineTo(ix,iy);X.shadowColor='#ff6a00';X.shadowBlur=F*(.6+.35*Math.sin(ph*Math.PI*2+k));X.strokeStyle='#ff7a1a';X.lineWidth=F*(.16+.05*Math.sin(ph*Math.PI*2+k));X.stroke();X.shadowBlur=0;X.strokeStyle='#ffd37a';X.lineWidth=F*.06;X.stroke()}X.restore()}
   if(G.mill){const PB=shp(sk,F*.78,F*.78,S-F*1.56,S-F*1.56,R*.62);for(let k=0;k<56;k++){const[x,y]=ptAt(PB,k/56),gg=X.createRadialGradient(x-F*.03,y-F*.03,0,x,y,F*.08);gg.addColorStop(0,'#fff8d0');gg.addColorStop(1,'#a8700c');X.beginPath();X.arc(x,y,F*.075,0,7);X.fillStyle=gg;X.fill()}}
-  if(fr){const[gx,gy]=ptAt(PM,ph),gr=F*1.3,gg=X.createRadialGradient(gx,gy,0,gx,gy,gr);gg.addColorStop(0,'rgba(255,255,255,.85)');gg.addColorStop(.35,'rgba(255,255,255,.35)');gg.addColorStop(1,'rgba(255,255,255,0)');X.fillStyle=gg;X.fillRect(gx-gr,gy-gr,gr*2,gr*2)}
   const sp=X.createLinearGradient(0,0,0,S);sp.addColorStop(0,'rgba(255,255,255,.35)');sp.addColorStop(.25,'rgba(255,255,255,0)');sp.addColorStop(.75,'rgba(0,0,0,0)');sp.addColorStop(1,'rgba(0,0,0,.22)');X.fillStyle=sp;X.fillRect(0,0,S,S);
   /* bevels */
   X.lineJoin='round';let g=X.createLinearGradient(0,0,0,S);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(.5,'rgba(255,255,255,.25)');g.addColorStop(1,'rgba(0,0,0,.35)');X.beginPath();pth(X,PO);X.strokeStyle=g;X.lineWidth=S*.024;X.stroke();
@@ -2582,9 +2581,9 @@ function avatarURL(av,ring,px,fr){fr=fr||'';const key=av+'|'+ring+'|'+px+'|'+fr;
     if(G.orn==='shards')tw(S*.5,-S*.13,S*.05*q)}
   X.restore();AVK[key]=cv.toDataURL('image/png');AVR[AVK[key]]={av,ring,px};return AVK[key]}
 /* frames come alive: each visible frame loops through 16 hand-timed steps; new steps are built a couple at a time so nothing stutters */
-const AVPLAY=new WeakMap();
+const AVPLAY=new WeakMap(),AVMOVE=new Set(['wave','neon','galaxy','rainbow','lavar','diamondr','orbit','rubyr','frost']);
 function avPlay(){}
-(function avLoop(){try{if(!document.hidden&&!RMOT){let built=0;for(const im of document.querySelectorAll('img.av,img.avi')){const inf=AVR[im.src];if(!inf||im.offsetParent===null)continue;
+(function avLoop(){try{if(!document.hidden&&!RMOT){let built=0;for(const im of document.querySelectorAll('img.av,img.avi')){const inf=AVR[im.src];if(!inf||im.offsetParent===null||!AVMOVE.has(inf.ring))continue;
   const st=AVPLAY.get(im)||{k:0};const nk=(st.k+1)%16,key=inf.av+'|'+inf.ring+'|'+inf.px+'|f'+nk;if(!AVK[key]){if(built>=2)continue;built++}im.src=avatarURL(inf.av,inf.ring,inf.px,'f'+nk);st.k=nk;AVPLAY.set(im,st)}}}catch(e){}setTimeout(avLoop,85)})();
 /* ===== player profile: Game Center on iPhone, a nickname everywhere else ===== */
 let gcP=null,shopRet=null;
