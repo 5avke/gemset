@@ -278,6 +278,58 @@ img.av,.sc img.avi,.vcol img.vav,img.vfa,#toast img.ta,.vp img.vav,.vsp img.vav{
 #hud.vsc .pill,#hud.vsc #lvl{visibility:hidden}
 .vsq .vsc2{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:24px 16px 16px}.vsq .vsr{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.vsq .vstat{appearance:none;border:0;background:none;color:#fff;font:800 20px/1.2 'Baloo 2',system-ui,sans-serif;margin:18px 0 10px;padding:8px;text-shadow:0 2px 0 rgba(28,16,48,.25)}.vsq .vstat:not(:disabled){background:rgba(255,255,255,.95);color:var(--accd);border-radius:22px;text-shadow:none;cursor:pointer}.vsq .vstat small{display:block;font-size:12px;opacity:.7}.vsq .vsc2 .vcan{margin:0!important;width:100%}
 .vsq .vsc.vsc2{margin:auto 0!important}
+
+/* ===== vault shop: velvet room, lit display cases, items on pedestals ===== */
+#ov.vault{background:radial-gradient(120% 60% at 50% -10%,#4a2486 0%,rgba(74,36,134,0) 60%),linear-gradient(180deg,#26114a 0%,#160930 55%,#0f0622 100%)}
+.shopp .r-common{--rc:166,184,222}.shopp .r-rare{--rc:84,176,255}.shopp .r-epic{--rc:196,128,255}.shopp .r-legendary{--rc:255,198,64}
+.shopp .ph h2{color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35);font-size:32px;letter-spacing:-.01em}
+.shopp .ph .wood,.shopp .ph .rb.wood{background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)!important;color:#fff!important;text-shadow:none!important}
+.shopp .ph .rb.wood svg{color:#fff}
+.shopp .seg{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:4px}
+.shopp .seg button{color:#cdbdf0;text-shadow:none;font-weight:800;border-radius:14px}
+.shopp .seg button.on{background:#fff;color:#24104a;box-shadow:0 6px 16px rgba(0,0,0,.35);transform:none}
+.shopp .sgrid{gap:10px}
+.shopp .rh{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:10px 2px -2px;color:rgb(var(--rc));font-weight:900;font-size:15px}
+.shopp .rh i,.shopp .fr i{width:10px;height:10px;transform:rotate(45deg);border-radius:2px;background:rgb(var(--rc));box-shadow:0 0 10px rgba(var(--rc),.9)}
+.shopp .rh::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(var(--rc),.55),rgba(var(--rc),0))}
+.shopp .sc{position:relative;overflow:hidden;border:1.5px solid rgba(var(--rc),.32);border-radius:20px;padding:10px 6px 9px;gap:5px;color:#fff;
+  background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.035) 70%);box-shadow:0 10px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14);animation:scpop .4s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--d) * 22ms)}
+.shopp .sc:active{transform:scale(.96);box-shadow:0 4px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}
+.shopp .sc .rar{position:absolute;top:8px;left:8px;right:auto;width:8px;height:8px;padding:0;font-size:0;transform:rotate(45deg);border-radius:2px;background:rgb(var(--rc));box-shadow:0 0 8px rgba(var(--rc),.9)}
+.shopp .sc .pvw{position:relative;height:84px;border-radius:14px;background:radial-gradient(60% 85% at 50% 0%,rgba(255,255,255,.2),rgba(255,255,255,0) 72%)}
+.shopp .sc .pvw::after{content:"";position:absolute;left:16%;right:16%;bottom:3px;height:14px;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--rc),.75),rgba(var(--rc),0));z-index:0}
+.shopp .sc .pvw .pv,.shopp .sc .pvw img.avi{position:relative;z-index:1;filter:drop-shadow(0 6px 6px rgba(0,0,0,.4))}
+.shopp .sc .pvw .pv{height:64px}.shopp .sc .pvw .pv.bl{height:34px}.shopp .sc .pvw img.avi{width:68px;height:68px}
+.shopp .sc b{color:#fff;font-size:13.5px;font-weight:800;line-height:1.15;text-shadow:0 1px 2px rgba(0,0,0,.5);min-height:1.15em}
+.shopp .sc .pt{width:calc(100% - 6px);justify-content:center;border:0;border-radius:12px;min-height:28px;font-size:13px;font-weight:900;padding:0 8px;background:rgba(255,255,255,.12);color:#efe6ff;box-shadow:none;text-shadow:none}
+.shopp .sc .pt.buy{background:linear-gradient(180deg,#ffe58f,#f6b21f);color:#4a2900;box-shadow:0 3px 0 #a8650a,inset 0 1px 0 rgba(255,255,255,.7)}
+.shopp .sc .pt.on{background:linear-gradient(180deg,#86f5ab,#2bbf69);color:#06401d;box-shadow:0 3px 0 #17803f}
+.shopp .sc .pt.own{background:rgba(255,255,255,.12);color:#e6dbff}
+.shopp .sc .pt.lk{background:rgba(0,0,0,.38);color:#ffd36b;box-shadow:inset 0 0 0 1px rgba(255,211,107,.35)}
+.shopp .sc.on{border-color:#86f5ab;box-shadow:0 0 0 2px rgba(134,245,171,.55),0 10px 22px rgba(0,0,0,.35)}
+.shopp .sc.r-epic::after,.shopp .sc.r-legendary::after{background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.22),rgba(255,255,255,0))}
+.shopp .sc.r-legendary{border-color:rgba(255,198,64,.7);background:linear-gradient(180deg,rgba(255,198,64,.16),rgba(255,255,255,.035) 70%)}
+.shopp .sc.r-legendary .pvw::after{animation:pedpulse 2.4s ease-in-out infinite}
+@keyframes pedpulse{0%,100%{opacity:.65}50%{opacity:1}}
+.shopp .sc.feat{grid-column:1/-1;display:grid;grid-template-columns:46% minmax(0,1fr);align-items:center;justify-items:stretch;text-align:left;gap:6px;padding:14px 14px 14px 8px;border-radius:24px;margin-bottom:2px;
+  background:radial-gradient(70% 90% at 24% 50%,rgba(var(--rc),.38),rgba(var(--rc),0) 70%),linear-gradient(135deg,#3d1e72,#1d0c3a);border:1.5px solid rgba(var(--rc),.6)}
+.shopp .sc.feat .fst{position:relative;display:grid;place-items:center;height:132px;background:radial-gradient(55% 90% at 50% 0%,rgba(255,255,255,.28),rgba(255,255,255,0) 72%)}
+.shopp .sc.feat .fst::after{content:"";position:absolute;left:12%;right:12%;bottom:4px;height:20px;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--rc),.9),rgba(var(--rc),0));animation:pedpulse 2.4s ease-in-out infinite}
+.shopp .sc.feat .fp{position:relative;z-index:1;height:104px;filter:drop-shadow(0 8px 8px rgba(0,0,0,.45));animation:featbob 3s ease-in-out infinite}
+.shopp .sc.feat .fp.bl{height:44px;width:100%}.shopp .sc.feat img.fp{width:108px;height:108px}
+@keyframes featbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.shopp .sc.feat .fin{display:grid;gap:5px;justify-items:start}
+.shopp .sc.feat .fl{font-style:normal;font-size:12px;font-weight:900;color:#ffd36b}
+.shopp .sc.feat b{font-size:23px;line-height:1.05}
+.shopp .sc.feat .fr{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:rgb(var(--rc))}
+.shopp .sc.feat .pt{width:auto;min-width:110px;min-height:34px;font-size:15px;margin-top:4px}
+.shopp .snote{color:rgba(255,255,255,.5)}
+.vault .spanel{background:#1b0c35;color:#fff;border-color:#0b0418}
+.vault .stop{background:radial-gradient(55% 90% at 50% 0%,rgba(255,255,255,.25),rgba(255,255,255,0) 70%),radial-gradient(60% 40% at 50% 92%,rgba(var(--rc,166,184,222),.6),rgba(0,0,0,0) 70%),linear-gradient(180deg,#3a1c6c,#1b0c35);border-bottom:1px solid rgba(255,255,255,.1)}
+.vault .spanel.r-common{--rc:166,184,222}.vault .spanel.r-rare{--rc:84,176,255}.vault .spanel.r-epic{--rc:196,128,255}.vault .spanel.r-legendary{--rc:255,198,64}
+.vault .srar{background:rgba(var(--rc,166,184,222),.25);color:rgb(var(--rc,166,184,222))}
+.vault .spanel h3{color:#fff}.vault .spanel p{color:#cbbbe8}.vault .sneed{color:#ffd36b}
+@media (prefers-reduced-motion:reduce){.shopp .sc.feat .fp,.shopp .sc.r-legendary .pvw::after,.shopp .sc.feat .fst::after{animation:none}}
 </style>
 </head>
 <body>
@@ -1537,8 +1589,14 @@ function shop(){shopSel=null;shopRet=null;shopSeen();
     '<div class="seg wood four">'+[['skin','Gems'],['belt','Belts'],['av','Avatars'],['ring','Rings']].map(([k,n])=>'<button data-a="tab" data-k="'+k+'"'+(k===shopTab?' class="on"':'')+'>'+n+'</button>').join('')+'</div>'+
     '<div class="sgrid" id="sgrid"></div><p class="snote">Some styles also need stars. Stars stay yours after you buy.</p></div>'+
     '<div class="sheet" id="sheet" hidden><button class="sbd" data-a="unsel" aria-label="Close"></button><div class="spanel" id="spanel"><div class="stop"><i class="srar" id="srar"></i><canvas class="big" id="sbig"></canvas></div><h3 id="sname"></h3><p id="sdesc"></p><button class="btn gold" data-a="buy" id="sbuy"></button><p class="sneed" id="sneed"></p></div></div>','pg');
-  shopGrid()}
-function shopGrid(){const g=$('sgrid');if(!g)return;g.className='sgrid'+(shopTab==='boost'?' one':'');g.innerHTML=shopList(shopTab).map((it,i)=>cardHTML(shopTab,it,i)).join('');
+  ov.classList.add('vault');shopGrid()}
+function featHTML(k,LS){const c=LS.filter(it=>!owns(k,it));if(!c.length)return'';const top=c.filter(it=>{const r=rarity(it);return r==='legendary'||r==='epic'}),pool=top.length?top:c,it=pool[(Math.floor(Date.now()/864e5)*7+k.length)%pool.length],r=rarity(it);
+  const pv=k==='av'?'<img class="pv avi fp" alt="" src="'+avatarURL(it.id,'simple',260)+'">':k==='ring'?'<img class="pv avi fp" alt="" src="'+avatarURL(prog.av||'mochi',it.id,260)+'">':k==='skin'?'<canvas class="pv fp" data-sk="'+it.id+'"></canvas>':'<canvas class="pv bl fp" data-bl="'+it.id+'"></canvas>';
+  return'<button class="sc feat r-'+r+'" data-a="sel" data-k="'+k+'" data-n="'+it.id+'"><span class="fst">'+pv+'</span><span class="fin"><i class="fl">Today\u2019s pick</i><b>'+it.n+'</b><span class="fr"><i></i>'+RARN[r]+'</span>'+tagHTML(k,it)+'</span></button>'}
+function shopGrid(){const g=$('sgrid');if(!g)return;g.className='sgrid'+(shopTab==='boost'?' one':'');const LS=shopList(shopTab),RO={common:0,rare:1,epic:2,legendary:3};
+  let h=shopTab==='boost'?'':featHTML(shopTab,LS),last='',n=0;
+  for(const[it]of LS.map((it,i)=>[it,i]).sort((a,b)=>RO[rarity(a[0])]-RO[rarity(b[0])]||a[1]-b[1])){const r=rarity(it);if(shopTab!=='boost'&&r!==last){h+='<div class="rh r-'+r+'"><i></i>'+RARN[r]+'</div>';last=r}h+=cardHTML(shopTab,it,n++)}
+  g.innerHTML=h;
   for(const b of ov.querySelectorAll('.seg button'))b.classList.toggle('on',b.dataset.k===shopTab);
   const q=[...g.querySelectorAll('canvas[data-sk],canvas[data-bl]')],tk=(shopGrid.tk=(shopGrid.tk||0)+1),step=()=>{if(tk!==shopGrid.tk)return;const t0=performance.now();while(q.length&&performance.now()-t0<12){const c=q.shift();if(c.dataset.sk)paintSkin(c,c.dataset.sk);else paintBelt(c,c.dataset.bl)}if(q.length)requestAnimationFrame(step)};step()}
 function shopOpen(k,id){const it=shopList(k).find(x=>x.id===id);if(!it)return;shopSel=[k,id];{const r=rarity(it),sp=$('spanel');if(sp)sp.className='spanel r-'+r;const rl=$('srar');if(rl)rl.textContent=RARN[r]}const sh=$('sheet');sh.hidden=false;sh.classList.remove('in');void sh.offsetWidth;sh.classList.add('in');
