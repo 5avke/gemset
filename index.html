@@ -399,6 +399,56 @@ img.av,.sc img.avi,.vcol img.vav,img.vfa,#toast img.ta,.vp img.vav,.vsp img.vav{
 .rankUp{white-space:nowrap;position:fixed;left:50%;top:36%;transform:translate(-50%,-50%);z-index:62;display:flex;align-items:center;gap:10px;padding:12px 20px;border-radius:20px;background:linear-gradient(#ffe56f,#ffb300);color:#4a2c00;font-weight:800;font-size:22px;box-shadow:0 10px 30px rgba(120,70,0,.35);animation:rankUp 2.2s ease forwards;pointer-events:none}
 .rankUp .ico{width:28px;height:28px}
 @keyframes rankUp{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-70%) scale(.95)}}
+
+/* ===== full-screen 1v1 result, royal blue and gold ===== */
+#ov.vsres{padding:0!important;background:#16307a!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;align-items:stretch;justify-content:stretch}
+.rs{position:relative;flex:1;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 34px) max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 26px) max(20px,env(safe-area-inset-left,0px));font-family:'Baloo 2',system-ui,sans-serif;
+  background:radial-gradient(80% 50% at 50% 38%,#3f7bf0 0%,#2552c4 45%,#16307a 100%)}
+.rs.lose{background:radial-gradient(80% 50% at 50% 38%,#6a4aa8 0%,#3f2a7a 45%,#1d1340 100%)}
+.rs.tie{background:radial-gradient(80% 50% at 50% 38%,#5b74a8 0%,#3a4f86 45%,#1c2850 100%)}
+.rsr{position:absolute;left:50%;top:38%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.09) 0 9deg,rgba(255,255,255,0) 9deg 22deg);animation:rsspin 40s linear infinite;pointer-events:none}
+.rs.lose .rsr{opacity:.4}
+@keyframes rsspin{to{transform:rotate(360deg)}}
+.rs>*:not(.rsr){position:relative}
+.rtitle{margin:0;font-size:clamp(52px,15vw,68px);line-height:1;font-weight:800;color:#ffd84d;letter-spacing:-.01em;
+  text-shadow:0 4px 0 #0d1b4d,3px 0 0 #0d1b4d,-3px 0 0 #0d1b4d,0 -3px 0 #0d1b4d,3px 3px 0 #0d1b4d,-3px 3px 0 #0d1b4d,3px -3px 0 #0d1b4d,-3px -3px 0 #0d1b4d,0 10px 24px rgba(0,0,0,.35);animation:rtin .55s cubic-bezier(.2,1.5,.4,1) both}
+.rs.lose .rtitle{color:#e9e2ff}.rs.tie .rtitle{color:#dfe8ff}
+@keyframes rtin{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+.rduo{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;width:100%;max-width:420px}
+.rvs{font-size:22px;font-weight:800;color:rgba(255,255,255,.7);text-shadow:0 2px 0 #0d1b4d}
+.rp{position:relative;display:grid;justify-items:center;gap:8px;animation:rpin .5s .15s cubic-bezier(.2,1.3,.4,1) both}
+.rp.op{animation-delay:.25s}
+@keyframes rpin{from{opacity:0;transform:translateY(30px) scale(.8)}to{opacity:1;transform:none}}
+.rp::before{content:"";position:absolute;top:-6%;left:50%;width:150px;height:150px;margin-left:-75px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,216,77,.55),rgba(255,216,77,0));opacity:0}
+.rp.win::before{opacity:1}
+.rp img.vav{position:relative;width:132px!important;height:132px!important;margin:0!important}
+.rp:not(.win) img.vav{opacity:.88}
+.rp.win img.vav{transform:scale(1.06)}
+.rcr{position:absolute;top:-30px;left:50%;transform:translateX(-50%);z-index:2;width:46px;height:38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(#ffe58a,#f5b324);color:#4a2c00;border:2.5px solid #0d1b4d;box-shadow:0 3px 0 #0d1b4d;animation:rcr 1.6s ease-in-out infinite}
+.rcr .ico{width:26px;height:26px}
+@keyframes rcr{50%{transform:translateX(-50%) translateY(-4px)}}
+.rplate{display:grid;justify-items:center;min-width:112px;padding:6px 14px 7px;border-radius:16px;border:2.5px solid #0d1b4d;box-shadow:0 4px 0 #0d1b4d}
+.rp.me .rplate{background:linear-gradient(#5aa8ff,#2f7be0)}.rp.op .rplate{background:linear-gradient(#ff7088,#e0435c)}
+.rplate b{font-size:30px;line-height:1;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(13,27,77,.6)}
+.rplate small{font-size:14px;font-weight:800;color:rgba(255,255,255,.95);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp .vreq{margin-top:2px;background:#2fc48f;border:2px solid #0d1b4d;box-shadow:0 2px 0 #0d1b4d}
+.rbtns{display:grid;gap:12px;width:100%;max-width:420px}
+.rrow{display:grid;grid-template-columns:1fr 64px;gap:12px}
+.rbtn{min-height:60px;border-radius:18px;border:3px solid #0d1b4d;font-family:inherit;font-size:24px;font-weight:800;cursor:pointer;box-shadow:0 5px 0 #0d1b4d,inset 0 2px 0 rgba(255,255,255,.45);transition:transform .08s}
+.rbtn:active{transform:translateY(4px);box-shadow:0 1px 0 #0d1b4d,inset 0 2px 0 rgba(255,255,255,.45)}
+.rbtn.gold{background:linear-gradient(#ffe58a,#f5b324);color:#3a2300}
+.rbtn.blue{background:linear-gradient(#5aa8ff,#2f7be0);color:#fff;text-shadow:0 2px 0 rgba(13,27,77,.5)}
+.rbtn.blue.hot{background:linear-gradient(#6ee7a8,#22b066);animation:rhot 1.1s ease-in-out infinite}
+@keyframes rhot{50%{transform:scale(1.03)}}
+.rbtn.home{display:grid;place-items:center;padding:0;background:rgba(13,27,77,.55);color:#fff;box-shadow:0 5px 0 #0d1b4d}
+.rbtn.home .ico{width:28px;height:28px}
+.rbtn:disabled{opacity:.6}
+@media (prefers-reduced-motion:reduce){.rsr,.rcr,.rbtn.blue.hot{animation:none}}
+.rp img.vav{width:clamp(120px,40vw,168px)!important;height:clamp(120px,40vw,168px)!important}
+.rp::before{width:190px;height:190px;margin-left:-95px}
+.rplate{min-width:124px;padding:8px 16px 9px}.rplate b{font-size:36px}.rplate small{font-size:15px}
+.rduo{gap:2px}.rvs{font-size:20px}
+@media (max-height:700px){.rp img.vav{width:118px!important;height:118px!important}.rplate b{font-size:30px}}
 </style>
 </head>
 <body>
@@ -2068,11 +2118,10 @@ function vsEnd(){if(!vs||vs.over)return;vs.over=true;st='over';mode=null;belt=[]
   const me=vs.final?vs.final[0]:vsCount('me'),op=vs.final?vs.final[1]:vsCount('bot'),win=me>op||(!!vs.left&&me>=op),tie=me===op,prize=win?300:tie?150:60,xpG=me*10+(win?250:tie?100:0),r0=rankOf(prog.xp);if(!prog.pendFrom)prog.pendFrom={xp:prog.xp,wal:prog.wal||0};prog.wal=(prog.wal||0)+prize;prog.xp+=xpG;const up=rankOf(prog.xp)>r0;prog.vsW=(prog.vsW||0)+(win?1:0);prog.vsL=(prog.vsL||0)+(win||tie?0:1);save();
   if(win){sfx.win();buzz([20,40,20])}else sfx.jam();
   const sh=me+op?Math.round(me/(me+op)*100):50,res=tie?'Draw':win?'Victory!':'Defeat',
-    pl=(nm,img,pct,w,cls,req)=>'<div class="vp3 '+cls+(w?' win':'')+'">'+(w?'<span class="vcr">'+ICONS.crown+'</span>':'')+'<img class="vav" alt="" src="'+img+'"><b>'+pct+'%</b><small>'+nm+'</small>'+(req?'<span class="vreq" id="vreq" hidden>Wants a rematch</span>':'')+'</div>';
-  show('<div class="card wood vend v3"><h2 class="vres '+(tie?'tie':win?'win':'lose')+'">'+res+'</h2>'+
-    '<div class="vduo">'+pl('You',avatarURL(myAv(),prog.ring||'simple',160),sh,win,'me')+pl(esc(vs.name),rivAv(vs),100-sh,!win&&!tie,'op',true)+'</div>'+
-    '<button class="btn gold vnext" data-a="vsnext">Next match</button>'+
-    '<div class="vrow"><button class="btn alt vagain" data-a="vsagain"'+(vs.left?' disabled':'')+'><span>'+(vs.left?esc(vs.name)+' left':'Rematch')+'</span></button><button class="rb wood" data-a="home" aria-label="Home">'+ICONS.home+'</button></div></div>');
+    pl=(nm,img,pct,w,cls,req)=>'<div class="rp '+cls+(w?' win':'')+'">'+(w?'<span class="rcr">'+ICONS.crown+'</span>':'')+'<img class="vav" alt="" src="'+img+'"><div class="rplate"><b>'+pct+'%</b><small>'+nm+'</small></div>'+(req?'<span class="vreq" id="vreq" hidden>Wants a rematch!</span>':'')+'</div>';
+  show('<div class="rs '+(tie?'tie':win?'win':'lose')+'"><div class="rsr"></div><h2 class="rtitle">'+res+'</h2>'+
+    '<div class="rduo">'+pl('You',avatarURL(myAv(),prog.ring||'simple',220),sh,win,'me')+'<span class="rvs">VS</span>'+pl(esc(vs.name),rivAv(vs),100-sh,!win&&!tie,'op',true)+'</div>'+
+    '<div class="rbtns"><button class="rbtn gold" data-a="vsnext">Next match</button><div class="rrow"><button class="rbtn blue vagain" data-a="vsagain"'+(vs.left?' disabled':'')+'><span>'+(vs.left?esc(vs.name)+' left':'Rematch')+'</span></button><button class="rbtn home" data-a="home" aria-label="Home">'+ICONS.home+'</button></div></div></div>','vsres');
   /* bots always want another go; real players show it the moment they ask */
   if(!vs.online&&!vs.left){const me0=vs;setTimeout(()=>{if(vs===me0&&st==='over'){vs.oAgain=1;vsReqShow()}},1100+Math.random()*900)}
   if(vs.online&&NET.oAgain)vsReqShow()
