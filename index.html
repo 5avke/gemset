@@ -779,9 +779,9 @@ function layout(){
   L={sT,sB,beltH,beltY,beltL:36,beltR:W-36};
   const pwB=H-beltY+32;pwEl.style.bottom=pwB+'px';vsBar.style.bottom=pwB+'px';hintEl.style.bottom=(pwB+98)+'px';
   VSK=Math.min(.72,(W-176)/(W-24));let top=st==='title'?sT+H*.2:sT+(board&&board.vs?6+(Math.round(Math.max(112,Math.min(138,H*.15)))+24)*VSK+32:daily?124:84),bot=st==='title'?H*.56:beltY-(crownRun()?26:board&&board.vs?44:114);if(st!=='title'&&!crownRun()&&!(board&&board.vs)){const pe=board&&board.vs?vsBar:pwEl,ph=Math.max(64,pe.offsetHeight||0);bot=Math.min(bot,H-pwB-ph-18)}
-  if(st==='title'&&!ov.hidden){const a=ov.querySelector('.tt'),b=ov.querySelector('.bt');if(a&&b){top=a.getBoundingClientRect().bottom+64;bot=b.getBoundingClientRect().top-20}}
+  if(st==='title'&&!ov.hidden){const a=ov.querySelector('.tt'),b=ov.querySelector('.bt');if(a&&b){top=a.getBoundingClientRect().bottom+60;bot=b.getBoundingClientRect().top-10}}
   L.zone=[top-24,bot+24];
-  if(board){const b=bounds(board.vsAll||board.cells),aw=W-(st==='title'?84:28),ah=Math.max(100,bot-top);const s=Math.min(aw/(b.Mx-b.mx),ah/(b.My-b.my),st==='title'?92:104);
+  if(board){const b=bounds(board.vsAll||board.cells),aw=W-(st==='title'?92:28),ah=Math.max(100,bot-top);const s=Math.min(aw/(b.Mx-b.mx),ah/(b.My-b.my),st==='title'?130:104);
     L.s=s;L.bx=W/2-(b.mx+b.Mx)/2*s;L.by=top+(ah-(b.My-b.my)*s)*(st==='title'?.5:.85)-b.my*s}
   L.bs=Math.round(Math.max(34,Math.min(42,Math.min(W,520)*.095)));
   SPR={};for(const p of belt)p.bs=pieceBs(p);const rs=document.documentElement.style;rs.setProperty('--acc',TH.sky[1]);rs.setProperty('--acc0',TH.sky[0]);rs.setProperty('--accd',TH.accd);
@@ -1113,12 +1113,12 @@ function edgeLife(){if(!board||board.vs||st!=='title')return;if(!EL||EL.b!==boar
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';if(EL.OUT)ctx.clip(EL.OUT,'evenodd');
   const GK=o=>{if(!o.g0)return 1;const t=(now-o.g0)/.85;if(t>=1){o.g0=0;return 1}if(t<=0)return 0;const c=1.7;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)},
     GD=(o,x,y,fn)=>{const k=GK(o);if(k<=0)return;if(k===1)return fn();ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.translate(-x,-y);fn();ctx.restore()};
-  if(EL.aura)drawAura(EL.aura);
+
   for(const t of EL.tufts||[])GD(t,t.x,t.y,()=>drawTuft(t));for(const v of EL.vines)GD(v,v.x,v.y,()=>drawVine(v));for(const c of EL.crystals)GD(c,c.x,c.y,()=>drawCrystal(c));for(const m of EL.shrooms)GD(m,m.x,m.y,()=>drawShroom(m));for(const b of EL.birds)GD(b,b.x,b.y,()=>drawBird(b,z,dt));
   for(const w of EL.walkers){if(w.g0&&now<w.g0)continue;if(w.g0)w.g0=0;if(!RMOT){if(w.pause>0)w.pause-=dt;else{w.u=(w.u+w.dir*w.sp*dt+w.o.P)%w.o.P;if(Math.random()<dt*.06){w.pause=1+Math.random()*1.5;if(Math.random()<.35)w.dir*=-1}}if(w.hop>0)w.hop-=dt;w.blink-=dt;if(w.blink<-.12)w.blink=2+Math.random()*3}drawWalker(w,z)}
   for(const f of EL.flies){if(f.g0&&now<f.g0)continue;f.type==='bf'?drawFly(f,z):drawFire(f,z,dt)}
   if(EL.parts&&EL.parts.length)drawParts(EL,dt);
-  ctx.restore();if(EL.aura&&EL.BP&&!RMOT)drawShine(EL)}
+  ctx.restore()}
 function drawAura(a){const X=ctx,{cx,cy,r,col}=a,t=RMOT?0:now;X.save();X.translate(cx,cy);
   const gl=X.createRadialGradient(0,0,r*.2,0,0,r*1.25);gl.addColorStop(0,col);gl.addColorStop(1,'rgba(255,255,255,0)');X.globalAlpha=.45;X.fillStyle=gl;X.beginPath();X.arc(0,0,r*1.25,0,7);X.fill();
   X.rotate(t*.07);const rg=X.createRadialGradient(0,0,r*.3,0,0,r*1.7);rg.addColorStop(0,col);rg.addColorStop(1,'rgba(255,255,255,0)');X.fillStyle=rg;X.globalAlpha=.38;
@@ -1406,7 +1406,7 @@ function tpPick(){const c=placed.map((pp,i)=>[pp,i]).filter(([pp,i])=>pp.cells.l
 function tpClamp(T){const w=(T.p.mx+T.p.wU)*T.s,h=T.p.hU*T.s;T.x=Math.max(8-T.p.mx*T.s,Math.min(W-w-8,T.x));T.y=Math.max(8,Math.min(H-h-8,T.y));
   const b=ov.querySelector('.bt'),t=ov.querySelector('.top');if(b){const r=b.getBoundingClientRect();if(T.y+h>r.top-6)T.y=r.top-h-6}if(t){const r=t.getBoundingClientRect();if(T.y<r.bottom+6)T.y=r.bottom+6}}
 function tpHome(p){return[L.bx+p.home[1]*L.s/2,L.by+p.home[0]*H3*L.s]}
-function tpFloat(p){const fs=Math.min(L.s*.7,46/Math.max(.9,p.hU)),w=(p.mx+p.wU)*fs,h=p.hU*fs,[hx]=tpHome(p),a=ov.querySelector('.tt'),tb=a?a.getBoundingClientRect().bottom:L.by-60;const cx=hx+p.wU*L.s/2,x=Math.max(16,Math.min(W-56-w,cx-w/2)),y=Math.max(tb+2,L.by-h-10)+Math.sin(now*2.3)*4;return[x,y,fs]}
+function tpFloat(p){const fs=Math.min(L.s*.66,42/Math.max(.9,p.hU)),w=(p.mx+p.wU)*fs,h=p.hU*fs,[hx]=tpHome(p),a=ov.querySelector('.tt'),tb=a?a.getBoundingClientRect().bottom:L.by-60;const cx=hx+p.wU*L.s/2,x=Math.max(16,Math.min(W-56-w,cx-w/2)),y=Math.max(tb+8,L.by-h-8)+Math.sin(now*2.3)*4;return[x,y,fs]}
 function tpTick(){if(st!=='title'||!board||!L.s)return;if(!TP){if(now>tpNext)tpPick();return}
   const T=TP,[fx,fy,fs]=tpFloat(T.p),[hx,hy]=tpHome(T.p),e=k=>k<.5?2*k*k:1-(-2*k+2)**2/2;
   if(T.st==='out'||T.st==='back'){const k=Math.min(1,(now-T.t0)/(T.st==='out'?.5:.3)),q=e(k);T.x=T.sx+(fx-T.sx)*q;T.y=T.sy+(fy-T.sy)*q-Math.sin(Math.PI*k)*(T.st==='out'?40:10);T.s=T.ss+(fs-T.ss)*q;if(k>=1)T.st='float'}
