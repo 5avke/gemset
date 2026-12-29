@@ -715,7 +715,7 @@ function layout(){
   const beltH=Math.round(Math.max(112,Math.min(138,H*.15))),beltY=H-sB-30-beltH;
   L={sT,sB,beltH,beltY,beltL:36,beltR:W-36};
   const pwB=H-beltY+32;pwEl.style.bottom=pwB+'px';vsBar.style.bottom=pwB+'px';hintEl.style.bottom=(pwB+98)+'px';
-  VSK=Math.min(.72,(W-176)/(W-24));let top=st==='title'?sT+H*.2:sT+(board&&board.vs?6+(Math.round(Math.max(112,Math.min(138,H*.15)))+24)*VSK+12:daily?124:84),bot=st==='title'?H*.56:beltY-(crownRun()?26:board&&board.vs?30:114);if(st!=='title'&&!crownRun()&&!(board&&board.vs)){const pe=board&&board.vs?vsBar:pwEl,ph=Math.max(64,pe.offsetHeight||0);bot=Math.min(bot,H-pwB-ph-18)}
+  VSK=Math.min(.72,(W-176)/(W-24));let top=st==='title'?sT+H*.2:sT+(board&&board.vs?6+(Math.round(Math.max(112,Math.min(138,H*.15)))+24)*VSK+12:daily?124:84),bot=st==='title'?H*.56:beltY-(crownRun()?26:board&&board.vs?44:114);if(st!=='title'&&!crownRun()&&!(board&&board.vs)){const pe=board&&board.vs?vsBar:pwEl,ph=Math.max(64,pe.offsetHeight||0);bot=Math.min(bot,H-pwB-ph-18)}
   if(st==='title'&&!ov.hidden){const a=ov.querySelector('.tt'),b=ov.querySelector('.bt');if(a&&b){top=a.getBoundingClientRect().bottom+40;bot=b.getBoundingClientRect().top-30}}
   L.zone=[top-24,bot+24];
   if(board){const b=bounds(board.vsAll||board.cells),aw=W-(st==='title'?64:28),ah=Math.max(100,bot-top);const s=Math.min(aw/(b.Mx-b.mx),ah/(b.My-b.my),st==='title'?66:104);
@@ -931,7 +931,7 @@ function place(p,[AR,AC]){
   sfx.place(combo);buzz(12);hud();pwUI();
   if(daily&&prog.dRun){prog.dRun.cur={pct:pct(),score,ms:Math.round((now-lvlT)*1000)};save()}
   if(tut){if(hintStep===0)setHint(1);else if(hintStep===1&&placed.length>=2)setHint(2)}
-  if(board.vs){const pp=placed[placed.length-1];pp.own='me';pp.id=(NET.host?'h':'c')+(++NET.uid);if(vs&&vs.online)netSend({t:'pl',id:pp.id,c:pp.cells,g:pp.g.i});vsPuClaim(pp.cells,'me');vsSteal('me');if(board.fill.size===board.total){if(vs&&vs.online)netEnd();else vsEnd()}return}
+  if(board.vs){const pp=placed[placed.length-1];pp.own='me';pp.id=(NET.host?'h':'c')+(++NET.uid);if(vs&&vs.online)netSend({t:'pl',id:pp.id,c:pp.cells,g:pp.g.i});vsPuClaim(pp.cells,'me');vsSteal('me');vsMeter(pp.cells.length);if(board.fill.size===board.total){if(vs&&vs.online)netEnd();else vsEnd()}return}
   if(board.fill.size===board.total){st='cut';cutT=now;mode=null;frzEnd=-1;cutBonus=tut?0:Math.round((100+fillable()*5+(2-usedN)*80)*(board.boss?2:1));score+=cutBonus;belt=[];setHintText('');pwUI();sfx.win();buzz([20,40,20]);hud();
     if(daily)finishDaily({done:true,ms:Math.round((now-lvlT)*1000),pct:100,score});save()}
 }
@@ -972,6 +972,7 @@ function beltStep(dt){if(vs&&board&&board.vs&&(vs.out||now<vs.myFrz))return;if(v
   spawnT-=dt;let warn=false;
   if(spawnT<=0){const lp=belt[belt.length-1],room=!lp||lp.x+lp.wU*lp.bs<L.beltR-GAP;
     if(room){spawnT=spawnPiece()?(DEMO?dm.spawn:interval()):.4;if(hintEl.classList.contains('warn'))restoreHint()}
+    else if(board&&board.vs&&vs&&!vs.over){if(spawnT<-1.2&&belt.length){const d=belt.shift();floats.push({x:Math.max(40,d.x+d.wU*d.bs/2),y:L.beltY-8,t:now,txt:'Dropped',col:'#ffd2d8'});burst(Math.max(30,d.x),L.beltY+L.beltH/2,d.g.base,8,1.1);sfx.no();spawnT=.15}}
     else if(!tut){warn=spawnT<-.3;if(warn&&!mode&&(!DEMO||dm.hold))setHintText('Belt full!',true);if(spawnT<-2.6&&!DEMO)gameOver()}}
   pwEl.querySelector('[data-p=brk]').classList.toggle('pulse',warn&&prog.brk>0);
 }
@@ -1181,7 +1182,7 @@ function draw(){
     for(const pp of placed){if(pp.bk)continue;const k=Math.min(1,(now-pp.t)/.22),sc=1+.14*(1-k)*(1-k);
       if(sc>1.001){const[cx,cy]=centerOf(pp.cells);ctx.save();ctx.translate(cx,cy);ctx.scale(sc,sc);ctx.translate(-cx,-cy)}
       for(const[r,c]of pp.cells)drawCell(r,c,bx,by,s,pp.g);outline(pp.cells,bx,by,s,null,pp.g);if(sc>1.001)ctx.restore()}
-    vsOwnLines();
+    vsOwnLines();vsTargets();
     if(!RMOT){let any=false;const per=3.6,ph=(now%per)/per;for(const pp of placed)if(pp.g&&pp.g.sk==='rainbow'){any=true;break}
       if(any&&ph<.55){const bb=bounds(board.cells),x0=bx+bb.mx*s,x1=bx+bb.Mx*s,y0=by+bb.my*s,y1=by+bb.My*s,span=(x1-x0)+(y1-y0),p0=x0-(y1-y0)+span*1.6*(ph/.55);ctx.save();ctx.beginPath();for(const pp of placed){if(!pp.g||pp.g.sk!=='rainbow')continue;for(const[r,c]of pp.cells){const t=tri(r,c);ctx.moveTo(bx+t[0][0]*s,by+t[0][1]*s);ctx.lineTo(bx+t[1][0]*s,by+t[1][1]*s);ctx.lineTo(bx+t[2][0]*s,by+t[2][1]*s);ctx.closePath()}}ctx.clip();
         const g=ctx.createLinearGradient(p0,y0,p0+s*2.2,y1);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,.32)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(x0,y0,x1-x0,y1-y0);ctx.restore()}}
@@ -1281,7 +1282,7 @@ function beltBody(X,BS,x,y,w,h,off,waiting){const r=Math.min(32,h/2.6),ir=Math.m
   /* depth: light from above, shade below */
   const d=X.createLinearGradient(0,by,0,by+bh);d.addColorStop(0,'rgba(255,255,255,.1)');d.addColorStop(.3,'rgba(255,255,255,0)');d.addColorStop(.75,'rgba(0,0,0,0)');d.addColorStop(1,'rgba(0,0,0,.16)');X.fillStyle=d;X.fillRect(bx,by,bw,bh);
   X.restore()}
-function drawBelt(){drawBelt0();vsBeltIce()}
+function drawBelt(){drawBelt0();vsBeltIce();drawSocket()}
 function drawBelt0(){const BS=beltOf(prog.beltS);
   const{beltY:y,beltH:h,beltL:x0,beltR:x1}=L,fz=frozen(),waiting=spawnT<-.2&&!tut&&st==='play'&&!fz;
   beltBody(ctx,BS,12,y-12,W-24,h+24,beltOff,waiting);
@@ -1289,7 +1290,7 @@ function drawBelt0(){const BS=beltOf(prog.beltS);
   ctx.save();rr(ctx,22,y-2,W-44,h+4,24);ctx.clip();
   for(const p of belt){const[ox,oy]=beltOrigin(p);
     if(p===(lifted()&&drag.p)){ctx.beginPath();for(const[r,c]of p.cells)cellPath(ctx,r,c,ox,oy,p.bs);ctx.strokeStyle='rgba(255,255,255,.6)';ctx.setLineDash([3,4]);ctx.lineWidth=1.5;ctx.stroke();ctx.setLineDash([]);continue}
-    shadowPiece(p,ox+2,oy+5,p.bs,.5);const gl=mode==='swp'||mode==='brk'?'rgba(255,255,255,'+(.55+.45*Math.sin(now*7)).toFixed(2)+')':null;drawPiece(p,ox,oy,p.bs,gl)}
+    shadowPiece(p,ox+2,oy+5,p.bs,.5);const gl=mode==='swp'||mode==='brk'||mode==='vswp'?'rgba(255,255,255,'+(.55+.45*Math.sin(now*7)).toFixed(2)+')':null;drawPiece(p,ox,oy,p.bs,gl)}
   drawHold();
   if(fz){const k=(frzEnd-now)/FRZ;ctx.globalAlpha=Math.min(1,k*4);ctx.fillStyle='rgba(225,245,255,.42)';ctx.fillRect(22,y-2,W-44,h+4);ctx.globalAlpha=1}
   ctx.restore();
@@ -1385,6 +1386,8 @@ cv.addEventListener('pointerdown',e=>{
   if(drag){if(e.pointerId!==drag.id){rotP(drag.p)&&sfx.rot();drag.ghost=findGhost(drag.p,...dragOrigin(L.s))}return}
   if(mode==='brk'){if(!smashAt(x,y)){mode=null;pwUI();modeHint()}return}
   if(mode==='swp'){if(!swapAt(x,y)){mode=null;pwUI();modeHint()}return}
+  if(sockOn()&&(mode==='vbrk'||mode==='vswp')){if(inSock(x,y)){mode=null;return}if(mode==='vbrk'?vsBreakAt(x,y):vsSwapAt(x,y))return;sfx.no();return}
+  if(sockOn()&&vs.pw&&inSock(x,y)){mode=vs.pw==='brk'?'vbrk':'vswp';sfx.pick();return}
   if(holdOn()&&vs.hold&&inHold(x,y,6)){if(now<vs.myFrz||vs.out){sfx.no();return}drag={p:vs.hold,fromHold:true,id:e.pointerId,sx:x,sy:y,fx:x,fy:y,t0:now,ts:now,moved:false,touch:e.pointerType!=='mouse',ghost:null};try{cv.setPointerCapture(e.pointerId)}catch(_){}sfx.pick();return}
   const p=beltHit(x,y);if(!p)return;
   if(vs&&board&&board.vs&&(now<vs.myFrz||vs.out)){sfx.no();return}
@@ -1700,7 +1703,7 @@ function vsTurn(cells){let best=null,bs=0;for(const k of[0,1,2,5]){const cs=turn
 function vsBoard(){const out=[];for(let r=0;r<10;r++)for(let c=0;c<15;c++)out.push([r,c]);return out}
 function vsStart(n,online){begin(VSC.lv,false);const sn=n||vsShapeN();TH=theme(sn);const cells=vsBoard();
   board=mkBoard(cells,null,'1v1');board.vs=true;noRot=false;mode=null;
-  const F=vsFound||vsPickRival();vs={name:F.name,av:F.av,ring:F.ring,skin:F.sk,bl:F.bl||'neon',lv:F.lv||1,xp:F.xp||0,frz:0,myFrz:0,ch:0,meter:0,oCh:0,oMeter:0,oNext:now+10,nextT:now+2.6,oSpawn:.6,ob:[],off:0,out:false,oOut:false,over:false,t0:now,dur:120,hold:null,pu:null,puNext:now+4,mySlow:0,oSlow:0,myTiny:0,oTiny:0,myJumbo:0,oJumbo:0,online:!!(online&&NET.on)};if(!vs.online&&NET.on)netLeave();
+  const F=vsFound||vsPickRival();vs={name:F.name,av:F.av,ring:F.ring,skin:F.sk,bl:F.bl||'neon',lv:F.lv||1,xp:F.xp||0,frz:0,myFrz:0,ch:0,meter:0,oCh:0,oMeter:0,oNext:now+10,nextT:now+2.6,oSpawn:.6,ob:[],off:0,out:false,oOut:false,over:false,t0:now,dur:180,hold:null,pm:0,pw:null,pu:null,puNext:now+4,mySlow:0,oSlow:0,myTiny:0,oTiny:0,myJumbo:0,oJumbo:0,online:!!(online&&NET.on)};if(!vs.online&&NET.on)netLeave();
   placed=[];belt=[];queue=[];spawnT=.8;layout();pwEl.hidden=true;vsBar.hidden=true;hud();setHintText('')}
 const vsLast=()=>vs?{name:vs.name,av:vs.av,ring:vs.ring,sk:vs.skin,bl:vs.bl,lv:vs.lv,xp:vs.xp}:vsFound;
 const vsCount=w=>{let n=0;for(const pp of placed)if(pp.own===w)n+=pp.cells.length;return n};
@@ -1716,7 +1719,7 @@ function vsFire(k){if(!vs||st!=='play'||vs.out||vs.ch<1)return;
 /* ===== 1v1 board power-ups: one at a time on an open spot, first to cover it fires it at the other player ===== */
 const VS_PU=false,PUN={frz:'Freeze!',slow:'Slow!',smash:'Smash!',tiny:'Tiny!',jumbo:'Jumbo!'},PUC={frz:'#4fb8ff',slow:'#ffb238',smash:'#ff4f6e',tiny:'#a974ff',jumbo:'#2fc48f'},PUK=['slow','smash','tiny','jumbo'];
 /* ===== 1v1 hold slot: drag a gem into the box to keep it, drag it out when it fits ===== */
-function holdOn(){return !!(vs&&board&&board.vs&&!vs.over)}
+function holdOn(){return false}
 function holdBox(){const h=L.beltH*.86;return{x:L.beltL+2,y:L.beltY+(L.beltH-h)/2,w:h,h}}
 function beltMinX(){return holdOn()?L.beltL+L.beltH*.86+14:L.beltL+4}
 function inHold(x,y,pad){const b=holdBox();pad=pad||10;return x>=b.x-pad&&x<=b.x+b.w+pad&&y>=b.y-pad*2&&y<=b.y+b.h+pad*2}
@@ -1737,6 +1740,25 @@ function vsSteal(by0){if(!vs||vs.over)return[];if(vs.online&&!NET.host)return[];
     if(!any)break}
   if(out.length){by0==='me'?sfx.gain():sfx.brk();if(vs.online&&NET.host)netSend({t:'stl',ids:out.map(pp=>pp.id),h:by0==='me'?1:0})}
   return out}
+/* ===== 1v1 power socket: fills as you place, then gives one random power (Break a red gem / Swap a belt gem) ===== */
+const PMAX=10;
+function sockOn(){return !!(vs&&board&&board.vs&&!vs.over&&st==='play')}
+function sockPos(){return{x:40,y:L.beltY-14,r:25}}
+function vsMeter(n){if(!vs||vs.pw)return;vs.pm+=n;if(vs.pm>=PMAX){vs.pm=0;const theirs=placed.some(q=>q.own==='bot');vs.pw=theirs&&Math.random()<.55?'brk':'swp';vs.pwT=now;sfx.gain();buzz([15,30,15])}}
+function inSock(x,y){const k=sockPos();return Math.hypot(x-k.x,y-k.y)<k.r+12}
+function vsPieceAt(x,y,own){const{s,bx,by}=L;for(const pp of placed){if(own&&pp.own!==own)continue;for(const[r,c]of pp.cells){const t=tri(r,c).map(([a,b])=>[bx+a*s,by+b*s]);const d=(p,q,r2)=>(p[0]-r2[0])*(q[1]-r2[1])-(q[0]-r2[0])*(p[1]-r2[1]),P=[x,y],d1=d(P,t[0],t[1]),d2=d(P,t[1],t[2]),d3=d(P,t[2],t[0]);if(!((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0)))return pp}}return null}
+function vsBreakAt(x,y){const pp=vsPieceAt(x,y,'bot');if(!pp)return false;if(vs.online)netSend({t:'rm',ids:[pp.id],brk:1});vsSmash(pp);shake=5;vs.pw=null;mode=null;return true}
+function vsSwapAt(x,y){const p=beltHit(x,y);if(!p)return false;const n=mkPiece(rndShape(),true);n.bs=pieceBs(n);n.x=p.x;belt[belt.indexOf(p)]=n;burst(p.x+p.wU*p.bs/2,L.beltY+L.beltH/2,'#ffd98a',14);sfx.swp();buzz(15);vs.pw=null;mode=null;return true}
+function drawSocket(){if(!sockOn())return;const k=sockPos(),X=ctx,ready=!!vs.pw,act=mode==='vbrk'||mode==='vswp',pul=ready?.5+.5*Math.sin(now*6):0;X.save();
+  X.fillStyle='rgba(28,14,48,.62)';X.beginPath();X.arc(k.x,k.y,k.r,0,7);X.fill();
+  if(!ready){X.strokeStyle='rgba(255,255,255,.35)';X.lineWidth=4;X.beginPath();X.arc(k.x,k.y,k.r-4,0,7);X.stroke();X.strokeStyle='#ffd23f';X.lineCap='round';X.beginPath();X.arc(k.x,k.y,k.r-4,-Math.PI/2,-Math.PI/2+Math.PI*2*vs.pm/PMAX);X.stroke()}
+  else{const g=X.createRadialGradient(k.x-6,k.y-8,2,k.x,k.y,k.r);g.addColorStop(0,'#fff3b0');g.addColorStop(1,act?'#ffb000':'#f5b400');X.fillStyle=g;X.beginPath();X.arc(k.x,k.y,k.r-2-(act?0:pul*1.5),0,7);X.fill();X.strokeStyle='#fff';X.lineWidth=3;X.stroke();
+    X.strokeStyle='#5a3a00';X.fillStyle='#5a3a00';X.lineWidth=3.2;X.lineCap='round';X.lineJoin='round';const q=k.r*.42;
+    if(vs.pw==='brk'){X.save();X.translate(k.x,k.y);X.rotate(-.7);X.fillRect(-q*.95,-q*.85,q*1.9,q*.75);X.fillRect(-q*.16,-q*.1,q*.32,q*1.35);X.restore()}
+    else{X.beginPath();X.moveTo(k.x-q,k.y-q*.35);X.lineTo(k.x+q*.8,k.y-q*.35);X.moveTo(k.x+q*.35,k.y-q*.8);X.lineTo(k.x+q*.85,k.y-q*.35);X.lineTo(k.x+q*.35,k.y+q*.1);X.moveTo(k.x+q,k.y+q*.4);X.lineTo(k.x-q*.8,k.y+q*.4);X.moveTo(k.x-q*.35,k.y-q*.05);X.lineTo(k.x-q*.85,k.y+q*.4);X.lineTo(k.x-q*.35,k.y+q*.85);X.stroke()}
+    if(act){X.font='800 14px "Baloo 2",system-ui,sans-serif';const t=mode==='vbrk'?'Tap a red gem':'Tap a belt gem',w=X.measureText(t).width+22;X.fillStyle='rgba(28,14,48,.82)';rr(X,k.x+k.r+6,k.y-14,w,28,14);X.fill();X.fillStyle='#fff';X.textAlign='left';X.textBaseline='middle';X.fillText(t,k.x+k.r+17,k.y+1)}}
+  X.restore()}
+function vsTargets(){if(mode!=='vbrk'||!board||!board.vs)return;const{s,bx,by}=L,a=.25+.25*Math.sin(now*7);ctx.save();ctx.fillStyle='rgba(255,63,90,'+a.toFixed(2)+')';ctx.beginPath();for(const pp of placed){if(pp.own!=='bot')continue;for(const[r,c]of pp.cells){const t=tri(r,c);ctx.moveTo(bx+t[0][0]*s,by+t[0][1]*s);ctx.lineTo(bx+t[1][0]*s,by+t[1][1]*s);ctx.lineTo(bx+t[2][0]*s,by+t[2][1]*s);ctx.closePath()}}ctx.fill();ctx.restore()}
 function vsTinyBelt(arr){return arr.map(p=>{if(p.cells.length===1)return p;const q=mkPiece([[0,0]],false);q.g=p.g;q.bs=pieceBs(q);q.x=p.x;if(p.nid)q.nid=p.nid;return q})}
 function vsPuTick(){if(!VS_PU||!vs||vs.over||vs.out||vs.oOut)return;if(vs.pu&&now-vs.pu.t0>10){vs.pu=null;vs.puNext=now+2.5}
   if(vs.pu||now<vs.puNext)return;const open=board.cells.filter(([r,c])=>!board.fill.has(K(r,c)));if(open.length<4)return;
@@ -1785,7 +1807,7 @@ function vsTick(dt){if(!vs||vs.over)return;if(vsClock()&&!vs.online)return vsEnd
     for(let i=0;i<vs.ob.length;i++){const q=vs.ob[i],pr=vs.ob[i-1],min=pr?pr.x+pr.wU*pr.bs+GAP:L.beltL+4;q.x=q.x>min?Math.max(min,q.x-v*dt):min}
     vs.oSpawn-=dt;if(vs.oSpawn<=0){const lp=vs.ob[vs.ob.length-1],room=!lp||lp.x+lp.wU*lp.bs<L.beltR-GAP;
       if(room){const sh=now<vs.oTiny?[[0,0]]:now<vs.oJumbo?vsBotPiece(4+Math.floor(Math.random()*2)):rndShape();if(sh){const q=mkPiece(sh,true),gs=gemsFor(vs.skin);q.g=gs[q.g.i%gs.length];q.bs=pieceBs(q);q.x=L.beltR+4;vs.ob.push(q)}vs.oSpawn=interval()*fast}
-      else if(vs.oSpawn<-2.6){sfx.jam();vs.oJam=(vs.oJam|0)+1;vs.ob=[];vs.oSpawn=.3;vs.oWarn=now+1.8}}}
+      else if(vs.oSpawn<-1.2){vs.ob.shift();vs.oSpawn=.15}}}
   if(!vs.oOut&&now>=vs.frz&&now>=vs.nextT&&vs.ob.length){let done=null;
     for(const q of vs.ob){if(q.x>L.beltR-q.wU*q.bs-(L.beltR-L.beltL)*.22)continue;const cells=vsFit(q.cells);if(cells){done=[q,cells];break}}
     if(done){const[q,cells]=done;vs.ob=vs.ob.filter(x=>x!==q);const bp={cells,g:q.g,t:now,own:'bot',id:'b'+(++NET.uid)};placed.push(bp);for(const[r,c]of cells)board.fill.set(K(r,c),1);vsPuClaim(cells,'bot');vsSteal('bot');vs.oMeter+=cells.length;if(vs.oMeter>=VSC.every+3&&vs.oCh<1){vs.oMeter=0;vs.oCh=1}hud()}
